@@ -76,7 +76,7 @@ test_that("auto_assign must be logical", {
     TADA.ResultMeasure.MeasureUnitCode = "mg/L",
     stringsAsFactors = FALSE
   )
-  expect_error(
+  testthat::expect_error(
     TADA_DefineCriteriaMethodology(.data = df, auto_assign = "yes"),
     "auto_assign must be TRUE/FALSE"
   )
@@ -109,7 +109,7 @@ test_that("cannot supply both MLSummaryRef and criteriaMethods", {
     DepthCategory = NA_character_,
     stringsAsFactors = FALSE
   )
-  expect_error(
+  testthat::expect_error(
     TADA_DefineCriteriaMethodology(
       .data = df,
       MLSummaryRef = ml,
@@ -121,7 +121,7 @@ test_that("cannot supply both MLSummaryRef and criteriaMethods", {
 
 testthat::test_that("criteriaMethods + auto_assign = TRUE errors", {
   df <- Data_MT_MissoulaCounty
-  expect_error(
+  testthat::expect_error(
     TADA_DefineCriteriaMethodology(
       .data = df,
       org_id = "MTDEQ",
@@ -153,7 +153,7 @@ testthat::test_that("MLSummaryRef must contain required columns", {
     DepthCategory = NA_character_,
     stringsAsFactors = FALSE
   )
-  expect_error(
+  testthat::expect_error(
     TADA_DefineCriteriaMethodology(.data = df, MLSummaryRef = ml_bad),
     "missing required columns"
   )
@@ -563,7 +563,7 @@ test_that("MLSummaryRef numeric (non-data.frame, non-character) errors clearly",
     stringsAsFactors = FALSE
   )
   # numeric will trigger 'must be a data frame' in the type guard
-  expect_error(
+  testthat::expect_error(
     TADA_DefineCriteriaMethodology(.data = df, MLSummaryRef = 123),
     "MLSummaryRef must be a data frame"
   )
@@ -668,7 +668,7 @@ test_that("MLSummaryRef numeric errors clearly", {
     TADA.ResultMeasure.MeasureUnitCode = "mg/L",
     stringsAsFactors = FALSE
   )
-  expect_error(
+  testthat::expect_error(
     TADA_DefineCriteriaMethodology(.data = df, MLSummaryRef = 123),
     "MLSummaryRef must be a data frame"
   )
