@@ -410,7 +410,7 @@ TADA_DefineCriteriaMethodology <- function(
     if (!is.data.frame(MLSummaryRef)) {
       stop("TADA_DefineCriteriaMethodology: MLSummaryRef must be a data frame.")
     }
-    
+
     required_mlsummary_cols <- c(
       "TADA.ComparableDataIdentifier",
       "ATTAINS.OrganizationIdentifier",
@@ -419,15 +419,18 @@ TADA_DefineCriteriaMethodology <- function(
       "IncludeOrExclude",
       "Flag.UseInput"
     )
-    
-    missing_mlsummary_cols <- setdiff(required_mlsummary_cols, names(MLSummaryRef))
+
+    missing_mlsummary_cols <- setdiff(
+      required_mlsummary_cols,
+      names(MLSummaryRef)
+    )
     if (length(missing_mlsummary_cols) > 0) {
       stop(
         "TADA_DefineCriteriaMethodology: MLSummaryRef is missing required columns: ",
         paste(missing_mlsummary_cols, collapse = ", ")
       )
     }
-    
+
     # ensure optional spatial columns exist
     optional_cols <- c(
       "ATTAINS.WaterType",
@@ -435,35 +438,41 @@ TADA_DefineCriteriaMethodology <- function(
       "DepthCategory",
       "UniqueSpatialCriteria"
     )
-    
+
     for (col in optional_cols) {
       if (!col %in% names(MLSummaryRef)) {
         MLSummaryRef[[col]] <- NA_character_
       }
     }
-    
+
     # correct column types
     MLSummaryRef <- TADA_CorrectColType(MLSummaryRef)
-    
+
     # avoid duplicated rows before joining to unique_chars
     join_cols <- c(
       "ATTAINS.OrganizationIdentifier",
       "TADA.ComparableDataIdentifier"
     )
-    
-    if ("TADA.CharacteristicName" %in% names(MLSummaryRef) &&
-        "TADA.CharacteristicName" %in% names(unique_chars)) {
+
+    if (
+      "TADA.CharacteristicName" %in%
+        names(MLSummaryRef) &&
+        "TADA.CharacteristicName" %in% names(unique_chars)
+    ) {
       join_cols <- c(join_cols, "TADA.CharacteristicName")
     }
-    
+
     MLSummaryRef <- MLSummaryRef |>
-      dplyr::distinct(dplyr::across(dplyr::all_of(join_cols)), .keep_all = TRUE) |>
+      dplyr::distinct(
+        dplyr::across(dplyr::all_of(join_cols)),
+        .keep_all = TRUE
+      ) |>
       dplyr::right_join(
         unique_chars,
         by = join_cols,
         relationship = "many-to-many"
       )
-    
+
     DefineCriteriaMethodology <- MLSummaryRef |>
       dplyr::bind_rows(blank_criteria) |>
       dplyr::distinct()
