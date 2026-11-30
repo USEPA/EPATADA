@@ -300,12 +300,12 @@ testthat::test_that("Excel file generation works correctly with overwrite = T in
 # testthat::test_that("Excel file generation works with blank inputs in TADA_CrosswalkWQPATTAINSParam even when excel file does not exist yet.", {
 #   # specify downloads path
 #   downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
-# 
+#
 #   # Remove the file if it already exists
 #   if (file.exists(downloads_path)) {
 #     file.remove(downloads_path)
 #   }
-# 
+#
 #   # 2. Run the function being tested
 #   paramTest <- TADA_CrosswalkWQPATTAINSParam(excel = T, overwrite = T)
 #   # Reload the updated workbook so wb now includes those tabs
@@ -313,10 +313,10 @@ testthat::test_that("Excel file generation works correctly with overwrite = T in
 #   nsheets <- length(names(wb))
 #   # now continue any remaining edits if needed, then final save
 #   openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
-# 
+#
 #   expect_true(file.exists(downloads_path))
 #   expect_true(nsheets == 3)
-# 
+#
 #   # Remove the file and test with overwrite = F
 #   if (file.exists(downloads_path)) {
 #     file.remove(downloads_path)
@@ -334,15 +334,15 @@ testthat::test_that("Excel file generation works correctly with overwrite = T in
 #   openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
 #   # find the timestamped copy index
 #   idx_pat <- which(grepl("ParamUseMLCrosswalks_", msg, fixed = TRUE))
-# 
+#
 #   # find timestamped path
 #   timestamp_path <- msg[idx_pat]
-# 
+#
 #   # remove time stamped path
 #   if (file.exists(timestamp_path)) {
 #     file.remove(timestamp_path)
 #   }
-# 
+#
 #   # Clean up after test completes
 #   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
 # })

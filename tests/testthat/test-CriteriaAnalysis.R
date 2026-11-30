@@ -24,8 +24,12 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria joins by ComparableDataIden
     MagnitudeUnit = c("ug/L", "ug/L"),
     MagnitudeValueLower = c(10, 20)
   )
-  
-  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
+
+  criteria2 <- TADA_DefineCriteriaMethodology(
+    data,
+    criteriaMethods = criteria,
+    org_id = "MTDEQ"
+  )[[1]]
 
   out <- TADA_Analysis_Join_WQP_Criteria(.data, criteria2)
 
@@ -52,7 +56,11 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria falls back when ComparableD
     MagnitudeValueLower = 30
   )
 
-  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
+  criteria2 <- TADA_DefineCriteriaMethodology(
+    data,
+    criteriaMethods = criteria,
+    org_id = "MTDEQ"
+  )[[1]]
 
   out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2)
 
@@ -82,7 +90,11 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria left-join semantics are pre
     MagnitudeValueLower = 10
   )
 
-  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
+  criteria2 <- TADA_DefineCriteriaMethodology(
+    data,
+    criteriaMethods = criteria,
+    org_id = "MTDEQ"
+  )[[1]]
 
   out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2)
 
@@ -117,8 +129,12 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria byChar = TRUE joins on char
     MagnitudeValueLower = c(11, 22, 33)
   )
 
-  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
-  
+  criteria2 <- TADA_DefineCriteriaMethodology(
+    data,
+    criteriaMethods = criteria,
+    org_id = "MTDEQ"
+  )[[1]]
+
   out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2, byChar = TRUE)
 
   testthat::expect_equal(sum(out$`TADA.CharacteristicName` == "LEAD"), 4)
@@ -147,8 +163,12 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria returns original data when 
     MagnitudeValueLower = 1
   )
 
-  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
-  
+  criteria2 <- TADA_DefineCriteriaMethodology(
+    data,
+    criteriaMethods = criteria,
+    org_id = "MTDEQ"
+  )[[1]]
+
   out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2)
 
   testthat::expect_equal(nrow(out), 1)
