@@ -31,7 +31,7 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria joins by ComparableDataIden
     org_id = "MTDEQ"
   )[[1]]
 
-  out <- TADA_Analysis_Join_WQP_Criteria(.data, criteria2)
+  out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2)
 
   testthat::expect_true(any(out$row_id == 1 & out$MagnitudeValueLower == 10))
   testthat::expect_true(any(out$row_id == 2 & out$MagnitudeValueLower == 20))
