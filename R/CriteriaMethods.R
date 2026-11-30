@@ -465,10 +465,7 @@ TADA_DefineCriteriaMethodology <- function(
     }
 
     MLSummaryRef <- MLSummaryRef |>
-      dplyr::distinct(
-        dplyr::across(dplyr::all_of(join_cols)),
-        .keep_all = TRUE
-      )
+      dplyr::distinct(dplyr::across(dplyr::all_of(join_cols)), .keep_all = TRUE)
 
     DefineCriteriaMethodology <- MLSummaryRef |>
       dplyr::right_join(
@@ -478,7 +475,6 @@ TADA_DefineCriteriaMethodology <- function(
       ) |>
       dplyr::bind_rows(blank_criteria) |>
       dplyr::distinct()
-
   } else {
     DefineCriteriaMethodology <- unique_chars |>
       dplyr::bind_rows(blank_criteria)
