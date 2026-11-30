@@ -138,7 +138,7 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria byChar = TRUE joins on char
   out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2, byChar = TRUE)
 
   testthat::expect_equal(sum(out$`TADA.CharacteristicName` == "LEAD"), 4)
-  expect_true(any(
+  testthat::expect_true(any(
     out$`TADA.CharacteristicName` == "MERCURY" & out$MagnitudeValueLower == 33
   ))
 })

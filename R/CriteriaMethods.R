@@ -380,10 +380,12 @@ TADA_DefineCriteriaMethodology <- function(
         into = c("MagnitudeValueLower", "MagnitudeValueUpper"),
         sep = "\\s*-\\s*",
         fill = "left",
-        convert = TRUE,
+        convert = FALSE,
         extra = "drop"
       ) |>
       dplyr::mutate(
+        MagnitudeValueLower = suppressWarnings(as.numeric(MagnitudeValueLower)),
+        MagnitudeValueUpper = suppressWarnings(as.numeric(MagnitudeValueUpper)),
         SaltFresh = CRITERIATYPEFRESHSALTWATER,
         AcuteChronic = CRITERIATYPE_ACUTECHRONIC,
         MagnitudeUnit = UNIT_NAME,
@@ -466,16 +468,17 @@ TADA_DefineCriteriaMethodology <- function(
       dplyr::distinct(
         dplyr::across(dplyr::all_of(join_cols)),
         .keep_all = TRUE
-      ) |>
+      )
+
+    DefineCriteriaMethodology <- MLSummaryRef |>
       dplyr::right_join(
         unique_chars,
         by = join_cols,
         relationship = "many-to-many"
-      )
-
-    DefineCriteriaMethodology <- MLSummaryRef |>
+      ) |>
       dplyr::bind_rows(blank_criteria) |>
       dplyr::distinct()
+
   } else {
     DefineCriteriaMethodology <- unique_chars |>
       dplyr::bind_rows(blank_criteria)

@@ -73,6 +73,8 @@ test_that("auto_assign must be logical", {
   df <- data.frame(
     TADA.ComparableDataIdentifier = "C1",
     TADA.CharacteristicName = "CHAR_A",
+    TADA.ResultSampleFractionText = NA_character_,
+    TADA.MethodSpeciationName = NA_character_,
     TADA.ResultMeasure.MeasureUnitCode = "mg/L",
     stringsAsFactors = FALSE
   )
@@ -698,3 +700,39 @@ test_that("retrieve TADA community hub criteria table as an example user supplie
   # make sure MT_test contains the flag column
   expect_true("Flag.UserSuppliedCriteriaMatch" %in% names(MT_test))
 })
+
+# NOTE: If an org contains a CST pollutant of 'PH VARIATION' & 'TEMPERATURE RISE ABOVE AMBIENT' those rows will get removed. 
+# Revise this test to handle appropriately in the future.
+# testthat::test_that("TADA_DefineCriteriaMethodology auto_assign table contains all unique TADA.ComparableDataIdentifier", {
+#   suppressWarnings(
+#     Criteria_autofill <- TADA_DefineCriteriaMethodology(
+#       test_dat,
+#       org_id = "MTDEQ",
+#       auto_assign = TRUE,
+#       displayUniqueId = FALSE,
+#       excel = FALSE
+#     )
+#   )
+#   
+#   suppressWarnings(
+#     Criteria_autofill_w_uniqueID <- TADA_DefineCriteriaMethodology(
+#       test_dat,
+#       org_id = "MTDEQ",
+#       auto_assign = TRUE,
+#       displayUniqueId = TRUE,
+#       excel = FALSE
+#     )
+#   )
+#   
+#   testthat::expect_setequal(
+#     unique(test_dat$TADA.ComparableDataIdentifier),
+#     unique(
+#       Criteria_autofill_w_uniqueID$DefineCriteriaMethodology$TADA.ComparableDataIdentifier
+#     )
+#   )
+#   
+#   testthat::expect_setequal(
+#     unique(test_dat$TADA.CharacteristicName),
+#     unique(Criteria_autofill$DefineCriteriaMethodology$TADA.CharacteristicName)
+#   )
+# })
