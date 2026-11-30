@@ -2506,7 +2506,7 @@ TADA_CreateParamUseRef <- function(
       by = c("ATTAINS.ParameterName", "ATTAINS.OrganizationIdentifier"),
       relationship = "many-to-many"
     ) |>
-    dplyr::select(join_cols, ATTAINS.UseName) |>
+    dplyr::select(dplyr::all_of(join_cols), ATTAINS.UseName) |>
     dplyr::filter(ATTAINS.ParameterName != "Not Applicable for Analysis.") |>
     dplyr::distinct() |>
     dplyr::mutate(Flag.UseInput = "Default")

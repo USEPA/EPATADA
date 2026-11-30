@@ -1,5 +1,5 @@
 testthat::test_that("TADA_Analysis_Join_WQP_Criteria joins by ComparableDataIdentifier when available", {
-  .data <- tibble::tibble(
+  data <- tibble::tibble(
     row_id = 1:4,
     `TADA.ComparableDataIdentifier` = c(
       "LEAD_TOTAL_MET1_UG/L",
@@ -24,12 +24,14 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria joins by ComparableDataIden
     MagnitudeUnit = c("ug/L", "ug/L"),
     MagnitudeValueLower = c(10, 20)
   )
+  
+  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
 
-  out <- TADA_Analysis_Join_WQP_Criteria(.data, criteria)
+  out <- TADA_Analysis_Join_WQP_Criteria(.data, criteria2)
 
-  expect_true(any(out$row_id == 1 & out$MagnitudeValueLower == 10))
-  expect_true(any(out$row_id == 2 & out$MagnitudeValueLower == 20))
-  expect_true("MagnitudeValueLower" %in% names(out))
+  testthat::expect_true(any(out$row_id == 1 & out$MagnitudeValueLower == 10))
+  testthat::expect_true(any(out$row_id == 2 & out$MagnitudeValueLower == 20))
+  testthat::expect_true("MagnitudeValueLower" %in% names(out))
 })
 
 testthat::test_that("TADA_Analysis_Join_WQP_Criteria falls back when ComparableDataIdentifier is missing from criteria", {
@@ -50,14 +52,16 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria falls back when ComparableD
     MagnitudeValueLower = 30
   )
 
-  out <- TADA_Analysis_Join_WQP_Criteria(data, criteria)
+  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
+
+  out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2)
 
   testthat::expect_equal(nrow(out), 1)
   testthat::expect_equal(out$MagnitudeValueLower, 30)
 })
 
 testthat::test_that("TADA_Analysis_Join_WQP_Criteria left-join semantics are preserved", {
-  .data <- tibble::tibble(
+  data <- tibble::tibble(
     row_id = 1:2,
     `TADA.ComparableDataIdentifier` = c(
       "LEAD_TOTAL_MET1_UG/L",
@@ -78,14 +82,16 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria left-join semantics are pre
     MagnitudeValueLower = 10
   )
 
-  out <- TADA_Analysis_Join_WQP_Criteria(.data, criteria)
+  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
+
+  out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2)
 
   expect_true(any(out$row_id == 1))
   expect_true(any(out$row_id == 2))
 })
 
 testthat::test_that("TADA_Analysis_Join_WQP_Criteria byChar = TRUE joins on characteristic only", {
-  .data <- tibble::tibble(
+  data <- tibble::tibble(
     row_id = 1:3,
     `TADA.ComparableDataIdentifier` = c(
       "LEAD_TOTAL_MET1_UG/L",
@@ -111,7 +117,9 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria byChar = TRUE joins on char
     MagnitudeValueLower = c(11, 22, 33)
   )
 
-  out <- TADA_Analysis_Join_WQP_Criteria(.data, criteria, byChar = TRUE)
+  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
+  
+  out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2, byChar = TRUE)
 
   testthat::expect_equal(sum(out$`TADA.CharacteristicName` == "LEAD"), 4)
   expect_true(any(
@@ -120,7 +128,7 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria byChar = TRUE joins on char
 })
 
 testthat::test_that("TADA_Analysis_Join_WQP_Criteria returns original data when no criteria match", {
-  .data <- tibble::tibble(
+  data <- tibble::tibble(
     row_id = 1,
     `TADA.ComparableDataIdentifier` = "NOMATCH_TOTAL_MET1_UG/L",
     `TADA.CharacteristicName` = "NoMatch",
@@ -139,7 +147,9 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria returns original data when 
     MagnitudeValueLower = 1
   )
 
-  out <- TADA_Analysis_Join_WQP_Criteria(.data, criteria)
+  criteria2 <- TADA_DefineCriteriaMethodology(data, criteriaMethods = criteria, org_id = "MTDEQ")[[1]]
+  
+  out <- TADA_Analysis_Join_WQP_Criteria(data, criteria2)
 
   testthat::expect_equal(nrow(out), 1)
   testthat::expect_equal(out$row_id, 1)
