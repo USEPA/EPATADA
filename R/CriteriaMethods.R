@@ -1246,10 +1246,12 @@ TADA_DefineCriteriaMethodology <- function(
     dplyr::distinct()
 
   # remove intermediate variables
-  rm(TADA.ComparableDataIdentifier.data,
-     TADA.MethodSpeciationName.crit,
-     TADA.ResultSampleFractionText.crit)
-  
+  rm(
+    TADA.ComparableDataIdentifier.data,
+    TADA.MethodSpeciationName.crit,
+    TADA.ResultSampleFractionText.crit
+  )
+
   return(DefineCriteriaMethodology)
 }
 
