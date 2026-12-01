@@ -876,6 +876,7 @@ testthat::test_that("TADA_CreatePointAUs does not modify existing non-missing, n
 })
 
 testthat::test_that("TADA_CreatePointAUs returns list containing crosswalk and geometry when create_geo equals TRUE", {
+  utils::data(Data_TribalNations_Harmonized)
   df <- Data_TribalNations_Harmonized |>
     dplyr::filter(OrganizationFormalName == "Blackfeet Nation (Montana)")
 
