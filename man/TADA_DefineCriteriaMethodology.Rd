@@ -12,8 +12,7 @@ TADA_DefineCriteriaMethodology(
   auto_assign = FALSE,
   AUMLRef = NULL,
   AU_UsesRef = NULL,
-  displayUniqueId = FALSE,
-  harmonizeSynonyms = FALSE,
+  displayUniqueId = TRUE,
   excel = FALSE,
   overwrite = FALSE
 )

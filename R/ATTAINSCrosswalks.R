@@ -1987,13 +1987,6 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #' the ATTAINS.UseName will be filtered by only uses associated with the
 #' parameters in this ref from prior ATTAINS assessment cycles.
 #'
-#' @param AU_UsesRef An optional data frame input. If provided, the ATTAINS.UseName
-#' will be populated from the ATTAINS.UseName found in this data frame rather
-#' than the ATTAINS assessment profile. This data frame must contain the following
-#' column names which can be generated from the output of TADA_AssignUsesToAU:
-#' ATTAINS.OrganizationIdentifier, ATTAINS.AssessmentUnitIdentifier, ATTAINS.UseName,
-#' and ATTAINS.WaterType.
-#'
 #' @param excel A Boolean value that returns an excel spreadsheet if
 #' excel = TRUE. This spreadsheet is created in the user's downloads folder path.
 #' If you have any trouble locating the file, please type the following into
@@ -2212,11 +2205,15 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #'  org_id = "UTAHDWQ",
 #'  excel = FALSE)
 #'
-#' modified.paramRef_UT <- dplyr::mutate(paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
-#'   grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
-#'   grepl("NITROGEN_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITROGEN",
-#'   grepl("NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
-#' ))
+#' modified.paramRef_UT <- dplyr::mutate(
+#'   paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
+#'     grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
+#'     grepl("NITROGEN_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITROGEN",
+#'     grepl(
+#'       "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
+#'       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
+#'     )
+#'    )
 #'
 #' paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
 #'   Data_Nutrients_UT, auto_assign = "None",

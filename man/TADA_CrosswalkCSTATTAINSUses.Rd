@@ -49,13 +49,6 @@ the cells in which users should input information.}
 replaced (overwritten) by the new file you create if you re-run this function.
 Users should only specify overwrite = TRUE once they are ready to re-run this
 function if they have already ran it once.}
-
-\item{AU_UsesRef}{An optional data frame input. If provided, the ATTAINS.UseName
-will be populated from the ATTAINS.UseName found in this data frame rather
-than the ATTAINS assessment profile. This data frame must contain the following
-column names which can be generated from the output of TADA_AssignUsesToAU:
-ATTAINS.OrganizationIdentifier, ATTAINS.AssessmentUnitIdentifier, ATTAINS.UseName,
-and ATTAINS.WaterType.}
 }
 \value{
 A dataframe which contains the columns: TADA.ComparableDataIdentifier,

@@ -110,11 +110,15 @@ paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(
  org_id = "UTAHDWQ",
  excel = FALSE)
 
-modified.paramRef_UT <- dplyr::mutate(paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
-  grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
-  grepl("NITROGEN_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITROGEN",
-  grepl("NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
-))
+modified.paramRef_UT <- dplyr::mutate(
+  paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
+    grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
+    grepl("NITROGEN_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITROGEN",
+    grepl(
+      "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
+      "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
+    )
+   )
 
 paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
   Data_Nutrients_UT, auto_assign = "None",
