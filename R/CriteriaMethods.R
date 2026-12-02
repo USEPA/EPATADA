@@ -167,9 +167,7 @@ TADA_DefineCriteriaMethodology <- function(
   if (
     missing(.data) &&
       is.null(MLSummaryRef) &&
-      is.null(criteriaMethods) &&
-      is.null(AUMLRef) &&
-      is.null(AU_UsesRef)
+      is.null(criteriaMethods)
   ) {
     message(
       "All arguments are blank, returning an empty dataframe with column names only."
@@ -294,8 +292,6 @@ TADA_DefineCriteriaMethodology <- function(
           .data,
           org_id = org_id,
           paramUseRef = TADA_usesParamRef,
-          AUMLRef = AUMLRef,
-          AU_UsesRef = AU_UsesRef,
           excel = excel,
           overwrite = FALSE # Changed to FALSE when auto_assign = T KW 4/17/26
         )
