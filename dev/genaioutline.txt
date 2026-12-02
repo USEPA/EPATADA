@@ -1,3 +1,6 @@
+Scroll to last 2 messages. THe second to last updates have been made, the last suggested changes have not
+as of 12/1/26
+
 [user] (2026-12-01T15:27:30-05:00)
 I want to review all roxygen documentation in my pkg and then write an RMD that will identify all added columns including ".Flag" in their name and generate a dictionary with definitions for each flag column. I am open to editing roxygen text and format to facilitate this. What information do you need to help me?
 
@@ -244,7 +247,7 @@ extract_roxygen_blocks <- function(path) {
   lines <- readLines(path, warn = FALSE)
   blocks <- list()
   current <- character()
-  
+
   for (line in lines) {
     if (grepl("^#'", line)) {
       current <- c(current, line)
@@ -255,11 +258,11 @@ extract_roxygen_blocks <- function(path) {
       }
     }
   }
-  
+
   if (length(current) > 0) {
     blocks <- c(blocks, list(current))
   }
-  
+
   blocks
 }
 
@@ -8332,7 +8335,7 @@ If you want, I can draft the exact roxygen template and the Rmd parser next.
 Only .Flag columns. I would like to create the standard roxygen section Added columns and create Rmd parser
 
 [assistant] (2026-12-01T15:32:46-05:00)
-Yes — that’s a solid plan. Your current docs already contain several `.Flag` patterns that we can standardize, including `TADA.MeasureQualifierCode.Flag`, `TADA.AnalyticalMethod.Flag`, `TADA.CensoredData.Flag`, `TADA.Media.Flag`, `TADA.ActivityType.Flag`, `TADA.SampleFraction.Flag`, `TADA.MethodSpeciation.Flag`, `TADA.ResultUnit.Flag`, and `TADA.ResultValueAboveUpperThreshold.Flag` in the roxygen text you shared   
+Yes — that’s a solid plan. Your current docs already contain several `.Flag` patterns that we can standardize, including `TADA.MeasureQualifierCode.Flag`, `TADA.AnalyticalMethod.Flag`, `TADA.CensoredData.Flag`, `TADA.Media.Flag`, `TADA.ActivityType.Flag`, `TADA.SampleFraction.Flag`, `TADA.MethodSpeciation.Flag`, `TADA.ResultUnit.Flag`, and `TADA.ResultValueAboveUpperThreshold.Flag` in the roxygen text you shared
 
 ## Recommended roxygen standard
 
@@ -8413,7 +8416,7 @@ The package source files in R is a good source. But first I want help rewriting 
 [assistant] (2026-12-01T15:34:31-05:00)
 Absolutely — we can do that.
 
-From your roxygen text, the functions that clearly add `.Flag` columns include things like `TADA_FlagFraction`, `TADA_FlagSpeciation`, `TADA_FlagResultUnit`, `TADA_FindQCActivities`, `TADA_FlagContinuousData`, `TADA_FlagAboveThreshold`, `TADA_FlagBelowThreshold`, `TADA_FlagMeasureQualifierCode`, `TADA_ReviewATTAINSWaterTypes`, `TADA_FindPotentialDuplicatesSingleOrg`, `TADA_FindPotentialDuplicatesMultipleOrgs`, `TADA_IDCensoredData`, `TADA_MediaFilter`, and `TADA_RunKeyFlagFunctions`       
+From your roxygen text, the functions that clearly add `.Flag` columns include things like `TADA_FlagFraction`, `TADA_FlagSpeciation`, `TADA_FlagResultUnit`, `TADA_FindQCActivities`, `TADA_FlagContinuousData`, `TADA_FlagAboveThreshold`, `TADA_FlagBelowThreshold`, `TADA_FlagMeasureQualifierCode`, `TADA_ReviewATTAINSWaterTypes`, `TADA_FindPotentialDuplicatesSingleOrg`, `TADA_FindPotentialDuplicatesMultipleOrgs`, `TADA_IDCensoredData`, `TADA_MediaFilter`, and `TADA_RunKeyFlagFunctions`
 
 ## Recommended roxygen standard
 
@@ -8433,7 +8436,7 @@ Why this format:
 - it keeps the function output documentation in one predictable place
 - it avoids mixing “added columns” with long return prose
 
-Your current docs often describe added columns in `@return`, which is workable, but less consistent for parsing across functions. For example, `TADA_FlagFraction()` and `TADA_FlagSpeciation()` currently embed the flag behavior inside the return paragraph rather than in a separate standardized section  
+Your current docs often describe added columns in `@return`, which is workable, but less consistent for parsing across functions. For example, `TADA_FlagFraction()` and `TADA_FlagSpeciation()` currently embed the flag behavior inside the return paragraph rather than in a separate standardized section
 
 ## What I recommend changing
 
@@ -9158,7 +9161,7 @@ That gives you:
 - a short machine-readable review note
 
 ## If you want, I can now give you:
-1. a standardized sentence pattern for all `.Flag` columns, and/or  
+1. a standardized sentence pattern for all `.Flag` columns, and/or
 2. the next rewritten function in this style.
 
 [user] (2026-12-01T15:42:21-05:00)
@@ -9284,7 +9287,7 @@ draft all in one response
 [assistant] (2026-12-01T15:45:30-05:00)
 Below are draft rewrites in the same style as your approved TADA_FlagFraction version: concise `@return`, and the `.Flag` definition moved to `@section Added columns:` with a short WQX-review sentence where relevant. I kept the main-description WQX quarterly-review and URL language where it already belongs.
 
-You can paste these into the corresponding roxygen blocks and then tweak any function-specific wording if you want slightly different phrasing. The current docs in your package already use the same flag names and “Not Reviewed” language for these functions, so this is a direct standardization of that existing content   
+You can paste these into the corresponding roxygen blocks and then tweak any function-specific wording if you want slightly different phrasing. The current docs in your package already use the same flag names and “Not Reviewed” language for these functions, so this is a direct standardization of that existing content
 
 ## 1) TADA_FlagSpeciation
 
@@ -9696,7 +9699,7 @@ yes same new format for those
 [assistant] (2026-12-01T15:55:57-05:00)
 Absolutely — below are draft rewrites for the other column-adding functions, using the same style you approved for `TADA_FlagFraction`: concise `@return`, and a parser-friendly `@section Added columns:`. I kept the details about what the function does in the main description, and I only moved the column-specific output into the new section.
 
-For the functions that already have long output lists in your current roxygen, I preserved the same intent but simplified the wording for consistency with the new dictionary workflow        
+For the functions that already have long output lists in your current roxygen, I preserved the same intent but simplified the wording for consistency with the new dictionary workflow
 
 ## TADA_AutoClean
 
