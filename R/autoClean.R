@@ -379,11 +379,20 @@ TADA_AutoClean <- function(.data) {
 #'
 #' @param .data A TADA dataframe.
 #' @param clean Boolean. Must be TRUE or FALSE. Determines whether to keep the
-#' suspect rows (or not). Defaults to FALSE.
+#'   suspect rows (or not). Defaults to FALSE.
 #'
-#' @return A TADA dataframe with the following flagging columns:
-#' TADA.ResultUnit.Flag, TADA.MethodSpeciation.Flag, TADA.SampleFraction.Flag,
-#' TADA.MeasureQualifierCode.Flag and TADA.ActivityType.Flag.
+#' @return A TADA dataframe with the following flagging columns: TADA.ResultUnit.Flag,
+#' TADA.MethodSpeciation.Flag, TADA.SampleFraction.Flag, TADA.MeasureQualifierCode.Flag,
+#' and TADA.ActivityType.Flag.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.ResultUnit.Flag}{Flags suspect characteristic and result unit combinations.}
+#'   \item{TADA.MethodSpeciation.Flag}{Flags suspect characteristic-method speciation combinations. "Not Reviewed" means the EPA WQX team has not yet reviewed the combination for validity.}
+#'   \item{TADA.SampleFraction.Flag}{Flags suspect characteristic-fraction combinations. "Not Reviewed" means the EPA WQX team has not yet reviewed the combination for validity.}
+#'   \item{TADA.MeasureQualifierCode.Flag}{Flags results based on measure qualifier codes. "Not Reviewed" means the EPA WQX team has not yet reviewed the qualifier code for validity.}
+#'   \item{TADA.ActivityType.Flag}{Flags quality control samples based on ActivityTypeCode.}
+#' }
 #'
 #' @export
 #'

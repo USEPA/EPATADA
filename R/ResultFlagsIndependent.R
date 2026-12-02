@@ -166,34 +166,26 @@ TADA_FlagMethod <- function(.data, clean = FALSE, flaggedonly = FALSE) {
 #' submitted by data providers to flag rows with continuous data.
 #'
 #' Continuous data is often aggregated to a daily avg, max, and min value,
-#' or another statistic of interest to the data submitter. Alternatively, some
-#' organizations aggregate their high frequency data (15 min or 1 hour data)
-#' to 2 or 4 hour interval averages. In all of these scenarios, the data provider
-#' may have also included the raw data (full continuous time series) as a text file
-#' attachment at the activity level.
+#' or another statistic of interest to the data submitter.
 #'
 #' @param .data TADA dataframe
 #' @param clean Boolean argument: When clean = FALSE (default), a column titled
-#' "TADA.ContinuousData.Flag" is added to the dataframe to indicate if
-#' each row includes "Continuous" or "Discrete" data. When clean = TRUE, rows
-#' with "Continuous" data are removed from the dataframe and no column is appended.
+#'   "TADA.ContinuousData.Flag" is added to the dataframe to indicate if
+#'   each row includes "Continuous" or "Discrete" data. When clean = TRUE, rows
+#'   with "Continuous" data are removed from the dataframe and no column is appended.
 #' @param flaggedonly Boolean argument: When flaggedonly = FALSE (default), all
-#' results are included in the output. When flaggedonly = TRUE, the dataframe
-#' will be filtered to include only the rows flagged as "Continuous" results.
+#'   results are included in the output. When flaggedonly = TRUE, the dataframe
+#'   will be filtered to include only the rows flagged as "Continuous" results.
 #' @param time_difference Numeric argument defining the maximum time difference
-#' in hours between measurements of the same TADA.ComparableDataIdentifier taken at the same
-#' latitude, longitude, and depth. This is used to search for
-#' continuous time series data (i.e., if there are multiple measurements within the selected
-#' time_difference, then the row will be flagged as continuous). The default time window is 4 hours.
-#' The time_difference can be adjusted by the user.
-#' @return The default is clean = FALSE and flaggedonly = FALSE.
-#' When clean = FALSE and flaggedonly = FALSE (default), a new column,
-#' "TADA.ContinuousData.Flag", is appended to the input data set which
-#' flags each row as "Continuous" or "Discrete".
-#' When clean = FALSE and flaggedonly = TRUE, the dataframe is filtered to show
-#' only the flagged continuous data and the flag column is still appended.
-#' When clean = TRUE and flaggedonly = FALSE, continuous data is
-#' removed from the dataframe and no column is appended.
+#'   in hours between measurements of the same TADA.ComparableDataIdentifier taken at the same
+#'   latitude, longitude, and depth.
+#'
+#' @return A TADA dataframe with 'TADA.ContinuousData.Flag' added when `clean = FALSE`.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.ContinuousData.Flag}{Flags each row as "Continuous" or "Discrete" based on timing and metadata.}
+#' }
 #'
 #' @export
 #'
@@ -454,32 +446,18 @@ TADA_FlagContinuousData <- function(
 #' is not executed and an error message is returned. Defaults are clean = FALSE
 #' and flaggedonly = FALSE.
 #'
-#' This function will add the column "TADA.ResultValueAboveUpperThreshold.Flag" which
-#' will be populated with the values: "Pass", "Suspect", "Not Reviewed", or
-#' "NA - Not Available". The “Not Reviewed” value means that the EPA WQX team
-#' has not yet reviewed the range yet for the characteristic and unit combination combination
-#' in that row (see https://cdx.epa.gov/wqx/download/DomainValues/QAQCCharacteristicValidation.CSV).
-#' The WQX team plans to review and update these new combinations quarterly. The
-#' "NA - Not Available" flag means that the characteristic, media, and/or unit combination
-#' for that row is not fully populated (is NA or does not match the WQX data standard)
-#' or the result value is NA.
-#'
-#' If this function is run more than once on the same dataframe,
-#' the flag column will be deleted and regenerated.
-#'
 #' @param .data TADA dataframe
 #' @param clean Boolean argument; removes data that is above the upper WQX
-#' threshold from the dataframe when clean = TRUE. Default is clean = FALSE.
+#'   threshold from the dataframe when clean = TRUE. Default is clean = FALSE.
 #' @param flaggedonly Boolean argument; filters dataframe to show only the data
-#' flagged as above the upper WQX threshold. Default is flaggedonly = FALSE.
-#' @return The input TADA dataset with the added "TADA.ResultValueAboveUpperThreshold.Flag"
-#' column which is populated with the values: "Pass", "Suspect", "Not Reviewed", or
-#' "NA - Not Available". Defaults are clean = FALSE and flaggedonly = FALSE.
-#' When clean = FALSE and flaggedonly = TRUE, the dataframe
-#' is filtered to show only data found above the WQX threshold. When clean = TRUE
-#' and flaggedonly = FALSE, rows with values that are above the upper WQX threshold
-#' are removed from the dataframe. When clean = TRUE and and flaggedonly = TRUE,
-#' the function is not executed and an error message is returned.
+#'   flagged as above the upper WQX threshold. Default is flaggedonly = FALSE.
+#'
+#' @return The input TADA dataset with 'TADA.ResultValueAboveUpperThreshold.Flag' added.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.ResultValueAboveUpperThreshold.Flag}{Flags each result as "Pass", "Suspect", "Not Reviewed", or "NA - Not Available". "Not Reviewed" means the EPA WQX team has not yet reviewed the characteristic/unit range for validity.}
+#' }
 #'
 #' @export
 #'
@@ -735,37 +713,23 @@ TADA_FlagAboveThreshold <- function(.data, clean = FALSE, flaggedonly = FALSE) {
 #' the lower WQX threshold is appended to the dataframe. When clean = FALSE and
 #' flaggedonly = TRUE, the dataframe is filtered to show only data found below
 #' the WQX threshold. When clean = TRUE and flaggedonly = FALSE, rows with values
-#' that are below the upper WQX threshold are removed from the dataframe and no
+#' that are below the lower WQX threshold are removed from the dataframe and no
 #' column is appended. When clean = TRUE and and flaggedonly = TRUE, the function
 #' is not executed and an error message is returned. Defaults are clean = FALSE
 #' and flaggedonly = FALSE.
 #'
-#' This function will add the column "TADA.ResultValueBelowLowerThreshold.Flag" which
-#' will be populated with the values: "Pass", "Suspect", "Not Reviewed", or
-#' "NA - Not Available". The “Not Reviewed” value means that the EPA WQX team
-#' has not yet reviewed the range yet for the characteristic and unit combination combination
-#' in that row (see https://cdx.epa.gov/wqx/download/DomainValues/QAQCCharacteristicValidation.CSV).
-#' The WQX team plans to review and update these new combinations quarterly. The
-#' "NA - Not Available" flag means that the characteristic, media, and/or unit combination
-#' for that row is not fully populated (is NA or does not match the WQX data standard)
-#' or the result value is NA.
-#'
-#' If this function is run more than once on the same dataframe,
-#' the flag column will be deleted and regenerated.
-#'
 #' @param .data TADA dataframe
 #' @param clean Boolean argument; removes data that is below the lower WQX
-#' threshold from the dataframe when clean = TRUE. Default is clean = FALSE.
+#'   threshold from the dataframe when clean = TRUE. Default is clean = FALSE.
 #' @param flaggedonly Boolean argument; filters dataframe to show only the data
-#' flagged as below the lower WQX threshold. Default is flaggedonly = FALSE.
-#' @return The input TADA dataset with the added "TADA.ResultValueBelowLowerThreshold.Flag"
-#' column which is populated with the values: "Pass", "Suspect", "Not Reviewed", or
-#' "NA - Not Available". Defaults are clean = FALSE and flaggedonly = FALSE.
-#' When clean = FALSE and flaggedonly = TRUE, the dataframe
-#' is filtered to show only data found below the WQX threshold. When clean = TRUE
-#' and flaggedonly = FALSE, rows with values that are below the lower WQX threshold
-#' are removed from the dataframe. When clean = TRUE and and flaggedonly = TRUE,
-#' the function is not executed and an error message is returned.
+#'   flagged as below the lower WQX threshold. Default is flaggedonly = FALSE.
+#'
+#' @return The input TADA dataset with 'TADA.ResultValueBelowLowerThreshold.Flag' added.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.ResultValueBelowLowerThreshold.Flag}{Flags each result as "Pass", "Suspect", "Not Reviewed", or "NA - Not Available". "Not Reviewed" means the EPA WQX team has not yet reviewed the characteristic/unit range for validity.}
+#' }
 #'
 #' @export
 #'

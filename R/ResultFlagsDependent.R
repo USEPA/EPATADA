@@ -3,7 +3,8 @@
 #' Function checks the validity of each characteristic-fraction combination
 #' in the dataframe. When clean = TRUE, rows with Suspect characteristic-fraction
 #' combinations are removed. Default is clean = TRUE. When flaggedonly = TRUE, only
-#' Suspect characteristic-fraction combinations are returned. Default is flaggedonly = FALSE.
+#' Suspect characteristic-fraction combinations are returned. Default is
+#' flaggedonly = FALSE.
 #'
 #' The “Not Reviewed” value within "TADA.SampleFraction.Flag" means
 #' that the EPA WQX team has not yet reviewed the combinations
@@ -12,19 +13,20 @@
 #'
 #' @param .data TADA dataframe
 #' @param clean Boolean argument; removes "Suspect" characteristic-fraction
-#' combinations from the dataframe when clean = TRUE. Default is clean = TRUE.
+#'   combinations from the dataframe when clean = TRUE. Default is clean = TRUE.
 #' @param flaggedonly Boolean argument; filters to show only the "Suspect"
-#' characteristic-fraction combinations in the dataframe when flaggedonly = TRUE.
-#' Default is flaggedonly = FALSE.
+#'   characteristic-fraction combinations in the dataframe when flaggedonly = TRUE.
+#'   Default is flaggedonly = FALSE.
 #'
-#' @return This function adds the following column to your dataframe:
-#'   TADA.SampleFraction.Flag, which flags each CharacteristicName and
-#'   ResultSampleFractionText combination in your dataframe as either
-#'   "NonStandardized", "Suspect", "Pass", or "Not Reviewed". When clean = FALSE and flaggedonly
-#'   = TRUE, the data are filtered to show the "Suspect" rows only. When clean =
-#'   TRUE and flaggedonly = FALSE, "Suspect" rows are removed from the dataframe
-#'   and no column will be appended. When clean = TRUE and flaggedonly = TRUE,
-#'   the function does not execute and an error message is returned.
+#' @return A TADA dataframe.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.SampleFraction.Flag}{Flags each TADA.CharacteristicName and
+#'   ResultSampleFractionText combination as "NonStandardized", "Suspect", "Pass",
+#'    or "Not Reviewed". "Not Reviewed" means the EPA WQX team has not yet
+#'    reviewed the combination for validity.}
+#' }
 #'
 #' @export
 #'
@@ -154,8 +156,8 @@ TADA_FlagFraction <- function(.data, clean = TRUE, flaggedonly = FALSE) {
 
 #' Check Method Speciation Validity
 #'
-#' Function checks the validity of each characteristic-method
-#' speciation combination in the dataframe. When clean = "suspect_only", rows with Suspect
+#' Function checks the validity of each characteristic-method speciation
+#' combination in the dataframe. When clean = "suspect_only", rows with Suspect
 #' characteristic-method speciation combinations are removed. Default is
 #' clean = "suspect_only". When flaggedonly = TRUE, dataframe is filtered to show only
 #' rows with "Suspect" or "NonStandardized" characteristic-method speciation combinations.
@@ -168,27 +170,26 @@ TADA_FlagFraction <- function(.data, clean = TRUE, flaggedonly = FALSE) {
 #'
 #' @param .data TADA dataframe
 #' @param clean Character argument with options "suspect_only", "nonstandardized_only",
-#' "both", or "none." The default is clean = "suspect_only" which removes rows of
-#' data flagged as having "Suspect" characteristic-method speciation combinations. When
-#' clean = "nonstandardized_only", the function removes rows of data flagged as
-#' having "NonStandardized" characteristic-method speciation combinations. When
-#' clean = "both", the function removes rows of data flagged as either "Suspect" or
-#' "NonStandardized". And when clean = "none", the function does not remove any "Suspect"
-#' or "NonStandardized" rows of data.
+#'   "both", or "none." The default is clean = "suspect_only" which removes rows of
+#'   data flagged as having "Suspect" characteristic-method speciation combinations. When
+#'   clean = "nonstandardized_only", the function removes rows of data flagged as
+#'   having "NonStandardized" characteristic-method speciation combinations. When
+#'   clean = "both", the function removes rows of data flagged as either "Suspect" or
+#'   "NonStandardized". And when clean = "none", the function does not remove any "Suspect"
+#'   or "NonStandardized" rows of data.
 #' @param flaggedonly Boolean argument; filters to show only the "Suspect"
-#' characteristic-method speciation combinations from the dataframe when
-#' flaggedonly = TRUE. Default is flaggedonly = FALSE.
+#'   characteristic-method speciation combinations from the dataframe when
+#'   flaggedonly = TRUE. Default is flaggedonly = FALSE.
 #'
-#' @return This function adds TADA.MethodSpeciation.Flag to the dataframe. This column
-#' flags each TADA.CharacteristicName and MethodSpeciationName combination in your
-#' dataframe as either "NonStandardized", "Suspect", "Pass", or "Not Reviewed". When clean = "none"
-#' and flaggedonly = TRUE, the dataframe is filtered to show only the "Suspect" and
-#' "NonStandardized data; the column TADA.MethodSpeciation.Flag is still appended.
-#' When clean = "suspect_only" and flaggedonly = FALSE, "Suspect" rows are removed
-#' from the dataframe, but "NonStandardized" rows are retained. When
-#' clean = "nonstandardized_only" and flaggedonly = FALSE, "NonStandardized" rows
-#' are removed, but "Suspect" rows are retained. The default is clean = "suspect_only"
-#' and flaggedonly = FALSE.
+#' @return A TADA dataframe.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.MethodSpeciation.Flag}{Flags each TADA.CharacteristicName and
+#'   MethodSpeciationName combination as "NonStandardized", "Suspect", "Pass",
+#'   or "Not Reviewed". "Not Reviewed" means the EPA WQX team has not yet reviewed
+#'   the combination for validity.}
+#' }
 #'
 #' @export
 #'
@@ -381,17 +382,21 @@ TADA_FlagSpeciation <- function(
 #'
 #' @param .data A data frame containing the TADA dataset.
 #' @param clean A character argument with options 'suspect_only', 'nonstandardized_only',
-#' 'both', or 'none'. The default is 'none', which retains all rows but flags them.
+#'   'both', or 'none'. The default is 'none', which retains all rows but flags them.
 #' @param flaggedonly A boolean argument; filters the data frame to show only 'Suspect'
-#' and 'NonStandardized' characteristic-media-result unit combinations when `TRUE`.
-#' Default is `FALSE`. This can only be `TRUE` if `clean` is set to 'none'.
+#'   and 'NonStandardized' characteristic-media-result unit combinations when `TRUE`.
+#'   Default is `FALSE`. This can only be `TRUE` if `clean` is set to 'none'.
 #'
 #' @return The function returns the input data frame with an added 'TADA.ResultUnit.Flag'
-#' column unless `clean` is 'both', in which case the column is excluded. This column
-#' flags each 'TADA.CharacteristicName' and TADA.ResultMeasure.MeasureUnitCode'
-#' combination as 'NonStandardized', 'Suspect', 'Pass', or 'Not Reviewed'.
-#' When `clean = 'none'` and `flaggedonly = TRUE`, the data frame is filtered to show only
-#' the 'Suspect' and 'NonStandardized' data.
+#' column unless `clean` is 'both', in which case the column is excluded.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.ResultUnit.Flag}{Flags each TADA.CharacteristicName and
+#'   TADA.ResultMeasure.MeasureUnitCode combination as "NonStandardized", "Suspect",
+#'   "Pass", or "Not Reviewed". "Not Reviewed" means the EPA WQX team has not yet
+#'   reviewed the combination for validity.}
+#' }
 #'
 #' @export
 #'
@@ -550,30 +555,18 @@ TADA_FlagResultUnit <- function(.data, clean = "none", flaggedonly = FALSE) {
 #'
 #' @param .data TADA dataframe which must include the column 'ActivityTypeCode'
 #' @param clean Character argument with options "none", "all",
-#' "duplicates", or "blanks", "calibrations", or "other". The default is
-#' clean = "none" which does not remove any rows of data. When clean = "all",
-#' any rows of data flagged as a Quality Control sample will be removed. When
-#' clean = "duplicates", any rows of data flagged as a duplicate Quality Control
-#' sample will be removed. When clean = "blanks", any rows of data flagged as a
-#' blank Quality Control sample will be removed. When clean = "calibrations", any
-#' rows of data flagged as a calibration check or spiked Quality Control sample
-#' will be removed. And when clean = "other", any rows of data flagged as some
-#' other type of Quality Control sample will be removed.
+#'   "duplicates", or "blanks", "calibrations", or "other". The default is
+#'   clean = "none" which does not remove any rows of data.
 #' @param flaggedonly Boolean argument; the default is flaggedonly = FALSE. When
-#' flaggedonly = TRUE, the function will filter the dataframe to show only the
-#' rows of data flagged as Quality Control samples.
+#'   flaggedonly = TRUE, the function will filter the dataframe to show only the
+#'   rows of data flagged as Quality Control samples.
 #'
-#' @return This function adds the column "TADA.ActivityType.Flag" to the dataframe
-#' which flags quality control samples based on the "ActivityTypeCode" column. When
-#' clean = "none", all flagged data are kept in the dataframe. When clean = "all",
-#' all flagged data are removed from the dataframe. When clean = "duplicates",
-#' data flagged as QC duplicates are removed from the dataframe. When clean =
-#' "blanks", data flagged as QC blanks are removed from the dataframe. When
-#' clean = "calibrations", data flagged as QC calibration checks or spikes are
-#' removed from the dataframe. When clean = "other", data flagged as other QC
-#' samples are removed from the dataframe. When flaggedonly = TRUE, the dataframe
-#' is filtered to show only the flagged data. When flaggedonly = FALSE, the full,
-#' cleaned dataframe is returned. The default is clean = "none" and flaggedonly = FALSE.
+#' @return A TADA dataframe with 'TADA.ActivityType.Flag' added.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.ActivityType.Flag}{Flags quality control samples based on ActivityTypeCode. Values include "QC_duplicate", "QC_blank", "QC_calibration", "QC_other", and "Non_QC".}
+#' }
 #'
 #' @export
 #'
@@ -905,8 +898,8 @@ TADA_PairReplicates <- function(
 #'     containing concatenated "Code - Description" definitions (for all codes present in
 #'     a record).
 #' - Cleaning vs filtering:
-#'   - `clean = TRUE` removes only rows flagged as "Suspect". Other flags (e.g., "Non-Detect",
-#'     "Over-Detect", "Not Reviewed") are retained.
+#'   - `clean = TRUE` removes only rows flagged as "Suspect". Other flags
+#'     are retained.
 #'   - `flaggedonly = TRUE` overrides `clean` and returns only rows flagged as "Suspect".
 #'
 #' @param .data A TADA dataframe which must include the column 'MeasureQualifierCode'.
@@ -918,22 +911,14 @@ TADA_PairReplicates <- function(
 #'   'TADA.MeasureQualifierCode.Def' with concatenated definitions for any qualifier codes
 #'   present in each result. When `FALSE`, no definition column is added.
 #'
-#' @return
-#' The input dataframe with:
-#' - A new column 'TADA.MeasureQualifierCode.Flag' indicating the flag for each result:
-#'   "Suspect", "Non-Detect", "Over-Detect", "Pass", or "Not Reviewed".
-#' - Optionally, a new column 'TADA.MeasureQualifierCode.Def' (when `define = TRUE`),
-#'   containing concatenated "Code - Description" strings for any qualifiers present.
+#' @return The input dataframe with a new 'TADA.MeasureQualifierCode.Flag' column. When
+#' `define = TRUE`, a 'TADA.MeasureQualifierCode.Def' column is also returned.
 #'
-#' Output shape depends on arguments:
-#' - `clean = FALSE`, `flaggedonly = FALSE` (default): return all rows with flags (no removal).
-#' - `clean = TRUE`, `flaggedonly = FALSE`: return all rows except those flagged "Suspect".
-#' - `flaggedonly = TRUE` (regardless of `clean`): return only rows flagged "Suspect".
-#'
-#' Messages:
-#' - A message is printed when unknown qualifier codes are encountered; those rows are labeled
-#'   "Not Reviewed". Blank tokens are ignored and will not produce messages.
-#' - A message is printed if the entire 'MeasureQualifierCode' column is NA.
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.MeasureQualifierCode.Flag}{Flags each result as "Suspect", "Non-Detect", "Over-Detect", "Pass", or "Not Reviewed". "Not Reviewed" means the EPA WQX team has not yet reviewed the qualifier code for validity.}
+#'   \item{TADA.MeasureQualifierCode.Def}{Optional. Concatenated "Code - Description" definitions for qualifier codes in the row.}
+#' }
 #'
 #' @seealso [TADA_GetMeasureQualifierCodeRef()]
 #' @seealso [TADA_SimpleCensoredMethods()]

@@ -4838,9 +4838,13 @@ TADA_UpdateATTAINSWaterTypes <- function(
 #' @param .data A TADA data frame.
 #' @param review_action Character string. One of "flag" or "update".
 #'
-#' @return A TADA data frame with `TADA.ATTAINSWaterType.Flag` added.
-#' If `review_action = "update"`, invalid values may also be replaced if an
-#' ATTAINS water type match is available.
+#' @return A TADA dataframe with 'TADA.ATTAINSWaterType.Flag' added.
+#'
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.ATTAINSWaterType.Flag}{Flags invalid ATTAINS.WaterType values for review or update.}
+#' }
+#'
 #' @export
 #'
 #' @examples

@@ -228,78 +228,33 @@ TADA_FieldValuesTable <- function(
   return(dat)
 }
 
-#' TADA_MediaFilter
-#'
 #' Process a TADA dataframe to flag or filter data by media type.
 #'
 #' Behavior overview:
-#' - If `clean = FALSE`, classify each row and add `TADA.Media.Flag`. The function
-#'   prints a single message with counts by media and returns the original data with the flag.
-#' - If `clean = TRUE`, classify and then remove rows whose media types are selected
-#'   via function toggles. The function prints a single message with counts by media
-#'   before filtering, and then a single summary message:
-#'   - When no toggles are selected (all FALSE): informs the user and returns the original
-#'     data without `TADA.Media.Flag`.
-#'   - When some toggles are selected but no rows match (e.g., data already contain only SURFACE WATER):
-#'     informs the user that nothing was removed and returns the data unchanged (without flag columns).
-#'   - When rows are removed: reports how many rows were removed and returns cleaned data
-#'     (without `TADA.Media.Flag`).
-#'   Additionally, a warning is issued if all media toggles are `TRUE` (which would remove
-#'   all media types), and if the filter removes all rows.
+#' - If `clean = FALSE`, classify each row and add `TADA.Media.Flag`.
+#' - If `clean = TRUE`, classify and optionally remove selected media types.
 #'
 #' Inputs used for classification:
-#' - `MonitoringLocationTypeName`, `ActivityMediaSubdivisionName` and `ActivityMediaName`
+#' - `MonitoringLocationTypeName`, `ActivityMediaSubdivisionName`, and `ActivityMediaName`
 #' - Groundwater-related fields: `AquiferName`, `AquiferTypeName`, `LocalAqfrName`,
 #'   `ConstructionDateText`, `WellDepthMeasure.MeasureValue`, `WellDepthMeasure.MeasureUnitCode`,
 #'   `WellHoleDepthMeasure.MeasureValue`, `WellHoleDepthMeasure.MeasureUnitCode`
 #'
-#' Classification details:
-#' - ActivityMediaName of "Soil", "Sediment" (and common variants like "Soil or Sediment")
-#'   map to `SEDIMENT` even if groundwater fields are present.
-#' - `ActivityMediaSubdivisionName` is reviewed for identifying "Surface Water",
-#'   "Groundwater", and "Sediment".
-#' - If the subdivision is blank and `ActivityMediaName` is "Water" with no groundwater
-#'   fields present, the row is classified as `SURFACE WATER`.
-#' - Groundwater fields are considered present if they are non-NA and non-blank (for
-#'   character/factor fields) or non-NA (for numeric fields).
-#' - If a monitoring location type reference is available via `TADA_GetMonLocTypeRef()`,
-#'   its `TADA.Media.Flag` takes precedence when present.
-#' - Media flags are normalized to the core set: `SURFACE WATER`, `GROUNDWATER`,
-#'   `SEDIMENT`, `OTHER`. Values such as `HABITAT`, `AIR`, `BIOLOGICAL`, empty strings,
-#'   or non-core values are coerced to `OTHER`.
-#'
-#' Requirements and defaults:
-#' - Required columns: `MonitoringLocationTypeName`, `ActivityMediaSubdivisionName`, and `AquiferName`.
-#'   If any required columns are missing (rare), the function stops with an error of the form
-#'   "Missing required columns: <col1>, <col2>, ...".
-#' - Optional columns are created if missing (with appropriate types) and filled with `NA`:
-#'   `ActivityMediaName`, `AquiferTypeName`, `LocalAqfrName`, `ConstructionDateText`,
-#'   `WellDepthMeasure.MeasureValue` (numeric), `WellDepthMeasure.MeasureUnitCode`,
-#'   `WellHoleDepthMeasure.MeasureValue` (numeric), `WellHoleDepthMeasure.MeasureUnitCode`.
-#' - If the input data frame has 0 rows, the function emits a message and returns `NULL`.
-#'
 #' @param .data A data frame representing a TADA profile object.
-#' @param clean Logical. If `TRUE`, remove rows according to the media toggles and return
-#'   data without flag columns. If `FALSE`, only flag media and return all rows with
-#'   `TADA.Media.Flag`. Default `FALSE`.
-#' @param surface_water Logical (used only when `clean = TRUE`). If `TRUE`, remove `SURFACE WATER` results. Default `FALSE`.
-#' @param ground_water Logical (used only when `clean = TRUE`). If `TRUE`, remove `GROUNDWATER` results. Default `FALSE`.
-#' @param sediment Logical (used only when `clean = TRUE`). If `TRUE`, remove `SEDIMENT` results. Default `FALSE`.
-#' @param other Logical (used only when `clean = TRUE`). If `TRUE`, remove `OTHER` results. Default `FALSE`.
+#' @param clean Logical. If `TRUE`, remove rows according to the media toggles.
+#' @param surface_water Logical.
+#' @param ground_water Logical.
+#' @param sediment Logical.
+#' @param other Logical.
 #'
-#' @return A data frame.
-#' - If `clean = FALSE`, returns all rows with the column `TADA.Media.Flag` added.
-#' - If `clean = TRUE`, returns rows with the selected media removed and no flag columns added.
-#' - If the input has 0 rows, returns `NULL`.
+#' @return A data frame with 'TADA.Media.Flag' added when `clean = FALSE`.
 #'
-#' @section Messages and warnings:
-#' - Always prints counts by media before filtering.
-#' - When `clean = TRUE`, prints a single summary message indicating whether rows were removed,
-#'   whether no rows matched the selected media, or whether no toggles were selected.
-#' - Warns if all media toggles are `TRUE`, and if all rows were removed by the filter.
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.Media.Flag}{Flags each row as SURFACE WATER, GROUNDWATER, SEDIMENT, or OTHER.}
+#' }
 #'
 #' @seealso [TADA_GetMonLocTypeRef()], [TADA_OrderCols()]
-#'
 #' @export
 #'
 #' @examples

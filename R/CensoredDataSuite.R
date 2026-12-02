@@ -11,26 +11,6 @@
 #' - "Detection condition or detection limit is not documented in TADA reference tables."
 #' Uncensored records are flagged as "Uncensored".
 #'
-#' The function also copies detection limit values and units to
-#' TADA.ResultMeasureValue and TADA.ResultMeasure.MeasureUnitCode when:
-#' - ResultMeasureValue is the text "BPQL", "BDL", or "ND" and detection limit
-#'   value/unit are present, or
-#' - TADA.ResultMeasureValueDataTypes.Flag indicates "NA - Not Available" and
-#'   detection limit value/unit are present (copy occurs only if the TADA
-#'   result value/unit are actually NA).
-#'
-#' When a conflict between detection condition and detection limit type is found,
-#' the function sets TADA.ResultMeasureValue and TADA.ResultMeasure.MeasureUnitCode to NA and
-#' updates TADA.ResultMeasureValueDataTypes.Flag to
-#' "Result Value/Unit Cannot Be Estimated From Detection Limit".
-#'
-#' If TADA.MeasureQualifierCode.Flag is not already present in the input,
-#' the function calls TADA_FlagMeasureQualifierCode(clean = FALSE) internally
-#' to help identify censored results via measure qualifier codes. Note that
-#' the internal flag column may be removed before returning the final result; if
-#' you need to retain qualifier flags for auditing, run TADA_FlagMeasureQualifierCode
-#' separately prior to calling this function.
-#'
 #' @param .data A TADA dataframe. It must include the following columns:
 #' - ResultIdentifier
 #' - ResultMeasureValue
@@ -42,26 +22,16 @@
 #' - TADA.DetectionQuantitationLimitMeasure.MeasureValue
 #' - TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode
 #'
-#' @return A TADA dataframe with:
-#' - Added column TADA.CensoredData.Flag describing censored data category, and
-#' - Possible updates to TADA.ResultMeasureValue,
-#'   TADA.ResultMeasure.MeasureUnitCode, and
-#'   TADA.ResultMeasureValueDataTypes.Flag, when detection limits are copied
-#'   or conflicts are detected.
+#' @return A TADA dataframe with 'TADA.CensoredData.Flag' added.
 #'
 #' @details
 #' This function uses TADA reference tables from
-#' TADA_GetDetCondRef() (detection condition domain) and
-#' TADA_GetDetLimitRef() (detection limit type domain). If values found in the
-#' input dataframe are not present in the reference tables, the function flags
-#' those records as "Detection condition or detection limit is not documented
-#' in TADA reference tables." and prints an informational message. Such records
-#' are excluded from downstream censored data handling methods.
+#' TADA_GetDetCondRef() and TADA_GetDetLimitRef().
 #'
-#' When ResultMeasureValue is a special text indicating censored data
-#' ("BPQL", "BDL", "ND"), and detection limit value/unit are present, the
-#' detection limit value and unit are copied to TADA result value/unit and
-#' TADA.ResultMeasureValueDataTypes.Flag is set to "Result Value/Unit Copied from Detection Limit".
+#' @section Added columns:
+#' \describe{
+#'   \item{TADA.CensoredData.Flag}{Flags censored and uncensored records using result detection condition and detection limit information.}
+#' }
 #'
 #' @seealso
 #' - TADA_SimpleCensoredMethods for simple censor handling
