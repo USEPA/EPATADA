@@ -164,11 +164,7 @@ TADA_DefineCriteriaMethodology <- function(
     desired_cols
   ))
 
-  if (
-    missing(.data) &&
-      is.null(MLSummaryRef) &&
-      is.null(criteriaMethods)
-  ) {
+  if (missing(.data) && is.null(MLSummaryRef) && is.null(criteriaMethods)) {
     message(
       "All arguments are blank, returning an empty dataframe with column names only."
     )
