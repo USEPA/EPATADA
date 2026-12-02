@@ -10,8 +10,6 @@ TADA_DefineCriteriaMethodology(
   MLSummaryRef = NULL,
   criteriaMethods = NULL,
   auto_assign = FALSE,
-  AUMLRef = NULL,
-  AU_UsesRef = NULL,
   displayUniqueId = TRUE,
   excel = FALSE,
   overwrite = FALSE

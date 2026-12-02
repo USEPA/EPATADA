@@ -99,8 +99,6 @@ TADA_DefineCriteriaMethodology <- function(
   MLSummaryRef = NULL,
   criteriaMethods = NULL,
   auto_assign = FALSE,
-  AUMLRef = NULL,
-  AU_UsesRef = NULL,
   displayUniqueId = TRUE,
   excel = FALSE,
   overwrite = FALSE
@@ -1244,13 +1242,6 @@ TADA_DefineCriteriaMethodology <- function(
       -TADA.ResultMeasure.MeasureUnitCode
     ) |>
     dplyr::distinct()
-
-  # remove intermediate variables
-  rm(
-    TADA.ComparableDataIdentifier.data,
-    TADA.MethodSpeciationName.crit,
-    TADA.ResultSampleFractionText.crit
-  )
 
   return(DefineCriteriaMethodology)
 }
