@@ -4479,6 +4479,8 @@ TADA_CreatePointAUs <- function(
     ))
   }
 
+  TADA_CheckType(.data, "data.frame", "Input object") # check .data is data.frame
+  
   req <- c("TADA.MonitoringLocationIdentifier")
   geo_req <- c(
     "TADA.LatitudeMeasure",
