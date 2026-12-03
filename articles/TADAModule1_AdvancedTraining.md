@@ -328,7 +328,7 @@ First, always good to take a look at the dataframe dimensions.
 dim(dataset_0) # returns x and of x (as the numbers of rows and columns respectively)
 ```
 
-    ## [1] 154427    152
+    ## [1] 154569    152
 
 Before we start filtering and flagging our data, let’s create a function
 (`dimCheck`) that performs dimension checks between the results that
@@ -376,8 +376,8 @@ key_counts
 ```
 
     ##                             Fields Count
-    ## 1    TADA.ComparableDataIdentifier   309
-    ## 2             SubjectTaxonomicName   307
+    ## 1             SubjectTaxonomicName   348
+    ## 2    TADA.ComparableDataIdentifier   309
     ## 3          TADA.CharacteristicName   223
     ## 4  TADA.MonitoringLocationTypeName     8
     ## 5           OrganizationFormalName     5
@@ -398,13 +398,13 @@ all_counts
 ```
 
     ##                                                                Fields  Count
-    ## 1                                                    ResultIdentifier 154427
-    ## 2                                             TADA.ResultMeasureValue  55358
-    ## 3                                                  ResultMeasureValue  53788
-    ## 4                                                  ActivityIdentifier  18301
+    ## 1                                                    ResultIdentifier 154569
+    ## 2                                             TADA.ResultMeasureValue  55369
+    ## 3                                                  ResultMeasureValue  53799
+    ## 4                                                  ActivityIdentifier  18305
     ## 5                                 ResultDetectionQuantitationLimitUrl  12228
     ## 6                                               ActivityStartDateTime  11138
-    ## 7                                                         LastUpdated   3529
+    ## 7                                                         LastUpdated   3530
     ## 8                               ResultDepthHeightMeasure.MeasureValue   3006
     ## 9                          TADA.ResultDepthHeightMeasure.MeasureValue   3006
     ## 10                                                ActivityCommentText   1922
@@ -417,9 +417,9 @@ all_counts
     ## 17                                   ActivityLocation.LatitudeMeasure    460
     ## 18                TADA.DetectionQuantitationLimitMeasure.MeasureValue    390
     ## 19                     DetectionQuantitationLimitMeasure.MeasureValue    380
-    ## 20                                                  ResultCommentText    330
-    ## 21                                      TADA.ComparableDataIdentifier    309
-    ## 22                                               SubjectTaxonomicName    307
+    ## 20                                               SubjectTaxonomicName    348
+    ## 21                                                  ResultCommentText    330
+    ## 22                                      TADA.ComparableDataIdentifier    309
     ## 23                                                    ActivityEndDate    251
     ## 24                                                ActivityEndDateTime    251
     ## 25                                       MonitoringLocationIdentifier    231
@@ -594,12 +594,12 @@ org_counts <- TADA_FieldValuesTable(dataset, field = "OrganizationFormalName")
 org_counts
 ```
 
-    ##                                Value Count
-    ## 1                       Red Lake DNR 84965
-    ## 2  Fond du Lac Band of Chippewa (MN) 39236
-    ## 3         Blackfeet Nation (Montana) 20126
-    ## 4 Ute Mountain Utes Tribe (Colorado)  4257
-    ## 5         Pueblo Of Tesuque (Tribal)   793
+    ##                                        Value Count
+    ## 1                      Red Lake DNR (Tribal) 84965
+    ## 2 Fond du Lac Band of Chippewa (MN) (Tribal) 39236
+    ## 3        Blackfeet Nation (Montana) (Tribal) 20126
+    ## 4         Ute Mountain Utes Tribe (Colorado)  4257
+    ## 5                 Pueblo Of Tesuque (Tribal)   793
 
 **Question 4: When might a user choose to view a column’s unique values
 as a table rather than in a pie chart?**
@@ -855,7 +855,7 @@ removal
     ##   Count
     ## 1 40286
     ## 2 32014
-    ## 3  5050
+    ## 3  5192
     ## 4    18
 
 You can review any other columns of interest and create custom domain
