@@ -4480,7 +4480,7 @@ TADA_CreatePointAUs <- function(
   }
 
   TADA_CheckType(.data, "data.frame", "Input object") # check .data is data.frame
-  
+
   req <- c("TADA.MonitoringLocationIdentifier")
   geo_req <- c(
     "TADA.LatitudeMeasure",
@@ -4505,7 +4505,7 @@ TADA_CreatePointAUs <- function(
     message("The entered data frame is empty. The function will not run.")
     return(NULL) # Exit the function early
   }
-  
+
   # ensure AUID column exists and is filled from monitoring location ID as needed
   .data <- fill_missing_assessment_unit_id(.data, auid_prefix = auid_prefix)
 
