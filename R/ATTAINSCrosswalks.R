@@ -4498,6 +4498,12 @@ TADA_CreatePointAUs <- function(
     )
   }
 
+  # Check if the input data frame is empty
+  if (nrow(.data) == 0) {
+    message("The entered data frame is empty. The function will not run.")
+    return(NULL) # Exit the function early
+  }
+  
   # ensure AUID column exists and is filled from monitoring location ID as needed
   .data <- fill_missing_assessment_unit_id(.data, auid_prefix = auid_prefix)
 
