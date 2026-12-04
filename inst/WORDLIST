@@ -1,5 +1,6 @@
 ANDs
 AOI
+AOIs
 AUIDs
 AUMLRef
 AURefSource
@@ -19,7 +20,6 @@ ActivityStartDates
 ActivityTopDepthHeightMeasure
 ActivityType
 ActivityTypeCode
-ActivityTypeCode's
 ActivityTypeCodes
 AllowableValues
 AnalyticalMethod
@@ -59,7 +59,6 @@ Coli
 ColumnName
 ColumnType
 ComparableDataIdentifier
-ComparableDataIdentifier's
 ComparableDataIdentifiers
 ConsolidatedDepth
 ContinuousData
@@ -127,6 +126,7 @@ FractionAssumptions
 FreqMethod
 FreqValue
 FullPhysChem
+GeoPackage
 Geospatial
 GetATTAINSAUMLCrosswalk
 GetATTAINSByAUID
@@ -354,6 +354,7 @@ TargetUnit
 Tesuque
 Thawley
 TimePeriodForSummary
+Toggleable
 TribalNations
 TribalOptions
 UG
@@ -424,6 +425,7 @@ bycategory
 cdx
 characteristicName
 characteristicType
+checkATTAINS
 checkColNames
 checkForATTAINSGeo
 checkForWQPData
@@ -550,6 +552,7 @@ recomputation
 renameATTAINSCols
 reportingCycle
 resultCount
+rnaturalearth
 sampleMedia
 sd
 secchi
@@ -579,6 +582,7 @@ th
 tibble
 tigris
 tmap
+toggleable
 un
 uncomment
 uncommenting
