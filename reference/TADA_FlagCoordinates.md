@@ -119,10 +119,6 @@ mock_coords <- data.frame(
 
 # Flag, but do not remove, suspect coordinates:
 SuspectCoord_flags <- TADA_FlagCoordinates(mock_coords)
-#> The rnaturalearthdata package needs to be installed.
-#> Installing the rnaturalearthdata package.
-#> Installing package into ‘/home/runner/work/_temp/Library’
-#> (as ‘lib’ is unspecified)
 
 # Return only flagged rows:
 SuspectCoord_flags_flaggedonly <- TADA_FlagCoordinates(
