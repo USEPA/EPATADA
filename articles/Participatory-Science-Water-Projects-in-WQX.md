@@ -249,7 +249,7 @@ volunteer_data <- EPATADA::TADA_FlagAboveThreshold(volunteer_data,
 )
 ```
 
-    ## TADA_FlagAboveThreshold: Returning the dataframe with flags. Counts:  NA - Not Available: 3231, Pass: 154212, Suspect: 122
+    ## TADA_FlagAboveThreshold: Returning the dataframe with flags. Counts:  NA - Not Available: 2745, Pass: 153722, Suspect: 97
 
 ``` r
 
@@ -259,7 +259,7 @@ volunteer_data <- EPATADA::TADA_FlagBelowThreshold(volunteer_data,
 )
 ```
 
-    ## TADA_FlagBelowThreshold: Returning the dataframe with flags. Counts:  NA - Not Available: 3231, Pass: 154325, Suspect: 9
+    ## TADA_FlagBelowThreshold: Returning the dataframe with flags. Counts:  NA - Not Available: 2745, Pass: 153810, Suspect: 9
 
 Harmonize synonyms if found:
 
@@ -277,7 +277,7 @@ EPATADA::TADA_FieldValuesTable(volunteer_data, field = "ActivityTypeCode")
 
     ##            Value  Count
     ## 1  Field Msr/Obs 120650
-    ## 2 Sample-Routine  36915
+    ## 2 Sample-Routine  35914
 
 Generate pie chart:
 
@@ -318,16 +318,16 @@ EPATADA::TADA_SummarizeColumn(volunteer_data)
     ## # A tibble: 21 × 3
     ##    TADA.CharacteristicName              n_sites n_records
     ##    <chr>                                  <int>     <int>
-    ##  1 AMMONIA                                   15       244
+    ##  1 AMMONIA                                   11       172
     ##  2 CHLOROPHYLL A                             13       493
     ##  3 CONDUCTANCE                               15       149
     ##  4 COUNT                                    828     24153
     ##  5 DEPTH, SECCHI DISK DEPTH                  48       691
-    ##  6 DISSOLVED OXYGEN (DO)                     15       589
-    ##  7 ENTEROCOCCUS                              35       444
-    ##  8 ESCHERICHIA COLI                         440      9478
-    ##  9 INORGANIC NITROGEN (NO2, NO3, & NH3)      15       269
-    ## 10 NITRATE                                   30       303
+    ##  6 DISSOLVED OXYGEN (DO)                     11       417
+    ##  7 ENTEROCOCCUS                              25       351
+    ##  8 ESCHERICHIA COLI                         427      9338
+    ##  9 INORGANIC NITROGEN (NO2, NO3, & NH3)      11       187
+    ## 10 NITRATE                                   26       293
     ## # ℹ 11 more rows
 
 Filter data to review a single characteristic:
@@ -349,7 +349,7 @@ Generate scatter plot for E. coli:
 EPATADA::TADA_GroupedScatterplot(ecoli)
 ```
 
-    ## TADA_GroupedScatterplot: No 'groups' selected for MonitoringLocationName. There are 396 MonitoringLocationNames in the TADA dataframe. The top four MonitoringLocationNames by number of results will be plotted: Sunderland Boat Ramp; DCR/UMASS boat dock; CT River at Barton Cove Boat Ramp (now MA-CTR_122.5) and Oxbow/Easthampton Boat Ramp.
+    ## TADA_GroupedScatterplot: No 'groups' selected for MonitoringLocationName. There are 390 MonitoringLocationNames in the TADA dataframe. The top four MonitoringLocationNames by number of results will be plotted: Sunderland Boat Ramp; DCR/UMASS boat dock; CT River at Barton Cove Boat Ramp (now MA-CTR_122.5) and Oxbow/Easthampton Boat Ramp.
 
 Filter to a single site and continue exploring E. coli:
 

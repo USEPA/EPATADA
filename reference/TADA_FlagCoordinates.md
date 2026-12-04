@@ -27,7 +27,8 @@ TADA_FlagCoordinates(
   clean_outsideUSA = c("no", "remove", "change sign"),
   clean_imprecise = FALSE,
   flaggedonly = FALSE,
-  check_location_metadata = FALSE
+  check_location_metadata = FALSE,
+  usa_boundary = NULL
 )
 ```
 
@@ -61,6 +62,11 @@ TADA_FlagCoordinates(
   Boolean argument; Flags coordinates if location metadata does not
   match with coordinate location; default is check_location_metadata =
   FALSE.
+
+- usa_boundary:
+
+  Sf object. Sf object providing boundary for USA. When equal to NULL,
+  the default boundary is used when check_location_metadata equals TRUE.
 
 ## Value
 
@@ -113,6 +119,10 @@ mock_coords <- data.frame(
 
 # Flag, but do not remove, suspect coordinates:
 SuspectCoord_flags <- TADA_FlagCoordinates(mock_coords)
+#> The rnaturalearthdata package needs to be installed.
+#> Installing the rnaturalearthdata package.
+#> Installing package into ‘/home/runner/work/_temp/Library’
+#> (as ‘lib’ is unspecified)
 
 # Return only flagged rows:
 SuspectCoord_flags_flaggedonly <- TADA_FlagCoordinates(
@@ -131,7 +141,7 @@ OutsideUSACoord_changed <- TADA_FlagCoordinates(
   mock_coords,
   clean_outsideUSA = "change sign"
 )
-#> When clean_outsideUSA == change sign, the sign for any lat/long coordinates flagged as outside of USA are switched. This is a temporary solution. Data owners should fix the raw data to address Suspect coordinates through WQX. For assistance fixing data errors you see in the WQP, email the WQX helpdesk (WQX@epa.gov).
+#> When clean_outsideUSA == change sign, coordinates flagged as outside of USA will have their signs switched. This is a temporary solution.
 
 # Remove data with imprecise coordinates, but keep coordinates outside the USA:
 ImpreciseCoord_removed <- TADA_FlagCoordinates(

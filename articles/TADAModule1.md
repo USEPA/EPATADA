@@ -1868,7 +1868,7 @@ TADA_FieldValuesPie(TADAProfileClean6, field = "SampleCollectionMethod.MethodNam
 
 ![](TADAModule1_files/figure-html/TADA_FieldValuesTable_Pie_char-1.png)
 
-Review unique TADA.ComparableDataIdentifier’s.
+Review unique TADA.ComparableDataIdentifiers.
 
 ``` r
 

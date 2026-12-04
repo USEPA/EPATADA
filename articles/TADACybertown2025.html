@@ -82,7 +82,7 @@
       <h1>TADA Cybertown Workshop June 2025</h1>
                         <h4 data-toc-skip class="author">TADA Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-03</h4>
+            <h4 data-toc-skip class="date">2026-12-04</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/USEPA/EPATADA/blob/develop/vignettes/TADACybertown2025.Rmd" class="external-link"><code>vignettes/TADACybertown2025.Rmd</code></a></small>
       <div class="d-none name"><code>TADACybertown2025.Rmd</code></div>
@@ -327,7 +327,7 @@ detection limit).</p>
 <span>  od_multiplier <span class="op">=</span> <span class="st">"null"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><code>TADA_FindQCActivities</code> removes results with QA/QC
-ActivityTypeCode’s.</p>
+ActivityTypeCodes.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">WQP_clean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/TADA_FindQCActivities.html">TADA_FindQCActivities</a></span><span class="op">(</span><span class="va">WQP_clean</span>, clean <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><code>TADA_ConvertSpecialChars</code> removes rows where the result
@@ -335,7 +335,7 @@ value is not numeric to prepare a dataframe for quantitative analyses.
 Specifically, this function removes rows with “Text” and “NA - Not
 Available” in the TADA.ResultMeasureValueDataTypes.Flag column, or NA in
 the TADA.ResultMeasureValue column. In addition, this function removes
-results with QA/QC ActivityTypeCode’s. This function also removes any
+results with QA/QC ActivityTypeCodes. This function also removes any
 columns not required for TADA workflow where all values are equal to
 NA.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
@@ -386,7 +386,7 @@ compared.</p>
 <p>Let’s give it a try.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">WQP_clean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/TADA_HarmonizeSynonyms.html">TADA_HarmonizeSynonyms</a></span><span class="op">(</span><span class="va">WQP_clean</span><span class="op">)</span></span></code></pre></div>
-<p>How many unique TADA.ComparableDataIdentifier’s do we have now? In
+<p>How many unique TADA.ComparableDataIdentifiers do we have now? In
 this example, there were no synonyms.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">chars_after</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">WQP_clean</span><span class="op">$</span><span class="va">TADA.ComparableDataIdentifier</span><span class="op">)</span></span></code></pre></div>
@@ -472,7 +472,7 @@ required by other TADA functions or are commonly used filters.</p>
 <div class="section level2">
 <h2 id="exploratory-analysis">Exploratory analysis<a class="anchor" aria-label="anchor" href="#exploratory-analysis"></a>
 </h2>
-<p>Review unique TADA.ComparableDataIdentifier’s</p>
+<p>Review unique TADA.ComparableDataIdentifiers</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">WQP_clean_subset</span><span class="op">$</span><span class="va">TADA.ComparableDataIdentifier</span><span class="op">)</span></span></code></pre></div>
 <p>Let’s check if any results are above the EPA 304A recommended maximum
