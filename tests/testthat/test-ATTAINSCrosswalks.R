@@ -876,9 +876,10 @@ testthat::test_that("TADA_CreatePointAUs does not modify existing non-missing, n
 })
 
 testthat::test_that("TADA_CreatePointAUs returns list containing crosswalk and geometry when create_geo equals TRUE", {
-  df <- Data_TribalNations_Harmonized |>
-    dplyr::filter(OrganizationFormalName == "Blackfeet Nation (Montana)")
-
+  df <- readRDS(testthat::test_path(
+    "testdata",
+    "Data_TribalNations_Harmonized_BlackfeetNation.rds"
+  ))
   result <- TADA_CreatePointAUs(df, create_geo = TRUE)
 
   testthat::expect_type(result, "list")
