@@ -4,22 +4,28 @@
 \alias{.get_downloads_path}
 \title{Get the excel downloads path for criteria files}
 \usage{
-.get_downloads_path(filename = NULL)
+.get_downloads_path(filename = NULL, path = NULL)
 }
 \arguments{
-\item{filename}{the name of the .xlsx file to locate. Default is NULL and
-will return the location of the Download's folder path of your OS.}
+\item{filename}{Character. The name of the .xlsx file to locate.
+Default is NULL, which returns the selected download folder path only.}
+
+\item{path}{Character. Optional custom directory path to save files.
+If NULL, the default Downloads folder will be used.}
 }
 \value{
-the download's folder path for a user's operating system
-and file name, if provided, within the path.
+A full file path combining the chosen directory and filename,
+or the directory path only if filename is NULL.
 }
 \description{
 Get the excel downloads path for criteria files
 }
 \examples{
 \dontrun{
-myfilepath <- .get_downloads_path()
+# saves to default Downloads path
+myfilepath <- .get_downloads_path("criteria.xlsx")
+# results in an error if a path is not found
+myfilepath <- .get_downloads_path("criteria.xlsx", path = "C:/myfolder")
 }
 }
 \keyword{internal}

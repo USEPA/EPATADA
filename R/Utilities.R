@@ -2930,40 +2930,41 @@ TADA_CorrectColType <- function(.data) {
 
 #' Get the excel downloads path for criteria files
 #'
-#' @param filename the name of the .xlsx file to locate. Default is NULL and
-#' will return the location of the Download's folder path of your OS.
+#' @param filename Character. The name of the .xlsx file to locate.
+#'   Default is NULL, which returns the selected download folder path only.
+#' @param path Character. Optional custom directory path to save files.
+#'   If NULL, the default Downloads folder will be used.
 #'
-#' @return the download's folder path for a user's operating system
-#' and file name, if provided, within the path.
+#' @return A full file path combining the chosen directory and filename,
+#'   or the directory path only if filename is NULL.
 #'
 #' @keywords internal
 #'
 #' @examples
 #' \dontrun{
-#' myfilepath <- .get_downloads_path()
+#' # saves to default Downloads path
+#' myfilepath <- .get_downloads_path("criteria.xlsx")
+#' # results in an error if a path is not found
+#' myfilepath <- .get_downloads_path("criteria.xlsx", path = "C:/myfolder")
 #' }
-.get_downloads_path <- function(filename = NULL) {
-  # filename arg input must be provided.
+.get_downloads_path <- function(filename = NULL, path = NULL) {
   if (is.null(filename)) {
     message(
       ".get_downloads_path:
   No filename was provided, returning the Downloads folder path only."
     )
-    filename <- ""
   }
-
-  # find OneDrive directory if present
+  
   find_onedrive_root <- function() {
     os <- Sys.info()[["sysname"]]
     home <- path.expand("~")
-
+    
     if (os == "Windows") {
-      # look for official Windows env vars
       for (v in c("OneDriveCommercial", "OneDriveConsumer", "OneDrive")) {
         p <- Sys.getenv(v, unset = NA)
         if (!is.na(p) && nzchar(p) && dir.exists(p)) return(p)
       }
-      # fallback: look for OneDrive* folders directly under USERPROFILE
+      
       up <- Sys.getenv("USERPROFILE", unset = NA)
       if (!is.na(up) && nzchar(up) && dir.exists(up)) {
         cand <- list.dirs(up, recursive = FALSE, full.names = TRUE)
@@ -2972,7 +2973,6 @@ TADA_CorrectColType <- function(.data) {
         if (length(cand)) return(cand[1])
       }
     } else if (os == "Darwin") {
-      # macOS: File Provider locations and legacy paths
       cand <- c(
         Sys.glob(file.path(home, "Library", "CloudStorage", "OneDrive*")),
         Sys.glob(file.path(home, "OneDrive*"))
@@ -2980,7 +2980,6 @@ TADA_CorrectColType <- function(.data) {
       cand <- cand[dir.exists(cand)]
       if (length(cand)) return(cand[1])
     } else {
-      # Linux/other
       cand <- c(
         Sys.glob(file.path(home, "OneDrive*")),
         Sys.glob(file.path(home, "onedrive*"))
@@ -2988,19 +2987,19 @@ TADA_CorrectColType <- function(.data) {
       cand <- cand[dir.exists(cand)]
       if (length(cand)) return(cand[1])
     }
+    
     NA_character_
   }
-
-  # default Downloads directory (return a string)
+  
   default_downloads_dir <- function() {
     os <- Sys.info()[["sysname"]]
     home <- path.expand("~")
+    
     if (os == "Windows") {
       up <- Sys.getenv("USERPROFILE", unset = home)
       return(file.path(up, "Downloads"))
     }
-    # On Linux/macOS
-    # Try xdg-user-dir on Linux if available
+    
     if (os == "Linux") {
       xdg <- tryCatch(
         system("xdg-user-dir DOWNLOAD", intern = TRUE),
@@ -3008,32 +3007,42 @@ TADA_CorrectColType <- function(.data) {
       )
       if (!is.na(xdg) && nzchar(xdg)) return(xdg)
     }
+    
     file.path(home, "Downloads")
   }
-
-  # Choose base_dir
-  od_root <- find_onedrive_root()
-
-  candidate_dirs <- c(
-    if (!is.na(od_root)) file.path(od_root, "Downloads"),
-    default_downloads_dir()
-  )
-
-  candidate_dirs <- candidate_dirs[dir.exists(candidate_dirs)]
-
-  if (length(candidate_dirs) > 0) {
-    base_dir <- candidate_dirs[1]
+  
+  if (!is.null(path)) {
+    path <- normalizePath(gsub("\\\\", "/", path), winslash = "/", mustWork = FALSE)
+    if (!dir.exists(path)) {
+      stop("The supplied path does not exist: ", path)
+    }
+    base_dir <- path
   } else {
-    base_dir <- tempdir()
+    od_root <- find_onedrive_root()
+    
+    candidate_dirs <- c(
+      if (!is.na(od_root)) file.path(od_root, "Downloads"),
+      default_downloads_dir()
+    )
+    
+    candidate_dirs <- candidate_dirs[dir.exists(candidate_dirs)]
+    
+    if (length(candidate_dirs) > 0) {
+      base_dir <- candidate_dirs[1]
+    } else {
+      base_dir <- tempdir()
+    }
+    
+    base_dir <- normalizePath(base_dir, winslash = "/", mustWork = FALSE)
+  }
+  
+  out <- if (is.null(filename)) {
+    base_dir
+  } else {
+    normalizePath(file.path(base_dir, filename), winslash = "/", mustWork = FALSE)
   }
 
-  utils::capture.output(cat(
-    "File saved to:",
-    gsub("/", "\\\\", file.path(base_dir, filename)),
-    "\n"
-  ))
-
-  return <- file.path(base_dir, filename)
+  out
 }
 
 #' Compare two sf layers for equality
