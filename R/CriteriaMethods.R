@@ -1375,7 +1375,9 @@ TADA_DefineCriteriaMethodology <- function(
   # Generates the excel function (HIGHLY Recommended for users to export)
   if (excel == TRUE) {
     # get downloads path
-    downloads_path <- invisible(.TADA_get_downloads_path("CriteriaMethodology.xlsx"))
+    downloads_path <- invisible(.TADA_get_downloads_path(
+      "CriteriaMethodology.xlsx"
+    ))
 
     # create a brand new workbook and decide on save path at the end.
     wb <- openxlsx::createWorkbook()

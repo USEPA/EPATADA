@@ -1078,11 +1078,10 @@ TADA_ParametersForAnalysis <- function(
   path = NULL
 ) {
   # if an excel file is created, check first to see if path works
-  downloads_path <- 
-    .TADA_get_downloads_path(
-      "ParamUseMLCrosswalks.xlsx",
-      path = path
-    )
+  downloads_path <- .TADA_get_downloads_path(
+    "ParamUseMLCrosswalks.xlsx",
+    path = path
+  )
   # Return an empty dataframe with column names only if a user does not define any arg inputs.
   if (
     missing(.data) && missing(org_id) && missing(paramRef) && missing(AUMLRef)
@@ -1509,11 +1508,10 @@ TADA_ParametersForAnalysis <- function(
   }
   if (excel == TRUE) {
     # get downloads path
-    downloads_path <- 
-      .TADA_get_downloads_path(
-        "ParamUseMLCrosswalks.xlsx",
-        path = path
-      )
+    downloads_path <- .TADA_get_downloads_path(
+      "ParamUseMLCrosswalks.xlsx",
+      path = path
+    )
 
     # create a brand new workbook and decide on save path at the end.
     wb <- openxlsx::createWorkbook()
