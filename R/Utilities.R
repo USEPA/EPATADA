@@ -2943,14 +2943,14 @@ TADA_CorrectColType <- function(.data) {
 #' @examples
 #' \dontrun{
 #' # saves to default Downloads path
-#' myfilepath <- .get_downloads_path("criteria.xlsx")
+#' myfilepath <- .TADA_get_downloads_path("criteria.xlsx")
 #' # results in an error if a path is not found
-#' myfilepath <- .get_downloads_path("criteria.xlsx", path = "C:/myfolder")
+#' myfilepath <- .TADA_get_downloads_path("criteria.xlsx", path = "C:/myfolder")
 #' }
-.get_downloads_path <- function(filename = NULL, path = NULL) {
+.TADA_get_downloads_path <- function(filename = NULL, path = NULL) {
   if (is.null(filename)) {
     message(
-      ".get_downloads_path:
+      ".TADA_get_downloads_path:
   No filename was provided, returning the Downloads folder path only."
     )
   }

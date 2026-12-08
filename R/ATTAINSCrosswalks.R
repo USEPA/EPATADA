@@ -1074,8 +1074,15 @@ TADA_ParametersForAnalysis <- function(
   auto_assign = "All", # default, only auto_assigns if a TADA.ComparableDataIdentifier is left blank.
   AUMLRef = NULL, # If org_id = "ALL", filters by this arg input.
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
+  # if an excel file is created, check first to see if path works
+  downloads_path <- 
+    .TADA_get_downloads_path(
+      "ParamUseMLCrosswalks.xlsx",
+      path = path
+    )
   # Return an empty dataframe with column names only if a user does not define any arg inputs.
   if (
     missing(.data) && missing(org_id) && missing(paramRef) && missing(AUMLRef)
@@ -1502,7 +1509,11 @@ TADA_ParametersForAnalysis <- function(
   }
   if (excel == TRUE) {
     # get downloads path
-    downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+    downloads_path <- 
+      .TADA_get_downloads_path(
+        "ParamUseMLCrosswalks.xlsx",
+        path = path
+      )
 
     # create a brand new workbook and decide on save path at the end.
     wb <- openxlsx::createWorkbook()
@@ -2612,7 +2623,7 @@ TADA_UsesForAnalysis <- function(
   }
   if (excel == TRUE) {
     # get downloads path
-    downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+    downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
     # Create workbook if it doesn't exist (seed Index with Include/Exclude list)
     if (!file.exists(downloads_path)) {
@@ -4172,7 +4183,7 @@ TADA_MLSummary <- function(
   # Only run if user wants to create an excel guided spreadsheet.
   if (excel == TRUE) {
     # get downloads path
-    downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+    downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
     # Create workbook if it doesn't exist (seed Index with Include/Exclude list)
     if (!file.exists(downloads_path)) {

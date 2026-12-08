@@ -12,7 +12,8 @@ TADA_ParametersForAnalysis(
   auto_assign = "All",
   AUMLRef = NULL,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 )
 }
 \arguments{
