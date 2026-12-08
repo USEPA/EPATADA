@@ -115,6 +115,9 @@
 #' replaced (overwritten) by the new file you create if you re-run this function.
 #' Users should only specify overwrite = TRUE once they are ready to re-run this
 #' function if they have already ran it once.
+#' 
+#' @param path Character. Optional custom directory path to save files.
+#' If NULL, the default Downloads folder will be used.
 #'
 #' @return A list containing three data frames with the (1) criteria and methodology table in TADA format,
 #' (2) the Data Dictionary table, and (3) the Allowable Values table.
@@ -182,8 +185,15 @@ TADA_DefineCriteriaMethodology <- function(
   AU_UsesRef = NULL, # Optional if auto_assign = TRUE
   displayUniqueId = FALSE,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
+  # check if excel file path exists if excel file is generated
+  downloads_path <- invisible(.TADA_get_downloads_path(
+    "CriteriaMethodology.xlsx",
+    path = path
+  ))
+  
   desired_cols <- c(
     "ATTAINS.OrganizationIdentifier",
     "ATTAINS.ParameterName",
@@ -1374,11 +1384,6 @@ TADA_DefineCriteriaMethodology <- function(
 
   # Generates the excel function (HIGHLY Recommended for users to export)
   if (excel == TRUE) {
-    # get downloads path
-    downloads_path <- invisible(.TADA_get_downloads_path(
-      "CriteriaMethodology.xlsx"
-    ))
-
     # create a brand new workbook and decide on save path at the end.
     wb <- openxlsx::createWorkbook()
 

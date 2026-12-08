@@ -14,7 +14,8 @@ TADA_DefineCriteriaMethodology(
   AU_UsesRef = NULL,
   displayUniqueId = FALSE,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 )
 }
 \arguments{
@@ -107,6 +108,9 @@ the cells in which users should input information.}
 replaced (overwritten) by the new file you create if you re-run this function.
 Users should only specify overwrite = TRUE once they are ready to re-run this
 function if they have already ran it once.}
+
+\item{path}{Character. Optional custom directory path to save files.
+If NULL, the default Downloads folder will be used.}
 }
 \value{
 A list containing three data frames with the (1) criteria and methodology table in TADA format,
