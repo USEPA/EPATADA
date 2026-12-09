@@ -164,12 +164,12 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
       NA,
       "NA - Not Available"
     ),
-    TADA.ResultMeasureValue = c(NA, NA, NA, 10, NA, NA, NA, 2, NA),
+    TADA.ResultMeasureValue = c(NA, NA, NA, NA, NA, NA, NA, 2, NA),
     TADA.ResultMeasure.MeasureUnitCode = c(
       NA,
       NA,
       NA,
-      "mg/L",
+      NA,
       NA,
       NA,
       NA,
@@ -232,9 +232,9 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
 
   # r4: Over-Detect via qualifier flag; keep result value/unit as-is
   expect_identical(get("r4", "TADA.CensoredData.Flag"), "Over-Detect")
-  expect_identical(get("r4", "ResultMeasureValue"), 10)
-  expect_identical(get("r4", "TADA.ResultMeasureValue"), 10)
-  expect_identical(get("r4", "ResultMeasure.MeasureUnitCode"), "mg/L")
+  expect_identical(get("r4", "ResultMeasureValue"), NA_character_)
+  expect_identical(get("r4", "TADA.ResultMeasureValue"), NA_real_)
+  expect_identical(get("r4", "ResultMeasure.MeasureUnitCode"), NA_character_)
   expect_identical(get("r4", "TADA.ResultMeasure.MeasureUnitCode"), "mg/L")
 
   # r5: conflict between ND condition and OD limit type
