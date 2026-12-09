@@ -852,21 +852,21 @@ testthat::test_that("TADA_SummarizeResultFrequency errors when input lacks requi
 testthat::test_that(".TADA_get_downloads_path uses a custom path when provided", {
   custom_dir <- file.path(tempdir(), "custom_downloads_test")
   dir.create(custom_dir, showWarnings = FALSE, recursive = TRUE)
-  
+
   expected_file <- file.path(custom_dir, "ParamUseMLCrosswalks.xlsx")
   actual_file <- .TADA_get_downloads_path(
     filename = "ParamUseMLCrosswalks.xlsx",
     path = custom_dir
   )
-  
+
   testthat::expect_true(dir.exists(custom_dir))
   testthat::expect_equal(
     normalizePath(actual_file, winslash = "/", mustWork = FALSE),
     normalizePath(expected_file, winslash = "/", mustWork = FALSE)
   )
-  
+
   actual_dir <- .TADA_get_downloads_path(filename = NULL, path = custom_dir)
-  
+
   testthat::expect_equal(
     normalizePath(actual_dir, winslash = "/", mustWork = FALSE),
     normalizePath(custom_dir, winslash = "/", mustWork = FALSE)
