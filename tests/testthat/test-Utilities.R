@@ -852,20 +852,19 @@ testthat::test_that("TADA_SummarizeResultFrequency errors when input lacks requi
 testthat::test_that(".TADA_get_downloads_path uses a custom path when provided", {
   custom_dir <- file.path(tempdir(), "custom_downloads_test")
   dir.create(custom_dir, showWarnings = FALSE, recursive = TRUE)
-  
+
   actual_file <- .TADA_get_downloads_path(
     filename = "ParamUseMLCrosswalks.xlsx",
     path = custom_dir
   )
-  
+
   testthat::expect_true(dir.exists(custom_dir))
-  testthat::expect_true(
-    grepl("custom_downloads_test[/\\\\]ParamUseMLCrosswalks\\.xlsx$", actual_file)
-  )
-  
+  testthat::expect_true(grepl(
+    "custom_downloads_test[/\\\\]ParamUseMLCrosswalks\\.xlsx$",
+    actual_file
+  ))
+
   actual_dir <- .TADA_get_downloads_path(filename = NULL, path = custom_dir)
-  
-  testthat::expect_true(
-    grepl("custom_downloads_test$", actual_dir)
-  )
+
+  testthat::expect_true(grepl("custom_downloads_test$", actual_dir))
 })
