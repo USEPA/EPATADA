@@ -3505,7 +3505,7 @@ TADA_CreatePointAUGeometry <- function(
       }
     }
 
-    point.path <- .get_downloads_path(file.name)
+    point.path <- .TADA_get_downloads_path(file.name)
     if (geo_format == "gpkg") {
       .write_sf_layer_if_changed(
         sf_out,
