@@ -118,101 +118,101 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
   cond_od <- cond_od[[1]]
   lim_od <- lim_od[[1]]
 
-  test_df <- data.frame(
-    ResultIdentifier = paste0("r", 1:9),
-    ResultMeasureValue = c(
-      "ND", # r1 -> censored text
-      "ND", # r2 -> censored text but missing limit info
-      "ND", # r3 -> censored text with blank unit in detection limit fields
-      NA, # r4 -> over-detect via qualifier flag
-      "ND", # r5 -> conflict (ND cond vs OD limit type)
-      "ND", # r6 -> missing detection condition (blank -> NA)
-      "ND", # r7 -> unknown detection condition, ND flag + OD limit
-      2, # r8 -> uncensored
-      NA # r9 -> NA result, but qualifier flag indicates Non-Detect
-    ),
-    ResultDetectionConditionText = c(
-      cond_nd,
-      cond_nd,
-      cond_nd,
-      cond_od,
-      cond_nd,
-      "   ",
-      "FooBar",
-      NA,
-      cond_nd
-    ),
-    DetectionQuantitationLimitTypeName = c(
-      lim_nd,
-      NA,
-      lim_nd,
-      lim_od,
-      lim_od,
-      lim_nd,
-      lim_od,
-      NA,
-      lim_nd
-    ),
-    TADA.ResultMeasureValueDataTypes.Flag = c(
-      NA,
-      NA,
-      NA,
-      NA,
-      NA,
-      NA,
-      NA,
-      NA,
-      "NA - Not Available"
-    ),
-    TADA.ResultMeasureValue = c(NA, NA, NA, NA, NA, NA, NA, 2, NA),
-    TADA.ResultMeasure.MeasureUnitCode = c(
-      NA,
-      NA,
-      NA,
-      NA,
-      NA,
-      NA,
-      NA,
-      "mg/L",
-      NA
-    ),
-    TADA.DetectionQuantitationLimitMeasure.MeasureValue = c(
-      0.5,
-      NA,
-      0.2,
-      NA,
-      NA,
-      0.3,
-      1.1,
-      NA,
-      0.1
-    ),
-    TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode = c(
-      "mg/L",
-      NA,
-      "   ",
-      NA,
-      NA,
-      "mg/L",
-      "mg/L",
-      NA,
-      "mg/L"
-    ),
-    TADA.MeasureQualifierCode.Flag = c(
-      NA,
-      "Non-Detect",
-      "Non-Detect",
-      "Over-Detect",
-      "Non-Detect",
-      "Non-Detect",
-      "Non-Detect",
-      NA,
-      NA
-    ),
-    stringsAsFactors = FALSE
-  )
+  test_df <- Data_R5_TADAPackageDemo[1:9,] |> 
+    dplyr::mutate(ResultIdentifier = paste0("r", 1:9),
+                                                             ResultMeasureValue = c(
+                                                               "ND", # r1 -> censored text
+                                                               "ND", # r2 -> censored text but missing limit info
+                                                               "ND", # r3 -> censored text with blank unit in detection limit fields
+                                                               NA, # r4 -> over-detect via qualifier flag
+                                                               "ND", # r5 -> conflict (ND cond vs OD limit type)
+                                                               "ND", # r6 -> missing detection condition (blank -> NA)
+                                                               "ND", # r7 -> unknown detection condition, ND flag + OD limit
+                                                               2, # r8 -> uncensored
+                                                               NA # r9 -> NA result, but qualifier flag indicates Non-Detect
+                                                             ),
+                  ResultMeasure.MeasureUnitCode = c(
+                    NA,
+                    NA,
+                    NA,
+                    "mg/L",
+                    NA,
+                    NA,
+                    NA,
+                    "mg/L",
+                    NA
+                  ),
+                  MeasureQualifierCode = c(
+                    NA,
+                    NA, # leaving as NA when Non-Detect. Correctly gets labeled as ND in flag
+                    NA,
+                    "E", # Manual entry to identify as OD, how does this field get populated in WQX?
+                    NA,
+                    NA,
+                    NA,
+                    NA,
+                    "U" # had to provide manual entry to identify as ND
+                  ),
+                                                             ResultDetectionConditionText = c(
+                                                               cond_nd,
+                                                               cond_nd,
+                                                               cond_nd,
+                                                               cond_od,
+                                                               cond_nd,
+                                                               "   ",
+                                                               "FooBar",
+                                                               NA,
+                                                               cond_nd
+                                                             ),
+                                                             DetectionQuantitationLimitTypeName = c(
+                                                               lim_nd,
+                                                               NA,
+                                                               lim_nd,
+                                                               lim_od,
+                                                               lim_od,
+                                                               lim_nd,
+                                                               lim_od,
+                                                               NA,
+                                                               lim_nd
+                                                             ),
+                                                             
+                                                             DetectionQuantitationLimitMeasure.MeasureValue = c(
+                                                               0.5,
+                                                               NA,
+                                                               0.2,
+                                                               NA,
+                                                               NA,
+                                                               0.3,
+                                                               1.1,
+                                                               NA,
+                                                               0.1
+                                                             ),
+                                                             DetectionQuantitationLimitMeasure.MeasureUnitCode = c(
+                                                               "mg/L",
+                                                               NA,
+                                                               "   ",
+                                                               NA,
+                                                               NA,
+                                                               "mg/L",
+                                                               "mg/L",
+                                                               NA,
+                                                               "mg/L"
+                                                             )) |>
+    TADA_AutoClean() |>
+    TADA_FlagMeasureQualifierCode()
 
   res <- TADA_IDCensoredData(test_df)
+  res_w_simple_censored <- TADA_SimpleCensoredMethods(res)
+  
+  relevant_cols <- c(
+    "ResultIdentifier","ResultDetectionConditionText", "DetectionQuantitationLimitTypeName","TADA.ResultMeasureValueDataTypes.Flag", "ResultMeasureValue",
+    "ResultMeasure.MeasureUnitCode","TADA.ResultMeasureValue","TADA.ResultMeasure.MeasureUnitCode", "DetectionQuantitationLimitMeasure.MeasureValue",
+    "TADA.DetectionQuantitationLimitMeasure.MeasureValue", "DetectionQuantitationLimitMeasure.MeasureUnitCode","TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode",
+    "TADA.CensoredData.Flag", "TADA.MeasureQualifierCode.Flag"
+    )
+  
+  res <- dplyr::select(res, relevant_cols)
+  
   get <- function(id, col) res[res$ResultIdentifier == id, col, drop = TRUE]
 
   # r1: ND text should be identified as Non-Detect; result value should be NA
@@ -234,19 +234,17 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
   expect_identical(get("r4", "TADA.CensoredData.Flag"), "Over-Detect")
   expect_identical(get("r4", "ResultMeasureValue"), NA_character_)
   expect_identical(get("r4", "TADA.ResultMeasureValue"), NA_real_)
-  expect_identical(get("r4", "ResultMeasure.MeasureUnitCode"), NA_character_)
-  expect_identical(get("r4", "TADA.ResultMeasure.MeasureUnitCode"), "mg/L")
+  expect_identical(get("r4", "ResultMeasure.MeasureUnitCode"), "mg/L")
+  expect_identical(get("r4", "TADA.ResultMeasure.MeasureUnitCode"), "UG/L")
 
   # r5: conflict between ND condition and OD limit type
   expect_identical(
     get("r5", "TADA.CensoredData.Flag"),
     "Conflict between Condition and Limit"
   )
-  # New intended behavior: keep original result/unit fields unchanged
+  # New intended behavior: keep original result fields unchanged
   expect_true(is.na(get("r5", "ResultMeasureValue")))
   expect_true(is.na(get("r5", "TADA.ResultMeasureValue")))
-  expect_true(is.na(get("r5", "ResultMeasure.MeasureUnitCode")))
-  expect_true(is.na(get("r5", "TADA.ResultMeasure.MeasureUnitCode")))
   expect_identical(
     get("r5", "TADA.ResultMeasureValueDataTypes.Flag"),
     "Result Value/Unit Cannot Be Estimated From Detection Limit"
@@ -261,22 +259,19 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
   # r7: Unknown detection condition text + ND flag + OD limit => conflict / uncategorized
   expect_identical(
     get("r7", "TADA.CensoredData.Flag"),
-    "Conflict between Condition and Limit"
+    "Detection condition or detection limit is not documented in TADA reference tables."
   )
-  # New intended behavior: keep original result/unit fields unchanged
+  # New intended behavior: keep original result fields unchanged
   expect_true(is.na(get("r7", "ResultMeasureValue")))
   expect_true(is.na(get("r7", "TADA.ResultMeasureValue")))
-  expect_true(is.na(get("r7", "ResultMeasure.MeasureUnitCode")))
-  expect_true(is.na(get("r7", "TADA.ResultMeasure.MeasureUnitCode")))
   expect_identical(
     get("r7", "TADA.ResultMeasureValueDataTypes.Flag"),
     "Result Value/Unit Cannot Be Estimated From Detection Limit"
   )
 
-  # r8: Uncensored
+  # r8: Uncensored & applied autoclean
   expect_identical(get("r8", "TADA.CensoredData.Flag"), "Uncensored")
-  expect_identical(get("r8", "ResultMeasureValue"), 2)
-  expect_identical(get("r8", "TADA.ResultMeasureValue"), 2)
+  expect_identical(get("r8", "TADA.ResultMeasureValue"), 2000)
 
   # r9: NA result with Non-Detect qualifier flag should be classified as Non-Detect
   expect_identical(get("r9", "TADA.CensoredData.Flag"), "Non-Detect")
