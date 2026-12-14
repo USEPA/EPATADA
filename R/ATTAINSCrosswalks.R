@@ -999,6 +999,9 @@ TADA_UpdateATTAINSAUMLCrosswalk <- function(
 #' Users should only specify overwrite = TRUE once they are ready to re-run this
 #' function if they have already ran it once.
 #'
+#' @param path Character. Optional custom directory path to save files.
+#' If NULL, the default Downloads folder will be used.
+#'
 #' @return An excel file or data frame which contains the columns:
 #' TADA.ComparableDataIdentifier, ATTAINS.OrganizationIdentifier,
 #' ATTAINS.ParameterName, and ATTAINS.FlagParameterName. Users will need to
@@ -1074,8 +1077,14 @@ TADA_ParametersForAnalysis <- function(
   auto_assign = "All", # default, only auto_assigns if a TADA.ComparableDataIdentifier is left blank.
   AUMLRef = NULL, # If org_id = "ALL", filters by this arg input.
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
+  # if an excel file is created, check first to see if path works
+  downloads_path <- .TADA_get_downloads_path(
+    "ParamUseMLCrosswalks.xlsx",
+    path = path
+  )
   # Return an empty dataframe with column names only if a user does not define any arg inputs.
   if (
     missing(.data) && missing(org_id) && missing(paramRef) && missing(AUMLRef)
@@ -1501,9 +1510,6 @@ TADA_ParametersForAnalysis <- function(
     rm(TADA_param)
   }
   if (excel == TRUE) {
-    # get downloads path
-    downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
-
     # create a brand new workbook and decide on save path at the end.
     wb <- openxlsx::createWorkbook()
 
@@ -1814,7 +1820,7 @@ TADA_ParametersForAnalysis <- function(
     # now continue any remaining edits if needed, then final save
     openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
 
-    message("Saved as: ", normalizePath(save_path))
+    message("File saved to: ", normalizePath(save_path))
   }
   return(ParametersCrosswalk)
 }
@@ -1931,6 +1937,9 @@ TADA_ParametersForAnalysis <- function(
 #' Users should only specify overwrite = TRUE once they are ready to re-run this
 #' function if they have already ran it once.
 #'
+#' @param path Character. Optional custom directory path to save files.
+#' If NULL, the default Downloads folder will be used.
+#'
 #' @return A dataframe which contains the columns: TADA.ComparableDataIdentifier,
 #' ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName,
 #' and ATTAINS.FlagUseName. Users will need to review the crosswalk between
@@ -1988,8 +1997,14 @@ TADA_UsesForAnalysis <- function(
   AUMLRef = NULL, # If provided and if org_id = "ALL" then this will filter org_id(s) from this df.
   auto_assign = FALSE, # DEV NOTE: Should only auto assign any ATTAINS.ParameterName that isn't found in either user supplied usesRef or in ATTAINS.
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
+  # if an excel file is created, check first to see if path works
+  downloads_path <- .TADA_get_downloads_path(
+    "ParamUseMLCrosswalks.xlsx",
+    path = path
+  )
   # Return an empty dataframe with column names only if a user does not define any arg inputs.
   if (
     missing(.data) &&
@@ -2611,9 +2626,6 @@ TADA_UsesForAnalysis <- function(
     rm(ATTAINS_param)
   }
   if (excel == TRUE) {
-    # get downloads path
-    downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
-
     # Create workbook if it doesn't exist (seed Index with Include/Exclude list)
     if (!file.exists(downloads_path)) {
       message(
@@ -2924,7 +2936,7 @@ TADA_UsesForAnalysis <- function(
     # now continue any remaining edits if needed, then final save
     openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
 
-    message("Saved as: ", normalizePath(save_path))
+    message("File saved to: ", normalizePath(save_path))
   }
   return(UsesCrosswalk)
 }
@@ -3517,7 +3529,7 @@ TADA_AssignUsesToAU <- function(
         openxlsx::saveWorkbook(wb, downloads_path, overwrite = F)
       }
 
-      message("Saved as: ", normalizePath(downloads_path))
+      message("File saved to: ", normalizePath(downloads_path))
 
       CreateAU_UsesRef <- openxlsx::read.xlsx(
         downloads_path,
@@ -3795,6 +3807,9 @@ TADA_AssignUsesToWaterType <- function(
 #' Users should only specify overwrite = TRUE once they are ready to re-run this
 #' function if they have already ran it once.
 #'
+#' @param path Character. Optional custom directory path to save files.
+#' If NULL, the default Downloads folder will be used.
+#'
 #' @return A data frame with any unique spatial descriptions defined with columns:
 #' "ATTAINS.OrganizationIdentifier", "ATTAINS.AssessmentUnitIdentifier",
 #' "MonitoringLocationIdentifier", "MonitoringLocationTypeName",
@@ -3848,8 +3863,14 @@ TADA_MLSummary <- function(
   MLSummaryRef = NULL,
   displayNA = FALSE,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
+  # if an excel file is created, check first to see if path works
+  downloads_path <- .TADA_get_downloads_path(
+    "ParamUseMLCrosswalks.xlsx",
+    path = path
+  )
   empty_ref <- function() {
     data.frame(
       ATTAINS.OrganizationIdentifier = character(0),
@@ -4171,9 +4192,6 @@ TADA_MLSummary <- function(
   }
   # Only run if user wants to create an excel guided spreadsheet.
   if (excel == TRUE) {
-    # get downloads path
-    downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
-
     # Create workbook if it doesn't exist (seed Index with Include/Exclude list)
     if (!file.exists(downloads_path)) {
       message(
@@ -4370,7 +4388,7 @@ TADA_MLSummary <- function(
     # now continue any remaining edits if needed, then final save
     openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
 
-    message("Saved as: ", normalizePath(save_path))
+    message("File saved to: ", normalizePath(save_path))
   }
   return(MLSummaryRef)
 }

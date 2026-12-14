@@ -157,7 +157,7 @@ testthat::test_that("TADA_DefineCriteriaMethodology auto_assign table contains a
 
 testthat::test_that("Excel file generation works correctly with overwrite = F in TADA_UsesForAnalysis when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
-  downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -199,7 +199,7 @@ testthat::test_that("Excel file generation works correctly with overwrite = F in
 
 testthat::test_that("Excel file generation works correctly with overwrite = T in TADA_UsesForAnalysis when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
-  downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -227,7 +227,7 @@ testthat::test_that("Excel file generation works correctly with overwrite = T in
 
 testthat::test_that("Excel file generation works correctly with overwrite = F in TADA_MLSummaryRef when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
-  downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -274,7 +274,7 @@ testthat::test_that("Excel file generation works correctly with overwrite = F in
 
 testthat::test_that("Excel file generation works correctly with overwrite = T in TADA_MLSummaryRef when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
-  downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -307,7 +307,7 @@ testthat::test_that("Excel file generation works correctly with overwrite = T in
 
 testthat::test_that("Excel file generation works with blank inputs in TADA_ParametersForAnalysis even when excel file does not exist yet.", {
   # specify downloads path
-  downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
   # Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -357,7 +357,7 @@ testthat::test_that("Excel file generation works with blank inputs in TADA_Param
 
 testthat::test_that("Excel file generation works with blank inputs in TADA_UsesForAnalysis even when excel file does not exist yet.", {
   # specify downloads path
-  downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
   # Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -411,7 +411,7 @@ testthat::test_that("Excel file generation works with blank inputs in TADA_UsesF
 
 testthat::test_that("Excel file generation works with blank inputs in TADA_MLSummary even when excel file does not exist yet.", {
   # specify downloads path
-  downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
   # Remove the file if it already exists
   if (file.exists(downloads_path)) {
