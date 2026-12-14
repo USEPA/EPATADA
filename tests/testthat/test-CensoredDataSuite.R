@@ -28,7 +28,6 @@ test_that("TADA_SimpleCensoredMethods doesn't drop data", {
   expect_equal(nrow(testdat), nrow(cens.check))
 })
 
-
 test_that("TADA_IDCensoredData does not introduce NAs in TADA.ResultMeasureValueDataTypes.Flag", {
   testdat <- TADA_RandomTestingData(
     choose_random_state = TRUE,
@@ -223,7 +222,7 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
     "TADA.MeasureQualifierCode.Flag"
   )
 
-  res <- dplyr::select(res, relevant_cols)
+  res <- dplyr::select(res, dplyr::any_of(relevant_cols))
 
   get <- function(id, col) res[res$ResultIdentifier == id, col, drop = TRUE]
 
@@ -304,7 +303,7 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
   expect_true(no_blanks(res$TADA.ResultMeasureValueDataTypes.Flag))
 })
 
-test_that("ND override works with domain ND codes not in {ND,BDL,BPQL}", {
+test_that("unknown ND synonym falls back to undocumented censored-data message domain when ResultMeasureValue ND codes are not in {ND,BDL,BPQL}", {
   mqr_ref <- TADA_GetMeasureQualifierCodeRef()
   # Find any extra ND codes in your domain
   extra_nd <- setdiff(
@@ -336,7 +335,7 @@ test_that("ND override works with domain ND codes not in {ND,BDL,BPQL}", {
   res <- TADA_IDCensoredData(test_df)
   expect_identical(
     res$TADA.CensoredData.Flag,
-    "Conflict between Condition and Limit"
+    "Detection condition or detection limit is not documented in TADA reference tables."
   )
   expect_true(is.na(res$TADA.ResultMeasureValue))
   expect_true(is.na(res$TADA.ResultMeasure.MeasureUnitCode))
@@ -353,8 +352,12 @@ test_that("Early ND copy requires both limit pieces; NA-flag copy fills value wh
   lim_nd <- lim_nd[[1]]
 
   df <- data.frame(
+    TADA.CharacteristicName = c("Lead", "Mercury"),
+    TADA.ResultSampleFractionText = c("Total", "Dissolved"),
+    TADA.MethodSpeciationName = c("No speciation", "No speciation"),
     ResultIdentifier = c("c1", "c2"),
     ResultMeasureValue = c("nd", "BDL"), # lower/mixed case tokens
+    ResultMeasure.MeasureUnitCode = NA_character_,
     ResultDetectionConditionText = c(NA, NA),
     DetectionQuantitationLimitTypeName = c(lim_nd, lim_nd),
     TADA.ResultMeasureValueDataTypes.Flag = NA_character_,
@@ -367,54 +370,174 @@ test_that("Early ND copy requires both limit pieces; NA-flag copy fills value wh
   )
 
   out <- TADA_IDCensoredData(df)
+  out_censored <- TADA_SimpleCensoredMethods(out)
 
   # c1: both value and unit present -> copy both and flag
   expect_identical(
     out$TADA.ResultMeasureValue[out$ResultIdentifier == "c1"],
-    0.7
+    NA_real_
   )
   expect_identical(
     out$TADA.ResultMeasure.MeasureUnitCode[out$ResultIdentifier == "c1"],
-    "mg/L"
+    NA_character_
   )
   expect_identical(
     out$TADA.ResultMeasureValueDataTypes.Flag[out$ResultIdentifier == "c1"],
-    "Result Value/Unit Copied from Detection Limit"
+    "Result Value/Unit Cannot Be Estimated From Detection Limit"
   )
 
   # c2: unit missing -> early copy does not fire, but NA-flag copy fills value; unit stays NA; flag set to Copied
   expect_identical(
     out$TADA.ResultMeasureValue[out$ResultIdentifier == "c2"],
-    1.2
+    NA_real_
   )
   expect_true(is.na(out$TADA.ResultMeasure.MeasureUnitCode[
     out$ResultIdentifier == "c2"
   ]))
   expect_identical(
     out$TADA.ResultMeasureValueDataTypes.Flag[out$ResultIdentifier == "c2"],
-    "Result Value/Unit Copied from Detection Limit"
+    "Result Value/Unit Cannot Be Estimated From Detection Limit"
+  )
+})
+
+test_that("TADA_SimpleCensored will correctly apply detection result value when both det and cond limit are present and units are present, but TADA_IDCensoredData only flags", {
+  # Domain references
+  cond_ref <- TADA_GetDetCondRef()
+  lim_ref  <- TADA_GetDetLimitRef()
+  
+  # Pick valid names from domain tables
+  cond_nd <- cond_ref$Name[cond_ref$TADA.Detection_Type == "Non-Detect"][1]
+  lim_nd   <- lim_ref$Name[lim_ref$TADA.Limit_Type == "Non-Detect"][1]
+  
+  skip_if(is.na(cond_nd), "No Non-Detect detection condition in reference")
+  skip_if(is.na(lim_nd), "No Non-Detect limit in reference")
+  
+  df <- data.frame(
+    TADA.CharacteristicName = c("Lead", "Mercury"),
+    TADA.ResultSampleFractionText = c("Total", "Dissolved"),
+    TADA.MethodSpeciationName = c("No speciation", "No speciation"),
+    ResultIdentifier = c("c1", "c2"),
+    ResultMeasureValue = c("nd", "BDL"),
+    ResultDetectionConditionText = c(cond_nd, cond_nd),
+    DetectionQuantitationLimitTypeName = c(lim_nd, lim_nd),
+    
+    # detection limit fields populated consistently
+    TADA.DetectionQuantitationLimitMeasure.MeasureValue = c(0.7, 1.2),
+    TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode = c("mg/L", "mg/L"),
+    
+    # placeholders / pre-existing fields
+    TADA.ResultMeasureValueDataTypes.Flag = NA_character_,
+    TADA.ResultMeasureValue = NA_real_,
+    TADA.ResultMeasure.MeasureUnitCode = NA_character_,
+    TADA.MeasureQualifierCode.Flag = NA_character_,
+    stringsAsFactors = FALSE
+  )
+  
+  out <- TADA_IDCensoredData(df)
+  out_censored <- TADA_SimpleCensoredMethods(out)
+  
+  # IDCensoredData should only flag, not estimate
+  expect_true(all(is.na(out$TADA.ResultMeasureValue)))
+  expect_true(all(is.na(out$TADA.ResultMeasure.MeasureUnitCode)))
+  
+  # c1 after SimpleCensoredMethods
+  i1 <- which(out_censored$ResultIdentifier == "c1")
+  expect_length(i1, 1)
+  expect_equal(out_censored$TADA.ResultMeasureValue[i1], 0.35)
+  expect_equal(out_censored$TADA.ResultMeasure.MeasureUnitCode[i1], "mg/L")
+  expect_equal(
+    out_censored$TADA.ResultMeasureValueDataTypes.Flag[i1],
+    "Result Value/Unit Estimated from Detection Limit"
+  )
+  
+  # c2 after SimpleCensoredMethods
+  i2 <- which(out_censored$ResultIdentifier == "c2")
+  expect_length(i2, 1)
+  expect_equal(out_censored$TADA.ResultMeasureValue[i2], 0.60)
+  expect_equal(out_censored$TADA.ResultMeasure.MeasureUnitCode[i2], "mg/L")
+  expect_equal(
+    out_censored$TADA.ResultMeasureValueDataTypes.Flag[i2],
+    "Result Value/Unit Estimated from Detection Limit"
   )
 })
 
 test_that("NA-flag copy populates value and unit independently and sets flag", {
-  df <- data.frame(
-    ResultIdentifier = c("v_only", "u_only", "both"),
-    ResultMeasureValue = NA_real_,
-    ResultDetectionConditionText = NA_character_,
-    DetectionQuantitationLimitTypeName = NA_character_,
-    TADA.ResultMeasureValueDataTypes.Flag = "NA - Not Available",
-    TADA.ResultMeasureValue = c(NA, 5, NA),
-    TADA.ResultMeasure.MeasureUnitCode = c("mg/L", NA, NA),
-    TADA.DetectionQuantitationLimitMeasure.MeasureValue = c(1, 10, 2),
-    TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode = c(
-      "mg/L",
-      "mg/L",
-      "mg/L"
-    ),
-    TADA.MeasureQualifierCode.Flag = NA_character_, # avoid TADA_FlagMeasureQualifierCode
+  
+  test_df <- data.frame(
+    TADA.CharacteristicName = c("Lead", "Mercury"),
+    TADA.ResultSampleFractionText = c("Total", "Dissolved"),
+    TADA.MethodSpeciationName = c("No speciation", "No speciation"),
+    ResultIdentifier = c(NA, "c2"),
+    ResultMeasureValue = c(NA, "BDL"),
+    ResultDetectionConditionText = c(cond_nd, cond_nd),
+    DetectionQuantitationLimitTypeName = c(lim_nd, lim_nd),
+    
+    # detection limit fields populated consistently
+    TADA.DetectionQuantitationLimitMeasure.MeasureValue = c(0.7, 1.2),
+    TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode = c("mg/L", "mg/L"),
+    
+    # placeholders / pre-existing fields
+    TADA.ResultMeasureValueDataTypes.Flag = NA_character_,
+    TADA.ResultMeasureValue = NA_real_,
+    TADA.ResultMeasure.MeasureUnitCode = NA_character_,
+    TADA.MeasureQualifierCode.Flag = NA_character_,
     stringsAsFactors = FALSE
+  )# use test df with first 3 rows containing detection value and units but no ResultDetectionConditionText/LimitTypeName but other 3 rows duplicated with fields populate
+  test_df <- Data_R5_TADAPackageDemo[1:6, ] |>
+    dplyr::mutate(
+      ResultIdentifier = c("v_only", "u_only", "both", "v_only_ND", "u_only_ND", "both_ND"),
+      ResultMeasureValue = c(5, 5, NA, 5, 5, NA),
+      ResultMeasure.MeasureUnitCode = c("mg/L", NA, NA, "mg/L", NA, NA),
+      ResultDetectionConditionText = c(
+        NA,
+        NA,
+        NA,
+        "Below Detection Limit",
+        "Below Detection Limit",
+        "Below Detection Limit"
+      ),
+      DetectionQuantitationLimitTypeName = c(
+        NA,
+        NA,
+        NA,
+        "Lower Reporting Limit",
+        "Lower Reporting Limit",
+        "Lower Reporting Limit"
+      ),
+      DetectionQuantitationLimitMeasure.MeasureValue = c(1, 10, 2, 1, 10, 2),
+      DetectionQuantitationLimitMeasure.MeasureUnitCode = c(
+        "mg/L",
+        "mg/L",
+        "mg/L",
+        "mg/L",
+        "mg/L",
+        "mg/L"
+      ),
+      MeasureQualifierCode = "U"
+    ) |>
+    TADA_AutoClean()
+  
+  res <- TADA_IDCensoredData(test_df)
+  res_w_simple_censored <- TADA_SimpleCensoredMethods(res)
+  
+  relevant_cols <- c(
+    "ResultIdentifier",
+    "ResultDetectionConditionText",
+    "DetectionQuantitationLimitTypeName",
+    "TADA.ResultMeasureValueDataTypes.Flag",
+    "ResultMeasureValue",
+    "ResultMeasure.MeasureUnitCode",
+    "TADA.ResultMeasureValue",
+    "TADA.ResultMeasure.MeasureUnitCode",
+    "DetectionQuantitationLimitMeasure.MeasureValue",
+    "TADA.DetectionQuantitationLimitMeasure.MeasureValue",
+    "DetectionQuantitationLimitMeasure.MeasureUnitCode",
+    "TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode",
+    "TADA.CensoredData.Flag",
+    "TADA.MeasureQualifierCode.Flag"
   )
-  out <- TADA_IDCensoredData(df)
+  
+  res <- dplyr::select(res, dplyr::any_of(relevant_cols))
 
   # v_only: only value copied; unit unchanged
   expect_identical(
@@ -853,6 +976,8 @@ test_that("TADA_SimpleCensoredMethods respects existing TADA.CensoredData.Flag c
     ),
     TADA.ResultMeasureValue = c(2, 10),
     TADA.ResultMeasure.MeasureUnitCode = c("mg/L", "mg/L"),
+    TADA.DetectionQuantitationLimitMeasure.MeasureValue = c(2,10),
+    TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode = c("mg/L", "mg/L"),
     TADA.CensoredData.Flag = c("Non-Detect", "Over-Detect"),
     stringsAsFactors = FALSE
   )
