@@ -190,12 +190,12 @@
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_addFlaggedLayer.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_addFlaggedLegend.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_addNearbyLayer.html</loc></url>
+<url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_get_downloads_path.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_makeNearbyPalette.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_prepareFlaggedSites.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_prepareNearbySites.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-checkATTAINS.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-checkNHD.html</loc></url>
-<url><loc>https://usepa.github.io/EPATADA/reference/dot-get_downloads_path.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-nhd_arc_open.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-nhd_arc_select.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-nhd_get_hr_catchments.html</loc></url>

@@ -121,7 +121,8 @@ but both crosswalk to the same TADA.ComparableDataIdentifier, "PH_NA_NA_STD UNIT
 <span>  auto_assign <span class="op">=</span> <span class="st">"All"</span>,</span>
 <span>  AUMLRef <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  excel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  path <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -199,6 +200,11 @@ the cells in which users should input information.</p></dd>
 replaced (overwritten) by the new file you create if you re-run this function.
 Users should only specify overwrite = TRUE once they are ready to re-run this
 function if they have already ran it once.</p></dd>
+
+
+<dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
+<dd><p>Character. Optional custom directory path to save files.
+If NULL, the default Downloads folder will be used.</p></dd>
 
 </dl></div>
     <div class="section level2">

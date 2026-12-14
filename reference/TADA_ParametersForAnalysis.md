@@ -33,7 +33,8 @@ TADA_ParametersForAnalysis(
   auto_assign = "All",
   AUMLRef = NULL,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 )
 ```
 
@@ -118,6 +119,11 @@ TADA_ParametersForAnalysis(
   (overwritten) by the new file you create if you re-run this function.
   Users should only specify overwrite = TRUE once they are ready to
   re-run this function if they have already ran it once.
+
+- path:
+
+  Character. Optional custom directory path to save files. If NULL, the
+  default Downloads folder will be used.
 
 ## Value
 
