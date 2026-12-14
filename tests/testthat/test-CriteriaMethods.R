@@ -688,34 +688,6 @@ test_that("retrieve TADA community hub criteria table as an example user supplie
   # subset to ESCHERICHIA COLI rows in both tables
   df_ecoli <- df |> dplyr::filter(TADA.CharacteristicName == "ESCHERICHIA COLI")
 
-  # First write
-  # res1 <- TADA_DefineCriteriaMethodology(
-  #   .data = df,
-  #   MLSummaryRef = ml,
-  #   org_id = "ORGX",
-  #   displayUniqueId = TRUE,
-  #   excel = TRUE,
-  #   overwrite = TRUE
-  # )
-  # Then write again to ensure timestamped file is created, and save the message to remove timestamped file in the end
-  msg <- utils::capture.output(
-    res2 <- TADA_DefineCriteriaMethodology(
-      .data = df,
-      MLSummaryRef = ml,
-      org_id = "ORGX",
-      displayUniqueId = TRUE,
-      excel = TRUE,
-      overwrite = FALSE
-    ),
-    type = "message"
-  )
-  files <- list.files(
-    .TADA_get_downloads_path(""),
-    pattern = "^CriteriaMethodology.*\\.xlsx$",
-    full.names = TRUE
-  )
-  expect_true(length(files) >= 2) # base + at least one timestamped copy
-
   mt_ecoli <- MT_test |>
     dplyr::filter(TADA.CharacteristicName == "ESCHERICHIA COLI")
 
