@@ -946,6 +946,9 @@ TADA_UpdateATTAINSAUMLCrosswalk <- function(
 #' Users should only specify overwrite = TRUE once they are ready to re-run this
 #' function if they have already ran it once.
 #'
+#' @param path Character. Optional custom directory path to save files.
+#' If NULL, the default Downloads folder will be used.
+#'
 #' @return An excel file or data frame which contains the columns:
 #' TADA.ComparableDataIdentifier, ATTAINS.OrganizationIdentifier,
 #' ATTAINS.ParameterName, and ATTAINS.FlagParameterName. Users will need to
@@ -993,10 +996,22 @@ TADA_CrosswalkWQPATTAINSParam <- function(
   paramRef = NULL,
   auto_assign = "All",
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
   # validations of argument inputs and data types
   if (missing(.data) && missing(org_id) && missing(paramRef)) {
+
+  # if an excel file is created, check first to see if path works
+  downloads_path <- .TADA_get_downloads_path(
+    "ParamUseMLCrosswalks.xlsx",
+    path = path
+  )
+  # Return an empty dataframe with column names only if a user does not define any arg inputs.
+  if (
+    missing(.data) && missing(org_id) && missing(paramRef) && missing(AUMLRef)
+  ) {
+
     message(
       "All arguments are blank, returning an empty dataframe with column names only."
     )
@@ -1390,9 +1405,323 @@ TADA_CrosswalkWQPATTAINSParam <- function(
     )
   }
 
+  if (excel == TRUE) {
+    # create a brand new workbook and decide on save path at the end.
+    wb <- openxlsx::createWorkbook()
+
+    # if the sheets exist, remove them then re-add them. Must do so to avoid stacking data validation rules.
+    tryCatch(
+      openxlsx::addWorksheet(wb, "ATTAINS.PriorOrgParamUseRef"),
+      error = function(e) {
+        openxlsx::removeWorksheet(wb, "ATTAINS.PriorOrgParamUseRef")
+        openxlsx::addWorksheet(wb, "ATTAINS.PriorOrgParamUseRef")
+      }
+    )
+
+    tryCatch(
+      openxlsx::addWorksheet(wb, "ParametersCrosswalk"),
+      error = function(e) {
+        openxlsx::removeWorksheet(wb, "ParametersCrosswalk")
+        openxlsx::addWorksheet(wb, "ParametersCrosswalk")
+      }
+    )
+
+    tryCatch(openxlsx::addWorksheet(wb, "Index"), error = function(e) {
+      openxlsx::removeWorksheet(wb, "Index")
+      openxlsx::addWorksheet(wb, "Index")
+    })
+
+    # Set visibility
+    sv <- openxlsx::sheetVisibility(wb)
+    sn <- names(wb)
+
+    idx_dcm <- which(sn == "ParametersCrosswalk")
+    if (length(idx_dcm) == 1) {
+      sv[idx_dcm] <- "visible"
+    }
+
+    idx_ic <- which(sn == "Index")
+    if (length(idx_ic) == 1) {
+      sv[idx_ic] <- "hidden"
+    }
+
+    idx_ic <- which(sn == "ATTAINS.PriorOrgParamUseRef")
+    if (length(idx_ic) == 1) {
+      sv[idx_ic] <- "visible"
+    }
+
+    openxlsx::sheetVisibility(wb) <- sv # Excel ref files to be stored in the Downloads folder location.
+
+    # Print message if there are many combinations of TADA Characteristic as it may slow run time.
+    n <- nrow(ParametersCrosswalk)
+    if (n > 100 & excel == TRUE) {
+      message(paste(
+        "There are",
+        n,
+        "unique TADA.ComparableDataIdentifier names in your TADA data frame.",
+        "This may result in slow runtime for TADA_ParametersForAnalysis() when generating the excel spreadsheet.",
+        "Excel formulas will only be generated for the first 100 rows. Please fill cells down on Cells D1 and Cells E1",
+        "in the excel spreadsheet to make all flagging columns update dynamically (automatically updates the flag if a change was made to a crosswalk)."
+      ))
+    }
+
+    # Create column names for an empty dataframe
+    columns <- c(
+      "TADA.ComparableDataIdentifier",
+      "ATTAINS.ParameterName",
+      "ATTAINS.OrganizationIdentifier",
+      "ATTAINS.FlagParameterName"
+    )
+
+    par <- data.frame(matrix(nrow = 0, ncol = length(columns))) # empty dataframe with just column names
+    colnames(par) <- columns
+
+    # set zoom size
+    set_zoom <- function(x) gsub('(?<=zoomScale=")[0-9]+', x, sV, perl = TRUE)
+    n_sheets <- length(wb$worksheets)
+    for (i in 1:n_sheets) {
+      sV <- wb$worksheets[[i]]$sheetViews
+      wb$worksheets[[i]]$sheetViews <- set_zoom(90)
+    }
+
+    # Format header and bodystyle
+    header_st <- openxlsx::createStyle(textDecoration = "Bold")
+    bodyStyle <- openxlsx::createStyle(wrapText = TRUE)
+
+    # Format Column widths
+    openxlsx::setColWidths(
+      wb,
+      "ParametersCrosswalk",
+      cols = 1:ncol(ParametersCrosswalk),
+      widths = "auto"
+    )
+
+    # New row to rbind if a user selects "Not Applicable for Analysis."
+    no_match_df <- data.frame(
+      ATTAINS.OrganizationIdentifier = "NA",
+      ATTAINS.ParameterName = "Not Applicable for Analysis.",
+      ATTAINS.UseName = "Not Applicable for Analysis."
+    )
+
+    # Pulls in all domain values of parameter and use names in ATTAINS.
+    load(system.file(
+      "extdata",
+      "ATTAINSParamUseOrgRef.rda",
+      package = "EPATADA"
+    ))
+
+    # Filters the full domain value by the specified org_id(s)
+    ATTAINS_param <- ATTAINSParamUseOrgRef |>
+      dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
+      dplyr::arrange(ATTAINS.ParameterName)
+
+    # Index of allowable values for drop-down lists
+    openxlsx::writeData(
+      wb,
+      "Index",
+      startCol = 4,
+      x = rbind(
+        no_match_df,
+        ATTAINSParamUseOrgRef[, c(
+          "ATTAINS.OrganizationIdentifier",
+          "ATTAINS.ParameterName",
+          "ATTAINS.UseName"
+        )] |>
+          dplyr::arrange(ATTAINS.ParameterName)
+      )
+    )
+
+    openxlsx::writeData(
+      wb,
+      "Index",
+      startCol = 2,
+      x = ParametersCrosswalk[, c(
+        "ATTAINS.ParameterName",
+        "Flag.ParameterInput"
+      )]
+    )
+
+    openxlsx::writeData(
+      wb,
+      "Index",
+      startCol = 1,
+      x = data.frame(
+        ATTAINS.ParameterName = c(unique(ATTAINS_param$ATTAINS.ParameterName))
+      )
+    )
+
+    openxlsx::writeData(
+      wb,
+      "ParametersCrosswalk",
+      startCol = 1,
+      x = ParametersCrosswalk,
+      headerStyle = header_st
+    )
+
+    # Creates a tab that contains the ATTAINS parameter-use filtered by the org_id input.
+    openxlsx::writeData(
+      wb,
+      "ATTAINS.PriorOrgParamUseRef",
+      startCol = 1,
+      x = ATTAINS_param,
+      headerStyle = header_st
+    )
+
+    # The list of allowable values for each column in excel tab [ParametersCrosswalk] will be defined by the [Index] tab
+
+    # Note: If we make edits to the data validation, please ensure the entire
+    # data frame column is being referenced.
+    # Ex. data validation will capture values in tab [Index] column h, for rows 2:50000 for input, value = sprintf("'Index'!$H$2:$H$50000")
+
+    suppressWarnings(openxlsx::dataValidation(
+      wb,
+      sheet = "ParametersCrosswalk",
+      cols = 3,
+      rows = 2:1000,
+      type = "list",
+      value = sprintf("'Index'!$E$2:$E$30000"), # please ensure this covers all values in the column E in the Index tab for future development.
+      allowBlank = TRUE,
+      showErrorMsg = TRUE,
+      showInputMsg = TRUE
+    ))
+
+    # remove intermediate objects
+    rm(ATTAINS_param, ATTAINSParamUseOrgRef)
+
+    max_loops <- 0
+
+    for (i in 1:nrow(ParametersCrosswalk)) {
+      max_loops <- max_loops + 1
+      if (max_loops > 100) {
+        break
+      }
+
+      openxlsx::writeFormula(
+        wb,
+        "ParametersCrosswalk",
+        startCol = 4,
+        startRow = i + 1,
+        array = TRUE,
+        x = paste0(
+          "=IF(OR(C",
+          i + 1,
+          '="",C',
+          i + 1,
+          '="Not Applicable for Analysis."),"No ATTAINS.ParameterName crosswalk provided for TADA.ComparableDataIdentifier. Parameter will not be used for assessment",
+          IF(ISNA(MATCH(C',
+          i + 1,
+          ',Index!E:E,0)),
+            "Parameter name is not included in ATTAINS, contact ATTAINS to add ATTAINS.ParameterName name to Domain List.",
+          IF(ISNA(MATCH(1,(C',
+          i + 1,
+          "=ATTAINS.PriorOrgParamUseRef!D:D)*(B",
+          i + 1,
+          '=ATTAINS.PriorOrgParamUseRef!A:A),0)),
+            "This ATTAINS parameter name was included in past ATTAINS assessment cycles, but not for this organization.",
+            "This ATTAINS parameter name was included in past ATTAINS assessment cycles for this organization.")))'
+        )
+      )
+
+      openxlsx::writeFormula(
+        wb,
+        "ParametersCrosswalk",
+        startCol = 5,
+        startRow = i + 1,
+        array = TRUE,
+        x = paste0(
+          "IF(C",
+          i + 1,
+          "=Index!B$",
+          i + 1,
+          ",Index!C$",
+          i + 1,
+          ',"This ATTAINS.ParameterName crosswalk was MODIFIED by your input(s) for this TADA.ComparableDataIdentifier.")'
+        )
+      )
+    }
+
+    openxlsx::conditionalFormatting(
+      wb,
+      "ParametersCrosswalk",
+      cols = 3,
+      rows = 1:nrow(ParametersCrosswalk) + 1,
+      type = "blanks",
+      style = openxlsx::createStyle(bgFill = TADA_ColorPalette()[13])
+    )
+
+    openxlsx::conditionalFormatting(
+      wb,
+      "ParametersCrosswalk",
+      cols = 3,
+      rows = 1:nrow(ParametersCrosswalk) + 1,
+      type = "notBlanks",
+      style = openxlsx::createStyle(bgFill = TADA_ColorPalette()[8])
+    )
+
+    # If a user has chose to Exclude a use name for a parameter, flag as a red cell.
+    openxlsx::conditionalFormatting(
+      wb,
+      "ParametersCrosswalk",
+      cols = 3,
+      rows = 1:nrow(ParametersCrosswalk) + 1,
+      type = "contains",
+      rule = c("Not Applicable for Analysis."),
+      style = openxlsx::createStyle(bgFill = TADA_ColorPalette()[13])
+    )
+
+    # remove intermediate objects
+    rm(max_loops)
+
+    # Format column widths in ParametersCrosswalk - for future considerations of formatting
+    openxlsx::setColWidths(
+      wb,
+      "ParametersCrosswalk",
+      cols = 1:ncol(ParametersCrosswalk) + 2,
+      widths = "auto"
+    )
+
+    # Determine actual save path
+    save_path <- downloads_path
+
+    # If overwrite = F, check if original exists yet. If not, save it as an original and create a copy.
+    if (!isTRUE(overwrite)) {
+      if (!file.exists(downloads_path)) {
+        openxlsx::activeSheet(wb) <- "ParametersCrosswalk"
+        openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
+        message(
+          "TADA_ParametersForAnalysis:
+  overwrite = F selected but no original ParamUseMLCrosswalks.xlsx was found. Creating original version as well as a copy with timestamp."
+        )
+        wb <- openxlsx::loadWorkbook(downloads_path)
+      }
+      if (file.exists(downloads_path)) {
+        base <- tools::file_path_sans_ext(downloads_path)
+        ext <- tools::file_ext(downloads_path)
+        ts <- format(Sys.time(), "%Y%m%d_%H%M%S")
+        save_path <- sprintf("%s_%s.%s", base, ts, ext)
+      }
+    }
+
+    # Save current workbook structure first so file exists at final path
+    openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
+
+    # Reload the updated workbook so wb now includes those tabs
+    wb <- openxlsx::loadWorkbook(save_path)
+
+    # Make "DefineCriteriaMethodology" the active sheet
+    if ("activeSheet" %in% getNamespaceExports("openxlsx")) {
+      openxlsx::activeSheet(wb) <- "ParametersCrosswalk"
+    }
+
+    # now continue any remaining edits if needed, then final save
+    openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
+
+    message("File saved to: ", normalizePath(save_path))
+  }
+
   return(ParametersCrosswalk)
 }
-
+}
 
 #' Crosswalk Criteria Search Tool Pollutant (CST) Name to TADA Comparable Identifier
 #'
@@ -2196,6 +2525,9 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' Users should only specify overwrite = TRUE once they are ready to re-run this
 #' function if they have already ran it once.
 #'
+#' @param path Character. Optional custom directory path to save files.
+#' If NULL, the default Downloads folder will be used.
+#'
 #' @return A dataframe which contains the columns: TADA.ComparableDataIdentifier,
 #' ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName,
 #' and ATTAINS.FlagUseName. Users will need to review the crosswalk between
@@ -2278,8 +2610,10 @@ TADA_CreateParamUseRef <- function(
   usesRef = NULL,
   auto_assign = FALSE,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
+
   empty_crosswalk <- data.frame(
     TADA.ComparableDataIdentifier = character(0),
     ATTAINS.OrganizationIdentifier = character(0),
@@ -2299,6 +2633,12 @@ TADA_CreateParamUseRef <- function(
     )
   }
 
+  # if an excel file is created, check first to see if path works
+  downloads_path <- .TADA_get_downloads_path(
+    "ParamUseMLCrosswalks.xlsx",
+    path = path
+  )
+  # Return an empty dataframe with column names only if a user does not define any arg inputs.
   if (
     missing(.data) &&
       missing(org_id) &&
@@ -2758,9 +3098,12 @@ TADA_CreateParamUseRef <- function(
       )
     )
 
-  if (isTRUE(excel)) {
+
+  if (excel == TRUE) {
+
     downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
+    # Create workbook if it doesn't exist (seed Index with Include/Exclude list)
     if (!file.exists(downloads_path)) {
       message(
         "TADA_CreateParamUseRef:\n  ParamUseMLCrosswalks.xlsx does not exist yet. Generating the excel file."
@@ -2986,8 +3329,19 @@ TADA_CreateParamUseRef <- function(
       save_path <- sprintf("%s_%s.%s", base, ts, ext)
     }
 
+
+    # Reload the updated workbook so wb now includes those tabs
+    wb <- openxlsx::loadWorkbook(save_path)
+
+    # Make "DefineCriteriaMethodology" the active sheet
+    if ("activeSheet" %in% getNamespaceExports("openxlsx")) {
+      openxlsx::activeSheet(wb) <- "UsesCrosswalk"
+    }
+
+    # now continue any remaining edits if needed, then final save
     openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
-    message("Saved as: ", normalizePath(save_path))
+
+    message("File saved to: ", normalizePath(save_path))
   }
 
   UsesCrosswalk
@@ -3583,7 +3937,7 @@ TADA_AssignUsesToAU <- function(
         openxlsx::saveWorkbook(wb, downloads_path, overwrite = F)
       }
 
-      message("Saved as: ", normalizePath(downloads_path))
+      message("File saved to: ", normalizePath(downloads_path))
 
       CreateAU_UsesRef <- openxlsx::read.xlsx(
         downloads_path,
@@ -3854,6 +4208,9 @@ TADA_AssignUsesToWaterType <- function(
 #' Users should only specify overwrite = TRUE once they are ready to re-run this
 #' function if they have already ran it once.
 #'
+#' @param path Character. Optional custom directory path to save files.
+#' If NULL, the default Downloads folder will be used.
+#'
 #' @return A data frame with any unique spatial descriptions defined with columns:
 #' "ATTAINS.OrganizationIdentifier", "ATTAINS.AssessmentUnitIdentifier",
 #' "MonitoringLocationIdentifier", "MonitoringLocationTypeName",
@@ -3906,8 +4263,14 @@ TADA_MLSummary <- function(
   AU_UsesRef = NULL,
   MLSummaryRef = NULL,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
+  # if an excel file is created, check first to see if path works
+  downloads_path <- .TADA_get_downloads_path(
+    "ParamUseMLCrosswalks.xlsx",
+    path = path
+  )
   empty_ref <- function() {
     data.frame(
       TADA.MonitoringLocationIdentifier = character(0),
@@ -4198,6 +4561,9 @@ TADA_MLSummary <- function(
   if (excel) {
     downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
 
+  # Only run if user wants to create an excel guided spreadsheet.
+  if (excel == TRUE) {
+    # Create workbook if it doesn't exist (seed Index with Include/Exclude list)
     if (!file.exists(downloads_path)) {
       if (missing(paramUseRef)) {
         TADA_CreateParamUseRef(excel = TRUE, overwrite = TRUE)
@@ -4268,9 +4634,23 @@ TADA_MLSummary <- function(
       file.copy(downloads_path, save_path, overwrite = TRUE)
     }
 
-    message("Saved as: ", normalizePath(save_path))
-  }
+    # Save current workbook structure first so file exists at final path
+    openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
 
+    # Reload the updated workbook so wb now includes those tabs
+    wb <- openxlsx::loadWorkbook(save_path)
+
+    # Make "DefineCriteriaMethodology" the active sheet
+    if ("activeSheet" %in% getNamespaceExports("openxlsx")) {
+      openxlsx::activeSheet(wb) <- "MLSummaryRef"
+    }
+
+    # now continue any remaining edits if needed, then final save
+    openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
+
+    message("File saved to: ", normalizePath(save_path))
+  }
+}
   out <- out |> dplyr::select(dplyr::any_of(key_cols)) |> dplyr::distinct()
 }
 

@@ -12,7 +12,8 @@ TADA_DefineCriteriaMethodology(
   auto_assign = FALSE,
   displayUniqueId = TRUE,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 )
 }
 \arguments{
@@ -45,14 +46,23 @@ generated using default assignment through
 \item{displayUniqueId}{Logical. If \code{TRUE}, unique \code{TADA.ComparableDataIdentifier} values
 are shown in the output to define criteria and methodology.}
 
-\item{excel}{Logical; if \code{TRUE}, writes an Excel workbook to the user's Downloads folder.
-The file is named \code{CriteriaMethodology.xlsx} unless \code{overwrite = FALSE}, in which case a
-timestamped copy is created. The workbook includes highlighted input cells.}
+\item{excel}{A Boolean value that returns an excel spreadsheet if
+excel = TRUE. This spreadsheet is created in the user's downloads folder path.
+If you have any trouble locating the file, please type the following into
+your R console to locate it: file.path(Sys.getenv("USERPROFILE"), "Downloads").
+The file will be named "CriteriaMethodology.xlsx". The excel spreadsheet will highlight
+the cells in which users should input information.}
 
-\item{overwrite}{Logical. If \code{TRUE}, overwrite the Excel file if it already exists.}
+\item{overwrite}{A Boolean value. If overwrite = TRUE, the excel file will be
+replaced (overwritten) by the new file you create if you re-run this function.
+Users should only specify overwrite = TRUE once they are ready to re-run this
+function if they have already ran it once.}
+
+\item{path}{Character. Optional custom directory path to save files.
+If NULL, the default Downloads folder will be used.}
 }
 \value{
-A list containing: (1) the criteria and methodology table in TADA format,
+A list containing three data frames with the (1) criteria and methodology table in TADA format,
 (2) the Data Dictionary table, and (3) the Allowable Values table.
 }
 \description{
