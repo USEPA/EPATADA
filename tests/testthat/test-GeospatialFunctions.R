@@ -1011,7 +1011,7 @@ testthat::test_that("TADA_CreatePointAUGeometry exports and updates a GeoPackage
     tmpdir = Sys.getenv("PA_SCRATCH_DIR", unset = tempdir())
   )
   testthat::local_mocked_bindings(
-    .get_downloads_path = function(filename) file.path(out_dir, filename),
+    .TADA_get_downloads_path = function(filename) file.path(out_dir, filename),
     .package = "EPATADA"
   )
   df <- data.frame(
@@ -1082,7 +1082,7 @@ testthat::test_that("TADA_CreatePointAUGeometry exports and updates a GeoPackage
 testthat::test_that("TADA_CreatePointAUGeometry exports only when requested and defaults to ZIP", {
   zip_calls <- list()
   testthat::local_mocked_bindings(
-    .get_downloads_path = function(filename) filename,
+    .TADA_get_downloads_path = function(filename) filename,
     save_sf_as_zip = function(sf_out, zip_path) {
       zip_calls[[length(zip_calls) + 1L]] <<- list(
         data = sf_out,
