@@ -677,31 +677,21 @@ test_that("MLSummaryRef numeric errors clearly", {
 })
 
 test_that("retrieve TADA community hub criteria table as an example user supplied table works.", {
-  df <- TADA_GetCriteriaFile(org_id = "MTDEQ")
+  criteria <- TADA_GetCriteriaFile(org_id = "MTDEQ")
 
   MT_test <- TADA_DefineCriteriaMethodology(
     Data_MT_MissoulaCounty,
     org_id = "MTDEQ",
-    criteriaMethods = df
+    criteriaMethods = criteria
   )[[1]]
 
   # subset to ESCHERICHIA COLI rows in both tables
-  df_ecoli <- df |> dplyr::filter(TADA.CharacteristicName == "ESCHERICHIA COLI")
+  criteria_ecoli <- criteria |> dplyr::filter(TADA.CharacteristicName == "ESCHERICHIA COLI")
 
-  # First write
-  # res1 <- TADA_DefineCriteriaMethodology(
-  #   .data = df,
-  #   MLSummaryRef = ml,
-  #   org_id = "ORGX",
-  #   displayUniqueId = TRUE,
-  #   excel = TRUE,
-  #   overwrite = TRUE
-  # )
-  # Then write again to ensure timestamped file is created, and save the message to remove timestamped file in the end
   msg <- utils::capture.output(
     res2 <- TADA_DefineCriteriaMethodology(
-      .data = df,
-      MLSummaryRef = ml,
+      Data_MT_MissoulaCounty,
+      criteriaMethods = criteria_ecoli,
       org_id = "ORGX",
       displayUniqueId = TRUE,
       excel = TRUE,
@@ -709,6 +699,7 @@ test_that("retrieve TADA community hub criteria table as an example user supplie
     ),
     type = "message"
   )
+  
   files <- list.files(
     .TADA_get_downloads_path(""),
     pattern = "^CriteriaMethodology.*\\.xlsx$",
