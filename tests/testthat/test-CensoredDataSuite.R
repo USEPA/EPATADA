@@ -212,7 +212,10 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
   )
 
   res <- dplyr::select(res, dplyr::any_of(relevant_cols))
-  res_w_simple_censored <- dplyr::select(res_w_simple_censored, dplyr::any_of(relevant_cols))
+  res_w_simple_censored <- dplyr::select(
+    res_w_simple_censored,
+    dplyr::any_of(relevant_cols)
+  )
 
   get <- function(id, col) res[res$ResultIdentifier == id, col, drop = TRUE]
 
@@ -533,22 +536,31 @@ test_that("NA-flag copy populates value and unit independently and sets flag", {
   )
 
   res <- dplyr::select(res, dplyr::any_of(relevant_cols))
-  res_w_simple_censored <- dplyr::select(res_w_simple_censored, dplyr::any_of(c(relevant_cols, "TADA.CensoredMethod")))
+  res_w_simple_censored <- dplyr::select(
+    res_w_simple_censored,
+    dplyr::any_of(c(relevant_cols, "TADA.CensoredMethod"))
+  )
 
   # v_only, u_only, both: when data is uncensored and NA value, no changes to TADA.ResultmeasureValue should occur when you apply TADA_SimpleCensoredMethod
   expect_identical(
     res$TADA.ResultMeasureValue[res$ResultIdentifier == "v_only"],
-    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "v_only"],
+    res_w_simple_censored$TADA.ResultMeasureValue[
+      res_w_simple_censored$ResultIdentifier == "v_only"
+    ],
     NA
   )
   expect_identical(
     res$TADA.ResultMeasureValue[res$ResultIdentifier == "u_only"],
-    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "u_only"],
+    res_w_simple_censored$TADA.ResultMeasureValue[
+      res_w_simple_censored$ResultIdentifier == "u_only"
+    ],
     NA
   )
   expect_identical(
     res$TADA.ResultMeasureValue[res$ResultIdentifier == "both"],
-    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "both"],
+    res_w_simple_censored$TADA.ResultMeasureValue[
+      res_w_simple_censored$ResultIdentifier == "both"
+    ],
     NA
   )
   # v_only_ND, u_only_ND, both_ND: when data is flagged as ND, apply censored data only when you run TADA_SimpleCensoredMethod
@@ -557,18 +569,28 @@ test_that("NA-flag copy populates value and unit independently and sets flag", {
     NA_real_
   )
   expect_identical(
-    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "v_only_ND"],
-    0.5 * res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[res_w_simple_censored$ResultIdentifier == "v_only_ND"]
+    res_w_simple_censored$TADA.ResultMeasureValue[
+      res_w_simple_censored$ResultIdentifier == "v_only_ND"
+    ],
+    0.5 *
+      res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[
+        res_w_simple_censored$ResultIdentifier == "v_only_ND"
+      ]
   )
-  
+
   # For u_only_ND, TADA.ResultMeasureValue should equal the orginal ResultMeasureValue, apply censored data only when you run TADA_SimpleCensoredMethod
   expect_identical(
     res$TADA.ResultMeasureValue[res$ResultIdentifier == "u_only_ND"],
     5
   )
   expect_identical(
-    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "u_only_ND"],
-    0.5 * res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[res_w_simple_censored$ResultIdentifier == "u_only_ND"]
+    res_w_simple_censored$TADA.ResultMeasureValue[
+      res_w_simple_censored$ResultIdentifier == "u_only_ND"
+    ],
+    0.5 *
+      res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[
+        res_w_simple_censored$ResultIdentifier == "u_only_ND"
+      ]
   )
 
   # both_ND: when data is flagged as ND, apply censored data only when you run TADA_SimpleCensoredMethod
@@ -577,8 +599,13 @@ test_that("NA-flag copy populates value and unit independently and sets flag", {
     NA_real_
   )
   expect_identical(
-    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "both_ND"],
-    0.5 * res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[res_w_simple_censored$ResultIdentifier == "both_ND"]
+    res_w_simple_censored$TADA.ResultMeasureValue[
+      res_w_simple_censored$ResultIdentifier == "both_ND"
+    ],
+    0.5 *
+      res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[
+        res_w_simple_censored$ResultIdentifier == "both_ND"
+      ]
   )
 })
 

@@ -193,11 +193,11 @@ TADA_IDCensoredData <- function(.data) {
   cond.ref <- TADA_GetDetCondRef() |>
     dplyr::rename(ResultDetectionConditionText = Name) |>
     dplyr::select(ResultDetectionConditionText, TADA.Detection_Type)
-  
+
   lim.ref <- TADA_GetDetLimitRef() |>
     dplyr::rename(DetectionQuantitationLimitTypeName = Name) |>
     dplyr::select(DetectionQuantitationLimitTypeName, TADA.Limit_Type)
-  
+
   data_mq_flag <- dplyr::left_join(
     data_mq_flag,
     cond.ref,
@@ -212,15 +212,14 @@ TADA_IDCensoredData <- function(.data) {
   # Identify censored rows from qualifier flags or censor text
   cond_nd_od <- data_mq_flag$TADA.Detection_Type %in%
     c("Non-Detect", "Over-Detect")
-  
-  lim_nd_od <- data_mq_flag$TADA.Limit_Type %in%
-    c("Non-Detect", "Over-Detect")
-  
+
+  lim_nd_od <- data_mq_flag$TADA.Limit_Type %in% c("Non-Detect", "Over-Detect")
+
   idx_cens <- idx_censor_text |
     (cond_nd_od & lim_nd_od) |
     data_mq_flag$TADA.MeasureQualifierCode.Flag %in%
-    c("Non-Detect", "Over-Detect")
-  
+      c("Non-Detect", "Over-Detect")
+
   cens <- data_mq_flag[idx_cens, , drop = FALSE]
   not_cens <- data_mq_flag[!idx_cens, , drop = FALSE]
 
@@ -364,11 +363,13 @@ TADA_IDCensoredData <- function(.data) {
   }
 
   cens.check <- cens.check |>
-    dplyr::select(-dplyr::any_of(c(
-      "TADA.MeasureQualifierCode.Def",
-      "TADA.Detection_Type",
-      "TADA.Limit_Type"
-    )))
+    dplyr::select(
+      -dplyr::any_of(c(
+        "TADA.MeasureQualifierCode.Def",
+        "TADA.Detection_Type",
+        "TADA.Limit_Type"
+      ))
+    )
 
   cens.check <- TADA_OrderCols(cens.check)
   return(cens.check)
