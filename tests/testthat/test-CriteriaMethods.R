@@ -686,7 +686,8 @@ test_that("retrieve TADA community hub criteria table as an example user supplie
   )[[1]]
 
   # subset to ESCHERICHIA COLI rows in both tables
-  criteria_ecoli <- criteria |> dplyr::filter(TADA.CharacteristicName == "ESCHERICHIA COLI")
+  criteria_ecoli <- criteria |>
+    dplyr::filter(TADA.CharacteristicName == "ESCHERICHIA COLI")
 
   msg <- utils::capture.output(
     res2 <- TADA_DefineCriteriaMethodology(
@@ -699,7 +700,7 @@ test_that("retrieve TADA community hub criteria table as an example user supplie
     ),
     type = "message"
   )
-  
+
   files <- list.files(
     .TADA_get_downloads_path(""),
     pattern = "^CriteriaMethodology.*\\.xlsx$",
