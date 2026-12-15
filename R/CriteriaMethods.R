@@ -53,13 +53,22 @@
 #' @param displayUniqueId Logical. If `TRUE`, unique `TADA.ComparableDataIdentifier` values
 #' are shown in the output to define criteria and methodology.
 #'
-#' @param excel Logical; if `TRUE`, writes an Excel workbook to the user's Downloads folder.
-#' The file is named `CriteriaMethodology.xlsx` unless `overwrite = FALSE`, in which case a
-#' timestamped copy is created. The workbook includes highlighted input cells.
+#' @param excel A Boolean value that returns an excel spreadsheet if
+#' excel = TRUE. This spreadsheet is created in the user's downloads folder path.
+#' If you have any trouble locating the file, please type the following into
+#' your R console to locate it: file.path(Sys.getenv("USERPROFILE"), "Downloads").
+#' The file will be named "CriteriaMethodology.xlsx". The excel spreadsheet will highlight
+#' the cells in which users should input information.
 #'
-#' @param overwrite Logical. If `TRUE`, overwrite the Excel file if it already exists.
+#' @param overwrite A Boolean value. If overwrite = TRUE, the excel file will be
+#' replaced (overwritten) by the new file you create if you re-run this function.
+#' Users should only specify overwrite = TRUE once they are ready to re-run this
+#' function if they have already ran it once.
 #'
-#' @return A list containing: (1) the criteria and methodology table in TADA format,
+#' @param path Character. Optional custom directory path to save files.
+#' If NULL, the default Downloads folder will be used.
+#'
+#' @return A list containing three data frames with the (1) criteria and methodology table in TADA format,
 #' (2) the Data Dictionary table, and (3) the Allowable Values table.
 #'
 #' @importFrom rlang :=
@@ -101,8 +110,15 @@ TADA_DefineCriteriaMethodology <- function(
   auto_assign = FALSE,
   displayUniqueId = TRUE,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 ) {
+  # check if excel file path exists if excel file is generated
+  downloads_path <- invisible(.TADA_get_downloads_path(
+    "CriteriaMethodology.xlsx",
+    path = path
+  ))
+
   desired_cols <- c(
     "ATTAINS.OrganizationIdentifier",
     "ATTAINS.ParameterName",
@@ -608,9 +624,10 @@ TADA_DefineCriteriaMethodology <- function(
   # ------------------------------------------------------------
   # 7) Excel export
   # ------------------------------------------------------------
-  # Generates the Excel file (recommended)
-  if (isTRUE(excel)) {
-    downloads_path <- invisible(.get_downloads_path("CriteriaMethodology.xlsx"))
+  # Generates the excel function (HIGHLY Recommended for users to export)
+  if (excel == TRUE) {
+    # create a brand new workbook and decide on save path at the end.
+
     wb <- openxlsx::createWorkbook()
 
     for (sh in c("DefineCriteriaMethodology", "Index-Criteria")) {
@@ -1288,7 +1305,7 @@ TADA_DefineCriteriaMethodology <- function(
 .TADA_CriteriaDataDictionary <- function(downloads_path = NULL) {
   if (is.null(downloads_path)) {
     # get downloads path
-    downloads_path <- .get_downloads_path("CriteriaMethodology.xlsx")
+    downloads_path <- .TADA_get_downloads_path("CriteriaMethodology.xlsx")
   }
 
   if (!file.exists(downloads_path)) {
