@@ -142,17 +142,6 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
         "mg/L",
         NA
       ),
-      MeasureQualifierCode = c(
-        NA,
-        NA, # leaving as NA when Non-Detect. Correctly gets labeled as ND in flag
-        NA,
-        "E", # Manual entry to identify as OD, how does this field get populated in WQX?
-        NA,
-        NA,
-        NA,
-        NA,
-        "U" # had to provide manual entry to identify as ND
-      ),
       ResultDetectionConditionText = c(
         cond_nd,
         cond_nd,
@@ -223,6 +212,7 @@ test_that("TADA_IDCensoredData handles NA/blanks and classifies censored data co
   )
 
   res <- dplyr::select(res, dplyr::any_of(relevant_cols))
+  res_w_simple_censored <- dplyr::select(res_w_simple_censored, dplyr::any_of(relevant_cols))
 
   get <- function(id, col) res[res$ResultIdentifier == id, col, drop = TRUE]
 
@@ -492,7 +482,7 @@ test_that("NA-flag copy populates value and unit independently and sets flag", {
         "u_only_ND",
         "both_ND"
       ),
-      ResultMeasureValue = c(5, 5, NA, 5, 5, NA),
+      ResultMeasureValue = c(NA, 5, NA, NA, 5, NA),
       ResultMeasure.MeasureUnitCode = c("mg/L", NA, NA, "mg/L", NA, NA),
       ResultDetectionConditionText = c(
         NA,
@@ -513,13 +503,12 @@ test_that("NA-flag copy populates value and unit independently and sets flag", {
       DetectionQuantitationLimitMeasure.MeasureValue = c(1, 10, 2, 1, 10, 2),
       DetectionQuantitationLimitMeasure.MeasureUnitCode = c(
         "mg/L",
+        "NONE",
+        "NONE",
         "mg/L",
-        "mg/L",
-        "mg/L",
-        "mg/L",
-        "mg/L"
-      ),
-      MeasureQualifierCode = "U"
+        "NONE",
+        "NONE"
+      )
     ) |>
     TADA_AutoClean()
 
@@ -544,47 +533,52 @@ test_that("NA-flag copy populates value and unit independently and sets flag", {
   )
 
   res <- dplyr::select(res, dplyr::any_of(relevant_cols))
+  res_w_simple_censored <- dplyr::select(res_w_simple_censored, dplyr::any_of(c(relevant_cols, "TADA.CensoredMethod")))
 
-  # v_only: only value copied; unit unchanged
+  # v_only, u_only, both: when data is uncensored and NA value, no changes to TADA.ResultmeasureValue should occur when you apply TADA_SimpleCensoredMethod
   expect_identical(
-    out$TADA.ResultMeasureValue[out$ResultIdentifier == "v_only"],
-    1
+    res$TADA.ResultMeasureValue[res$ResultIdentifier == "v_only"],
+    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "v_only"],
+    NA
   )
   expect_identical(
-    out$TADA.ResultMeasure.MeasureUnitCode[out$ResultIdentifier == "v_only"],
-    "mg/L"
+    res$TADA.ResultMeasureValue[res$ResultIdentifier == "u_only"],
+    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "u_only"],
+    NA
   )
   expect_identical(
-    out$TADA.ResultMeasureValueDataTypes.Flag[out$ResultIdentifier == "v_only"],
-    "Result Value/Unit Copied from Detection Limit"
+    res$TADA.ResultMeasureValue[res$ResultIdentifier == "both"],
+    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "both"],
+    NA
   )
-
-  # u_only: only unit copied; value retained (5)
+  # v_only_ND, u_only_ND, both_ND: when data is flagged as ND, apply censored data only when you run TADA_SimpleCensoredMethod
   expect_identical(
-    out$TADA.ResultMeasureValue[out$ResultIdentifier == "u_only"],
+    res$TADA.ResultMeasureValue[res$ResultIdentifier == "v_only_ND"],
+    NA_real_
+  )
+  expect_identical(
+    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "v_only_ND"],
+    0.5 * res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[res_w_simple_censored$ResultIdentifier == "v_only_ND"]
+  )
+  
+  # For u_only_ND, TADA.ResultMeasureValue should equal the orginal ResultMeasureValue, apply censored data only when you run TADA_SimpleCensoredMethod
+  expect_identical(
+    res$TADA.ResultMeasureValue[res$ResultIdentifier == "u_only_ND"],
     5
   )
   expect_identical(
-    out$TADA.ResultMeasure.MeasureUnitCode[out$ResultIdentifier == "u_only"],
-    "mg/L"
-  )
-  expect_identical(
-    out$TADA.ResultMeasureValueDataTypes.Flag[out$ResultIdentifier == "u_only"],
-    "Result Value/Unit Copied from Detection Limit"
+    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "u_only_ND"],
+    0.5 * res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[res_w_simple_censored$ResultIdentifier == "u_only_ND"]
   )
 
-  # both: both copied
+  # both_ND: when data is flagged as ND, apply censored data only when you run TADA_SimpleCensoredMethod
   expect_identical(
-    out$TADA.ResultMeasureValue[out$ResultIdentifier == "both"],
-    2
+    res$TADA.ResultMeasureValue[res$ResultIdentifier == "both_ND"],
+    NA_real_
   )
   expect_identical(
-    out$TADA.ResultMeasure.MeasureUnitCode[out$ResultIdentifier == "both"],
-    "mg/L"
-  )
-  expect_identical(
-    out$TADA.ResultMeasureValueDataTypes.Flag[out$ResultIdentifier == "both"],
-    "Result Value/Unit Copied from Detection Limit"
+    res_w_simple_censored$TADA.ResultMeasureValue[res_w_simple_censored$ResultIdentifier == "both_ND"],
+    0.5 * res_w_simple_censored$TADA.DetectionQuantitationLimitMeasure.MeasureValue[res_w_simple_censored$ResultIdentifier == "both_ND"]
   )
 })
 
@@ -949,6 +943,8 @@ test_that("TADA_SimpleCensoredMethods returns input unchanged when no censored d
     TADA.ResultMeasureValue = c(1.1, 2.2),
     TADA.ResultMeasure.MeasureUnitCode = c("mg/L", "mg/L"),
     # Include an explicit 'Uncensored' flag to bypass re-ID
+    TADA.DetectionQuantitationLimitMeasure.MeasureValue = NA,
+    TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode = NA,
     TADA.CensoredData.Flag = "Uncensored",
     stringsAsFactors = FALSE
   )

@@ -189,22 +189,38 @@ TADA_IDCensoredData <- function(.data) {
     ] <- "Result Value/Unit Cannot Be Estimated From Detection Limit"
   }
 
+  # Reference tables
+  cond.ref <- TADA_GetDetCondRef() |>
+    dplyr::rename(ResultDetectionConditionText = Name) |>
+    dplyr::select(ResultDetectionConditionText, TADA.Detection_Type)
+  
+  lim.ref <- TADA_GetDetLimitRef() |>
+    dplyr::rename(DetectionQuantitationLimitTypeName = Name) |>
+    dplyr::select(DetectionQuantitationLimitTypeName, TADA.Limit_Type)
+  
+  data_mq_flag <- dplyr::left_join(
+    data_mq_flag,
+    cond.ref,
+    by = "ResultDetectionConditionText"
+  )
+  data_mq_flag <- dplyr::left_join(
+    data_mq_flag,
+    lim.ref,
+    by = "DetectionQuantitationLimitTypeName"
+  )
+
   # Identify censored rows from qualifier flags or censor text
-  cond_nd_od <- toupper(trimws(as.character(
-    data_mq_flag$ResultDetectionConditionText
-  ))) %in%
-    c("ND", "OD")
-
-  lim_nd_od <- toupper(trimws(as.character(
-    data_mq_flag$DetectionQuantitationLimitTypeName
-  ))) %in%
-    c("ND", "OD")
-
+  cond_nd_od <- data_mq_flag$TADA.Detection_Type %in%
+    c("Non-Detect", "Over-Detect")
+  
+  lim_nd_od <- data_mq_flag$TADA.Limit_Type %in%
+    c("Non-Detect", "Over-Detect")
+  
   idx_cens <- idx_censor_text |
     (cond_nd_od & lim_nd_od) |
     data_mq_flag$TADA.MeasureQualifierCode.Flag %in%
-      c("Non-Detect", "Over-Detect")
-
+    c("Non-Detect", "Over-Detect")
+  
   cens <- data_mq_flag[idx_cens, , drop = FALSE]
   not_cens <- data_mq_flag[!idx_cens, , drop = FALSE]
 
@@ -216,26 +232,6 @@ TADA_IDCensoredData <- function(.data) {
   }
 
   if (nrow(cens) > 0) {
-    # Reference tables
-    cond.ref <- TADA_GetDetCondRef() |>
-      dplyr::rename(ResultDetectionConditionText = Name) |>
-      dplyr::select(ResultDetectionConditionText, TADA.Detection_Type)
-
-    lim.ref <- TADA_GetDetLimitRef() |>
-      dplyr::rename(DetectionQuantitationLimitTypeName = Name) |>
-      dplyr::select(DetectionQuantitationLimitTypeName, TADA.Limit_Type)
-
-    cens <- dplyr::left_join(
-      cens,
-      cond.ref,
-      by = "ResultDetectionConditionText"
-    )
-    cens <- dplyr::left_join(
-      cens,
-      lim.ref,
-      by = "DetectionQuantitationLimitTypeName"
-    )
-
     # Track missing / undocumented detection condition and limit values
     cens$TADA.CensoredData.Flag <- NA_character_
 
@@ -366,6 +362,13 @@ TADA_IDCensoredData <- function(.data) {
       "TADA_IDCensoredData: No censored data detected in your dataframe. Returning input dataframe with new column TADA.CensoredData.Flag set to Uncensored"
     )
   }
+
+  cens.check <- cens.check |>
+    dplyr::select(-dplyr::any_of(c(
+      "TADA.MeasureQualifierCode.Def",
+      "TADA.Detection_Type",
+      "TADA.Limit_Type"
+    )))
 
   cens.check <- TADA_OrderCols(cens.check)
   return(cens.check)
