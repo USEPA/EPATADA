@@ -458,11 +458,11 @@ test_that("NA-flag copy populates value and unit independently and sets flag", {
   # Domain references
   cond_ref <- TADA_GetDetCondRef()
   lim_ref <- TADA_GetDetLimitRef()
-  
+
   # Pick valid names from domain tables
   cond_nd <- cond_ref$Name[cond_ref$TADA.Detection_Type == "Non-Detect"][1]
   lim_nd <- lim_ref$Name[lim_ref$TADA.Limit_Type == "Non-Detect"][1]
-  
+
   test_df <- data.frame(
     TADA.CharacteristicName = c("Lead", "Mercury"),
     TADA.ResultSampleFractionText = c("Total", "Dissolved"),
