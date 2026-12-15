@@ -190,16 +190,20 @@ TADA_IDCensoredData <- function(.data) {
   }
 
   # Identify censored rows from qualifier flags or censor text
-  cond_nd_od <- toupper(trimws(as.character(data_mq_flag$ResultDetectionConditionText))) %in%
+  cond_nd_od <- toupper(trimws(as.character(
+    data_mq_flag$ResultDetectionConditionText
+  ))) %in%
     c("ND", "OD")
-  
-  lim_nd_od <- toupper(trimws(as.character(data_mq_flag$DetectionQuantitationLimitTypeName))) %in%
+
+  lim_nd_od <- toupper(trimws(as.character(
+    data_mq_flag$DetectionQuantitationLimitTypeName
+  ))) %in%
     c("ND", "OD")
-  
+
   idx_cens <- idx_censor_text |
     (cond_nd_od & lim_nd_od) |
     data_mq_flag$TADA.MeasureQualifierCode.Flag %in%
-    c("Non-Detect", "Over-Detect")
+      c("Non-Detect", "Over-Detect")
 
   cens <- data_mq_flag[idx_cens, , drop = FALSE]
   not_cens <- data_mq_flag[!idx_cens, , drop = FALSE]
