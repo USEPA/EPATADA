@@ -9,7 +9,7 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam returns all NA chars for c
     auto_assign = "None",
     excel = FALSE
   )
-  
+
   testthat::expect_true(all(is.na(param_ref_none$ATTAINS.ParameterName)))
   testthat::expect_true(all(is.na(param_ref_none$CST.PollutantName)))
 })
@@ -22,7 +22,7 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam with no parameter crosswal
     auto_assign = "None",
     excel = FALSE
   )
-  
+
   suppressWarnings(
     use_param_ref_none <- TADA_CreateParamUseRef(
       test_dat,
@@ -32,7 +32,7 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam with no parameter crosswal
       excel = FALSE
     )
   )
-  
+
   # A user supplied table when paramRef has no crosswalk should return 0 rows (empty data frame).
   # Check to make sure there are 7 columns, 0 rows
   testthat::expect_true(
@@ -48,7 +48,7 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam returns all values from a 
     auto_assign = "All",
     excel = FALSE
   )
-  
+
   suppressWarnings(
     use_param_ref_all <- TADA_CreateParamUseRef(
       test_dat,
@@ -58,7 +58,7 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam returns all values from a 
       excel = FALSE
     )
   )
-  
+
   # a user supplied table for a param_use will not populate TADA_CreateParamUseRef  if paramRef crosswalk is left blank.
   user.supplied.uses.param <- data.frame(
     ATTAINS.OrganizationIdentifier = rep(
@@ -71,7 +71,7 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam returns all values from a 
       length(unique(param_ref_all$ATTAINS.ParameterName))
     )
   )
-  
+
   suppressWarnings(
     use_param_ref_all2 <- TADA_CreateParamUseRef(
       test_dat,
@@ -82,7 +82,7 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam returns all values from a 
       excel = FALSE
     )
   )
-  
+
   # A user supplied table should return all values from it as well as any retrieved from ATTAINS currently
   testthat::expect_true(
     all(
@@ -115,12 +115,12 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam returns all values from a 
 testthat::test_that("Excel file generation works correctly with overwrite = F in TADA_CreateParamUseRef  when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
   downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
-  
+
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
     file.remove(downloads_path)
   }
-  
+
   # 2. Run the function being tested
   paramTest <- TADA_CrosswalkWQPATTAINSParam(
     Data_MT_MissoulaCounty,
@@ -138,18 +138,18 @@ testthat::test_that("Excel file generation works correctly with overwrite = F in
   )
   # 3. Assertions
   expect_true(file.exists(downloads_path))
-  
+
   # find the timestamped copy index name
   idx_pat <- which(grepl("ParamUseMLCrosswalks_", msg, fixed = TRUE))
-  
+
   # find timestamped path
   timestamp_path <- gsub("Saved as: ", "", msg[idx_pat])
-  
+
   # remove time stamped path
   if (file.exists(timestamp_path)) {
     file.remove(timestamp_path)
   }
-  
+
   # Optional: Clean up after test completes
   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
 })
@@ -159,18 +159,18 @@ test_that("TADA_MLSummary writes the workbook when paramUseRef is provided", {
   if (file.exists(downloads_path)) {
     file.remove(downloads_path)
   }
-  
+
   paramTest <- TADA_CrosswalkWQPATTAINSParam(
     Data_MT_MissoulaCounty,
     org_id = "MTDEQ"
   )
-  
+
   usesTest <- TADA_CreateParamUseRef(
     Data_MT_MissoulaCounty,
     org_id = "MTDEQ",
     paramRef = paramTest
   )
-  
+
   TADA_MLSummary(
     Data_MT_MissoulaCounty,
     org_id = "MTDEQ",
@@ -178,19 +178,19 @@ test_that("TADA_MLSummary writes the workbook when paramUseRef is provided", {
     excel = TRUE,
     overwrite = FALSE
   )
-  
+
   expect_true(file.exists(downloads_path))
 })
 
 testthat::test_that("Excel file generation works correctly with overwrite = F in TADA_MLSummaryRef when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
   downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
-  
+
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
     file.remove(downloads_path)
   }
-  
+
   # 2. Run the function being tested
   paramTest <- TADA_CrosswalkWQPATTAINSParam(
     Data_MT_MissoulaCounty,
@@ -213,18 +213,18 @@ testthat::test_that("Excel file generation works correctly with overwrite = F in
   )
   # 3. Assertions
   expect_true(file.exists(downloads_path))
-  
+
   # find the timestamped copy index name
   idx_pat <- which(grepl("ParamUseMLCrosswalks_", msg, fixed = TRUE))
-  
+
   # find timestamped path
   timestamp_path <- gsub("Saved as: ", "", msg[idx_pat])
-  
+
   # remove time stamped path
   if (file.exists(timestamp_path)) {
     file.remove(timestamp_path)
   }
-  
+
   # Optional: Clean up after test completes
   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
 })
@@ -232,12 +232,12 @@ testthat::test_that("Excel file generation works correctly with overwrite = F in
 testthat::test_that("Excel file generation works correctly with overwrite = T in TADA_MLSummaryRef when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
   downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
-  
+
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
     file.remove(downloads_path)
   }
-  
+
   # 2. Run the function being tested
   paramTest <- TADA_CrosswalkWQPATTAINSParam(
     Data_MT_MissoulaCounty,
@@ -257,7 +257,7 @@ testthat::test_that("Excel file generation works correctly with overwrite = T in
   )
   # 3. Assertions
   expect_true(file.exists(downloads_path))
-  
+
   # Optional: Clean up after test completes
   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
 })
