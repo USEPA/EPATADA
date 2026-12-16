@@ -712,10 +712,10 @@ test_that("retrieve TADA community hub criteria table as an example user supplie
     dplyr::filter(TADA.CharacteristicName == "ESCHERICHIA COLI")
 
   # check rows exist in source
-  expect_gt(nrow(df_ecoli), 0)
+  expect_gt(nrow(criteria_ecoli), 0)
 
   # check the number of E. coli rows is the same in both
-  expect_equal(nrow(mt_ecoli), nrow(df_ecoli))
+  expect_equal(nrow(mt_ecoli), nrow(criteria_ecoli))
 
   # make sure MT_test contains the flag column
   expect_true("Flag.UserSuppliedCriteriaMatch" %in% names(MT_test))

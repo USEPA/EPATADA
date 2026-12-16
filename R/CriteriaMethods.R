@@ -515,7 +515,8 @@ TADA_DefineCriteriaMethodology <- function(
       dplyr::right_join(
         .data,
         by = c("TADA.CharacteristicName"),
-        suffix = c(".crit", ".data")
+        suffix = c(".crit", ".data"),
+        relationship = "many-to-many"
       ) |>
       dplyr::mutate(
         Flag.UserSuppliedCriteriaMatch = dplyr::case_when(
@@ -562,7 +563,8 @@ TADA_DefineCriteriaMethodology <- function(
       dplyr::select(-ATTAINS.OrganizationIdentifier) |> # drop ATTAINS.OrganizationIdentifier and re-add from unique_chars
       dplyr::right_join(
         unique_chars,
-        by = c("TADA.ComparableDataIdentifier", "TADA.CharacteristicName")
+        by = c("TADA.ComparableDataIdentifier", "TADA.CharacteristicName"),
+        relationship = "many-to-many"
       ) |>
       dplyr::select(dplyr::any_of(c(
         desired_cols,
