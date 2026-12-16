@@ -175,7 +175,6 @@ testthat::test_that("TADA_Analysis_Join_WQP_Criteria returns original data when 
   testthat::expect_equal(out$row_id, 1)
 })
 
-
 testthat::test_that("TADA_Analysis_Join_WQP_Criteria returns expected row counts after joining Data_Nutrients_UT data with an example criteria table", {
   # run key flagging functions
   Data_Nutrients_UT2 <- TADA_RunKeyFlagFunctions(Data_Nutrients_UT)
