@@ -1134,7 +1134,7 @@ TADA_DefineCriteriaMethodology <- function(
         tools::file_ext(downloads_path)
       )
     }
-    
+
     openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
   }
 
