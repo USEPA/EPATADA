@@ -1123,7 +1123,19 @@ TADA_DefineCriteriaMethodology <- function(
       hidden = FALSE,
       level = -1
     )
-    openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
+
+    # Save path logic
+    save_path <- downloads_path
+    if (!isTRUE(overwrite) && file.exists(downloads_path)) {
+      save_path <- sprintf(
+        "%s_%s.%s",
+        tools::file_path_sans_ext(downloads_path),
+        format(Sys.time(), "%Y%m%d_%H%M%S"),
+        tools::file_ext(downloads_path)
+      )
+    }
+    
+    openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
   }
 
   DefineCriteriaMethodology <- suppressWarnings(TADA_CorrectColType(

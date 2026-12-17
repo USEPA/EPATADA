@@ -696,13 +696,14 @@ test_that("retrieve TADA community hub criteria table as an example user supplie
       org_id = "ORGX",
       displayUniqueId = TRUE,
       excel = TRUE,
-      overwrite = FALSE
+      overwrite = FALSE,
+      path = tempdir()
     ),
     type = "message"
   )
 
   files <- list.files(
-    .TADA_get_downloads_path(""),
+    .TADA_get_downloads_path("", path = tempdir()),
     pattern = "^CriteriaMethodology.*\\.xlsx$",
     full.names = TRUE
   )
