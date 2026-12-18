@@ -3647,17 +3647,17 @@ TADA_AssignUsesToWaterType <- function(
 #' summarizing assessments on a monitoring location level.
 #'
 #' If users are interested in summarizing water quality data results by Assessment
-#' Units, users will need to provide an AUMLRef and AU_UsesRef file which
-#' (see TADA Module 2 tools) to assist in their monitoring location to assessment
+#' Units, users will need to provide both AUMLRef and AU_UsesRef files (see TADA
+#' Module 2 tools) which to assist in their monitoring location to assessment
 #' unit crosswalk (see TADA_GetATTAINSAUMLCrosswalk, TADA_CreateAUMLCrosswalk,
 #' and TADA_GetATTAINSByAUID) and uses to assessment unit crosswalk
 #' (see TADA_AssignUsesToWaterType and TADA_AssignUsesToAU) prior to this step.
 #'
 #' Users can apply any unique site-specific criteria (for example, warm waters,
 #' cold waters, water classifications, species-based waters, ecoregions etc.) to
-#' any monitoring location sites or assessment units as needed. Users are recommended
-#' to utilize the excel file for easy filtering across columns to apply any
-#' site specific criteria as needed.
+#' any monitoring location sites or assessment units as needed. The excel file
+#' allows for filtering across columns for efficient review of and edits to
+#' site specific criteria.
 #'
 #' @param .data A TADA dataframe after all desired data cleaning,
 #' processing, harmonization, filtering, and censored data handling functions
