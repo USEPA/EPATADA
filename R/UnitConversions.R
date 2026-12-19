@@ -524,10 +524,11 @@ TADA_ConvertResultUnits <- function(.data, ref = "tada", transform = TRUE) {
     dplyr::select(-Code) |>
     dplyr::rename(MeasureUnitCode.match = CodeNoSpeciation)
 
-  # separate USGS results with method speciation in units
+  # separate USGS results with method speciation in units (case-insensitive)
   usgs.results <- .data |>
     dplyr::filter(
-      ResultMeasure.MeasureUnitCode %in% usgs.spec$ResultMeasure.MeasureUnitCode
+      toupper(ResultMeasure.MeasureUnitCode) %in%
+        toupper(usgs.spec$ResultMeasure.MeasureUnitCode)
     )
 
   if (dim(usgs.results)[1] == 0) {
@@ -593,15 +594,16 @@ TADA_ConvertResultUnits <- function(.data, ref = "tada", transform = TRUE) {
         ) |>
         dplyr::distinct()
 
+      spec_match <- spec |>
+        dplyr::mutate(.unit_upper = toupper(ResultMeasure.MeasureUnitCode)) |>
+        dplyr::select(.unit_upper, TADA.Target.MethodSpeciationName) |>
+        dplyr::distinct()
+
       unit.ref.usgs <- ref |>
-        dplyr::filter(
-          ResultMeasure.MeasureUnitCode %in%
-            usgs.spec$ResultMeasure.MeasureUnitCode
-        ) |>
-        dplyr::left_join(
-          spec,
-          by = dplyr::join_by(ResultMeasure.MeasureUnitCode)
-        ) |>
+        dplyr::mutate(.unit_upper = toupper(ResultMeasure.MeasureUnitCode)) |>
+        dplyr::filter(.unit_upper %in% spec_match$.unit_upper) |>
+        dplyr::left_join(spec_match, by = dplyr::join_by(.unit_upper)) |>
+        dplyr::select(-.unit_upper) |>
         dplyr::left_join(
           meth.spec.usgs,
           by = dplyr::join_by(ResultMeasure.MeasureUnitCode)
@@ -682,7 +684,13 @@ TADA_ConvertResultUnits <- function(.data, ref = "tada", transform = TRUE) {
     } else {
       compare.list <- compare.ref |>
         dplyr::mutate(
-          Comb = paste(CharacteristicName, " (", Code, ")", sep = "")
+          Comb = paste(
+            TADA.CharacteristicName,
+            " (",
+            TADA.ResultMeasure.MeasureUnitCode,
+            ")",
+            sep = ""
+          )
         ) |>
         dplyr::mutate(CombList = paste(Comb, collapse = ", ")) |>
         dplyr::select(CombList) |>
@@ -756,7 +764,10 @@ TADA_ConvertResultUnits <- function(.data, ref = "tada", transform = TRUE) {
           )
         ) |>
         dplyr::left_join(wqx.ref, by = dplyr::join_by(MeasureUnitCode.match)) |>
-        dplyr::select(-MeasureUnitCode.match) |>
+        dplyr::select(
+          -MeasureUnitCode.match,
+          -dplyr::any_of("TADA.MethodSpeciationName")
+        ) |>
         dplyr::distinct()
 
       if (dim(usgs.results)[1] > 0) {
@@ -1221,20 +1232,32 @@ TADA_ConvertDepthUnits <- function(
     # new TADA column
     unitCol2 <- paste0("TADA.", unitCol)
 
-    # deal with any units that are "meters" and change to "m" (USGS convention)
+    # deal with any units that are "meters" (case-insensitive) and change to "m" (USGS convention)
     check.data$new <- check.data[, unitCol]
-    check.data$new[check.data$new == "meters"] <- "m"
+    check.data$new[
+      !is.na(check.data$new) & tolower(trimws(check.data$new)) == "meters"
+    ] <- "m"
     names(check.data)[names(check.data) == "new"] <- unitCol2
 
-    # Join conversion factor from unit.ref to .data by unitCol
+    # Case-insensitive lookup against length.ref
+    length.ref.join <- length.ref[, c("Code", "Conversion.Factor")]
+    length.ref.join$.depth_unit_key <- toupper(trimws(length.ref.join$Code))
+    length.ref.join <- dplyr::distinct(
+      length.ref.join[, c(".depth_unit_key", "Conversion.Factor")],
+      .depth_unit_key,
+      .keep_all = TRUE
+    )
+    check.data$.depth_unit_key <- toupper(trimws(check.data[, unitCol2]))
+
+    # Join conversion factor from unit.ref to .data by case-insensitive unit key
     check.data <- merge(
       check.data,
-      length.ref[, c("Code", "Conversion.Factor")],
-      by.x = unitCol2,
-      by.y = "Code",
+      length.ref.join,
+      by = ".depth_unit_key",
       all.x = TRUE,
       sort = FALSE
     )
+    check.data$.depth_unit_key <- NULL
 
     # rename new columns
     names(check.data)[names(check.data) == "Conversion.Factor"] <- paste(
@@ -1277,11 +1300,15 @@ TADA_ConvertDepthUnits <- function(
         )
         .data$unit <- .data[, colnu]
 
-        # Apply conversion factor, handling NA values
-        .data$val <- ifelse(!is.na(.data$val), .data$val * .data$cf, .data$val)
+        # Apply conversion factor only where a conversion factor exists
+        .data$val <- ifelse(
+          !is.na(.data$val) & !is.na(.data$cf),
+          .data$val * .data$cf,
+          .data$val
+        )
 
-        # Update units
-        .data$unit[which(!is.na(.data$unit))] <- unit
+        # Update units only where a conversion factor exists
+        .data$unit[which(!is.na(.data$unit) & !is.na(.data$cf))] <- unit
 
         # Remove unnecessary columns and rename
         .data <- dplyr::select(

@@ -267,6 +267,23 @@ TADA_HarmonizeSynonyms <- function(.data, ref = NULL, np_speciation = TRUE) {
           TRUE ~ TADA.ResultMeasureValue
         )
       )
+    if (
+      "TADA.DetectionQuantitationLimitMeasure.MeasureValue" %in%
+        names(clean.data)
+    ) {
+      clean.data <- clean.data |>
+        dplyr::mutate(
+          TADA.DetectionQuantitationLimitMeasure.MeasureValue = dplyr::case_when(
+            !is.na(Target.TADA.SpeciationConversionFactor) &
+              .spec_changed &
+              !is.na(
+                TADA.DetectionQuantitationLimitMeasure.MeasureValue
+              ) ~ Target.TADA.SpeciationConversionFactor *
+              TADA.DetectionQuantitationLimitMeasure.MeasureValue,
+            TRUE ~ TADA.DetectionQuantitationLimitMeasure.MeasureValue
+          )
+        )
+    }
   } else {
     clean.data <- clean.data |>
       dplyr::mutate(
@@ -617,6 +634,19 @@ TADA_CalculateTotalNP <- function(.data, sum_ref, daily_agg = "max") {
   #     "TADA.ComparableDataIdentifier",
   #     "TADA.ResultValueAggregation.Flag")))
 
+  # Handle empty include_df or datasets where every group is a singleton
+  # (TADA_AggregateMeasurements omits TADA.ResultValueAggregation.Flag when max(ncount) < 2)
+  if (is.null(dat) || nrow(dat) == 0) {
+    message(
+      "There is no applicable data to calculate TN or TP. Returning data unchanged."
+    )
+    return(.data)
+  }
+
+  if (!"TADA.ResultValueAggregation.Flag" %in% names(dat)) {
+    dat$TADA.ResultValueAggregation.Flag <- "No aggregation needed"
+  }
+
   # Add rows not selected back at end but do not include in TN/TP summation
   # Define the condition for rows to be added back
   condition <- paste0(
@@ -666,6 +696,36 @@ TADA_CalculateTotalNP <- function(.data, sum_ref, daily_agg = "max") {
   # join data to summation table and keep only those that match for summations
   sum_dat <- merge(dat_TNTP, sum_ref, all.x = TRUE)
   sum_dat <- subset(sum_dat, !is.na(sum_dat$NutrientGroup))
+
+  # Load unit conversions to normalize subspecies to mg/L (and ug/L for Total P)
+  unit_conv_path <- system.file(
+    "extdata",
+    "TADAPriorityCharConvertRef.csv",
+    package = "EPATADA"
+  )
+  unit_conv_ref <- utils::read.csv(unit_conv_path, stringsAsFactors = FALSE) |>
+    dplyr::mutate(
+      Code_upper = toupper(trimws(Code)),
+      Target_upper = toupper(trimws(Target.Unit))
+    ) |>
+    dplyr::filter(Target_upper == "MG/L") |>
+    dplyr::distinct(Code_upper, .keep_all = TRUE)
+
+  if (nrow(sum_dat) > 0) {
+    sum_unit_keys <- toupper(trimws(sum_dat$TADA.ResultMeasure.MeasureUnitCode))
+    convertible <- !is.na(sum_unit_keys) &
+      sum_unit_keys %in% unit_conv_ref$Code_upper
+    if (any(!convertible)) {
+      bad_units <- unique(sum_dat$TADA.ResultMeasure.MeasureUnitCode[
+        !convertible
+      ])
+      warning(
+        "TADA_CalculateTotalNP: Excluding rows with units that cannot be converted to mg/L or ug/L: ",
+        paste(bad_units, collapse = ", ")
+      )
+      sum_dat <- sum_dat[convertible, , drop = FALSE]
+    }
+  }
 
   # # REMINDER FOR TADA TEAM: NEED TO ENSURE ALL COMBOS PRESENT IN TABLE
   # # for review only: what is not matching?
@@ -769,17 +829,32 @@ TADA_CalculateTotalNP <- function(.data, sum_ref, daily_agg = "max") {
       summeddata$TADA.MethodSpeciationName
     )
 
-    # Get to total N or P
+    # Normalize units in a separate copy so summeddata still merges cleanly with dat_TNTP
+    summed_totals <- summeddata
+    if (nrow(summed_totals) > 0) {
+      conv_idx <- match(
+        toupper(trimws(summed_totals$TADA.ResultMeasure.MeasureUnitCode)),
+        unit_conv_ref$Code_upper
+      )
+      cf_mgl <- unit_conv_ref$Conversion.Factor[conv_idx]
+      cc_mgl <- unit_conv_ref$Conversion.Coefficient[conv_idx]
+      summed_totals$TADA.ResultMeasureValue <- (summed_totals$TADA.ResultMeasureValue +
+        cc_mgl) *
+        cf_mgl
+    }
+
+    # Get to total N (MG/L) or P (UG/L)
     totncols <- c(
       thecols,
       "TADA.NutrientSummationGroup",
       "TADA.NutrientSummationEquation"
     )
-    TotalN <- summeddata |>
+    TotalN <- summed_totals |>
       dplyr::filter(nutrient == "Total Nitrogen as N") |>
       dplyr::group_by(dplyr::across(dplyr::all_of(totncols))) |>
       dplyr::summarise(
-        TADA.ResultMeasureValue = sum(TADA.ResultMeasureValue)
+        TADA.ResultMeasureValue = sum(TADA.ResultMeasureValue),
+        .groups = "drop"
       ) |>
       dplyr::mutate(
         TADA.CharacteristicName = "TOTAL NITROGEN, MIXED FORMS",
@@ -791,11 +866,12 @@ TADA_CalculateTotalNP <- function(.data, sum_ref, daily_agg = "max") {
         TADA.ResultMeasureValueDataTypes.Flag = "TN estimated from one or more subspecies.",
         TADA.ResultValueAggregation.Flag = "Nutrient summation from selected aggregate values and values where no aggregation was needed."
       )
-    TotalP <- summeddata |>
+    TotalP <- summed_totals |>
       dplyr::filter(nutrient == "Total Phosphorus as P") |>
       dplyr::group_by(dplyr::across(dplyr::all_of(totncols))) |>
       dplyr::summarise(
-        TADA.ResultMeasureValue = sum(TADA.ResultMeasureValue)
+        TADA.ResultMeasureValue = sum(TADA.ResultMeasureValue * 1000),
+        .groups = "drop"
       ) |>
       dplyr::mutate(
         TADA.CharacteristicName = "TOTAL PHOSPHORUS, MIXED FORMS",
@@ -803,7 +879,7 @@ TADA_CalculateTotalNP <- function(.data, sum_ref, daily_agg = "max") {
         TADA.MethodSpeciationName = "AS P",
         TADA.ResultMeasure.MeasureUnitCode = "UG/L",
         TADA.ComparableDataIdentifier = "TOTAL PHOSPHORUS, MIXED FORMS_UNFILTERED_AS P_UG/L",
-        TADA.NutrientSummation.Flag = "New row added: Nutrient summation from one subspecies.",
+        TADA.NutrientSummation.Flag = "New row added: Nutrient summation from one or more subspecies.",
         TADA.ResultMeasureValueDataTypes.Flag = "TP estimated from one or more subspecies.",
         TADA.ResultValueAggregation.Flag = "Nutrient summation from selected aggregate values and values where no aggregation was needed."
       )
@@ -857,6 +933,7 @@ TADA_CalculateTotalNP <- function(.data, sum_ref, daily_agg = "max") {
 
     # Filter rows based on specific conditions
     duplicates <- final_TNTP |>
+      dplyr::filter(!is.na(TADA.NutrientSummationGroup)) |>
       dplyr::group_by(TADA.NutrientSummationGroup) |>
       dplyr::filter(
         dplyr::n() == 2 &
@@ -1025,38 +1102,64 @@ TADA_AggregateMeasurements <- function(
     return(.data)
   }
 
-  # Select one deterministic representative row per group
-  rep_rows <- multiples |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(grouping_cols))) |>
-    dplyr::slice_min(order_by = ResultIdentifier, n = 1, with_ties = FALSE) |>
-    dplyr::ungroup()
+  # Select the winning row (max/min) or a deterministic representative row (mean)
+  if (agg_fun == "max") {
+    rep_rows <- multiples |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(grouping_cols))) |>
+      dplyr::arrange(
+        dplyr::desc(!is.na(TADA.ResultMeasureValue)),
+        dplyr::desc(TADA.ResultMeasureValue),
+        ResultIdentifier
+      ) |>
+      dplyr::slice(1L) |>
+      dplyr::ungroup()
 
-  # Compute the aggregated measure value per group
-  agg_values <- multiples |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(grouping_cols))) |>
-    dplyr::summarise(
-      TADA.ResultMeasureValue = if (agg_fun == "max") {
-        max(TADA.ResultMeasureValue, na.rm = TRUE)
-      } else if (agg_fun == "min") {
-        min(TADA.ResultMeasureValue, na.rm = TRUE)
-      } else {
-        mean(TADA.ResultMeasureValue, na.rm = TRUE)
-      },
-      .groups = "drop"
-    )
+    out <- rep_rows |>
+      dplyr::mutate(
+        TADA.ResultValueAggregation.Flag = "Selected as max aggregate value",
+        ResultIdentifier = paste0("TADA-", ResultIdentifier)
+      )
+  } else if (agg_fun == "min") {
+    rep_rows <- multiples |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(grouping_cols))) |>
+      dplyr::arrange(
+        dplyr::desc(!is.na(TADA.ResultMeasureValue)),
+        TADA.ResultMeasureValue,
+        ResultIdentifier
+      ) |>
+      dplyr::slice(1L) |>
+      dplyr::ungroup()
 
-  # Merge the aggregate value back onto the representative row
-  out <- rep_rows |>
-    dplyr::select(-TADA.ResultMeasureValue) |>
-    dplyr::left_join(agg_values, by = grouping_cols) |>
-    dplyr::mutate(
-      TADA.ResultValueAggregation.Flag = if (agg_fun == "mean") {
-        "Selected as mean aggregate value, with deterministically selected metadata from the group"
-      } else {
-        paste0("Selected as ", agg_fun, " aggregate value")
-      },
-      ResultIdentifier = paste0("TADA-", ResultIdentifier)
-    )
+    out <- rep_rows |>
+      dplyr::mutate(
+        TADA.ResultValueAggregation.Flag = "Selected as min aggregate value",
+        ResultIdentifier = paste0("TADA-", ResultIdentifier)
+      )
+  } else {
+    rep_rows <- multiples |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(grouping_cols))) |>
+      dplyr::slice_min(order_by = ResultIdentifier, n = 1, with_ties = FALSE) |>
+      dplyr::ungroup()
+
+    agg_values <- multiples |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(grouping_cols))) |>
+      dplyr::summarise(
+        TADA.ResultMeasureValue = if (all(is.na(TADA.ResultMeasureValue))) {
+          NA_real_
+        } else {
+          mean(TADA.ResultMeasureValue, na.rm = TRUE)
+        },
+        .groups = "drop"
+      )
+
+    out <- rep_rows |>
+      dplyr::select(-TADA.ResultMeasureValue) |>
+      dplyr::left_join(agg_values, by = grouping_cols, na_matches = "na") |>
+      dplyr::mutate(
+        TADA.ResultValueAggregation.Flag = "Selected as mean aggregate value, with deterministically selected metadata from the group",
+        ResultIdentifier = paste0("TADA-", ResultIdentifier)
+      )
+  }
 
   # Remove original rows that were replaced by the aggregate rows
   dat <- dat |>
