@@ -703,10 +703,7 @@ TADA_CalculateTotalNP <- function(.data, sum_ref, daily_agg = "max") {
     "TADAPriorityCharConvertRef.csv",
     package = "EPATADA"
   )
-  unit_conv_ref <- utils::read.csv(
-    unit_conv_path,
-    stringsAsFactors = FALSE
-  ) |>
+  unit_conv_ref <- utils::read.csv(unit_conv_path, stringsAsFactors = FALSE) |>
     dplyr::mutate(
       Code_upper = toupper(trimws(Code)),
       Target_upper = toupper(trimws(Target.Unit))

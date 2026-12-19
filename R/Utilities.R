@@ -788,19 +788,13 @@ TADA_ConvertSpecialChars <- function(
             (grepl("\\+", masked) == TRUE) ~ as.character("Greater Than"),
             (grepl("~", masked) == TRUE) ~ as.character("Approximate Value"),
             (grepl("[A-Za-z]", masked) == TRUE) ~ as.character("Text"),
-            (grepl(
-              "^[0-9]+(\\.[0-9]+)?-[0-9]+(\\.[0-9]+)?%$",
-              masked
-            ) ==
+            (grepl("^[0-9]+(\\.[0-9]+)?-[0-9]+(\\.[0-9]+)?%$", masked) ==
               TRUE) ~ as.character("Percentage Range - Averaged"),
             (grepl("%", masked) == TRUE) ~ as.character("Percentage"),
             (grepl(",", masked) == TRUE) ~ as.character(
               "Comma-Separated Numeric"
             ),
-            (grepl(
-              "^-?[0-9]+(\\.[0-9]+)?-[0-9]+(\\.[0-9]+)?$",
-              masked
-            ) ==
+            (grepl("^-?[0-9]+(\\.[0-9]+)?-[0-9]+(\\.[0-9]+)?$", masked) ==
               TRUE &
               !grepl(
                 "^[0-9]{4}-(0[1-9]|1[0-2])(-[0-9]{2})?$",

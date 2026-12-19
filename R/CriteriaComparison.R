@@ -360,7 +360,8 @@ TADA_PairForCriteriaCalc <- function(.data, ref = "null", hours_range = 4) {
     pair.activityid <- .data |>
       dplyr::filter(
         !is.na(ActivityIdentifier),
-        ActivityIdentifier %in% pair.subset$ActivityIdentifier[!is.na(pair.subset$ActivityIdentifier)]
+        ActivityIdentifier %in%
+          pair.subset$ActivityIdentifier[!is.na(pair.subset$ActivityIdentifier)]
       ) |>
       dplyr::left_join(
         pair.subset |> dplyr::filter(!is.na(ActivityIdentifier)),
