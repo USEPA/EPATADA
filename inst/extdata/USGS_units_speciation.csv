@@ -1,7 +1,7 @@
 ﻿Domain,Unique Identifier,Code,CodeNoSpeciation,Description,Last Change Date,Target Unit,Target Speciation,Conversion Factor
 Measurement Unit(MeasureUnitCode),NA,mg/l SiO2,mg/l,,,ug/L,as SiO2,1000
 Measurement Unit(MeasureUnitCode),NA,mg/l CaCO3,mg/l,,,ug/L,as CaCO3,1000
-Measurement Unit(MeasureUnitCode),NA,mg/l CaCO3**,mg/l,,,ug/l,as CaCO3,1000
+Measurement Unit(MeasureUnitCode),NA,mg/l CaCO3**,mg/l,,,ug/l,as CaCO3,1000
 Measurement Unit(MeasureUnitCode),NA,mg/l as N,mg/l,,,ug/L,as N,1000
 Measurement Unit(MeasureUnitCode),NA,mg/kg as N,mg/kg,,,ug/kg,as N,1000
 Measurement Unit(MeasureUnitCode),NA,mg/l asPO4,mg/l,,,ug/L,as PO4,1000
@@ -44,13 +44,13 @@ Measurement Unit(MeasureUnitCode),NA,mg/l NO3,mg/l,,,ug/L,as NO3,1000
 Measurement Unit(MeasureUnitCode),NA,ft of H2O,ft,,,ft,as H2O,1
 Measurement Unit(MeasureUnitCode),NA,ug/L as Cl,ug/L,,,ug/L,as Cl,1
 Measurement Unit(MeasureUnitCode),NA,mg/kg NH4,mg/kg,,,ug/kg,as NH4,1000
-Measurement Unit(MeasureUnitCode),NA,mg C/m2,mg/C,,,g/m2,as C,0.001
-Measurement Unit(MeasureUnitCode),NA,mg/m2 as N,mg/m,,,g/m2,as N,0.001
-Measurement Unit(MeasureUnitCode),NA,mg/m2 NH4,mg/m,,,g/m2,as NH4,0.001
-Measurement Unit(MeasureUnitCode),NA,mg/m2 NO3,mg/m,,,g/m2,as NO3,0.001
-Measurement Unit(MeasureUnitCode),NA,mg/m2 as P,mg/m,,,g/m2,as P,0.001
+Measurement Unit(MeasureUnitCode),NA,mg C/m2,mg/m2,,,g/m2,as C,0.001
+Measurement Unit(MeasureUnitCode),NA,mg/m2 as N,mg/m2,,,g/m2,as N,0.001
+Measurement Unit(MeasureUnitCode),NA,mg/m2 NH4,mg/m2,,,g/m2,as NH4,0.001
+Measurement Unit(MeasureUnitCode),NA,mg/m2 NO3,mg/m2,,,g/m2,as NO3,0.001
+Measurement Unit(MeasureUnitCode),NA,mg/m2 as P,mg/m2,,,g/m2,as P,0.001
 Measurement Unit(MeasureUnitCode),NA,mg/l as S,mg/l,,,ug/L,as S,1000
-Measurement Unit(MeasureUnitCode),NA,mg/m2 as S,mg/m,,,g/m2,as S,0.001
+Measurement Unit(MeasureUnitCode),NA,mg/m2 as S,mg/m2,,,g/m2,as S,0.001
 Measurement Unit(MeasureUnitCode),NA,lb/d as P,lb/d,,,lb/day,as P,1
 Measurement Unit(MeasureUnitCode),NA,lb/d asPO4,lb/d,,,lb/day,as PO4,1
 Measurement Unit(MeasureUnitCode),NA,mg/s as N,mg/s,,,lb/day,as N,0.190479427

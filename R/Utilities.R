@@ -559,14 +559,21 @@ VATribeUrl <- "https://geopub.epa.gov/arcgis/rest/services/EMEF/Tribal/MapServer
 #' @return An integer representing the number of decimal places in the numeric value.
 #' If the input is an integer or a numeric value with no decimal places, the function returns 0.
 TADA_DecimalPlaces <- function(x) {
-  # Convert the number to a character string, remove trailing zeros, and split by the decimal point
-  parts <- strsplit(sub("0+$", "", as.character(x)), ".", fixed = TRUE)[[1]]
+  if (is.na(x) || !is.finite(x)) {
+    return(NA_integer_)
+  }
+  # Format without scientific notation so values like 1e-04 keep their fractional digits
+  parts <- strsplit(
+    format(x, scientific = FALSE, trim = TRUE),
+    ".",
+    fixed = TRUE
+  )[[1]]
 
-  # If there is a decimal part, return its length; otherwise, return 0
+  # If there is a decimal part, trim trailing zeros and return its length; otherwise return 0
   if (length(parts) > 1) {
-    return(nchar(parts[[2]]))
+    return(nchar(sub("0+$", "", parts[[2]])))
   } else {
-    return(0)
+    return(0L)
   }
 }
 
@@ -736,7 +743,9 @@ TADA_ConvertSpecialChars <- function(
       do.units <- c("%", "% SATURATN")
 
       chars.data$masked <- ifelse(
-        chars.data$CharacteristicName == "Dissolved oxygen (DO)" &
+        !is.na(chars.data$masked) &
+          !is.na(chars.data$CharacteristicName) &
+          chars.data$CharacteristicName == "Dissolved oxygen (DO)" &
           chars.data$ResultMeasure.MeasureUnitCode %in% do.units,
         paste(chars.data$masked, "%"),
         chars.data$masked
@@ -779,15 +788,24 @@ TADA_ConvertSpecialChars <- function(
             (grepl("\\+", masked) == TRUE) ~ as.character("Greater Than"),
             (grepl("~", masked) == TRUE) ~ as.character("Approximate Value"),
             (grepl("[A-Za-z]", masked) == TRUE) ~ as.character("Text"),
+            (grepl(
+              "^[0-9]+(\\.[0-9]+)?-[0-9]+(\\.[0-9]+)?%$",
+              masked
+            ) ==
+              TRUE) ~ as.character("Percentage Range - Averaged"),
             (grepl("%", masked) == TRUE) ~ as.character("Percentage"),
             (grepl(",", masked) == TRUE) ~ as.character(
               "Comma-Separated Numeric"
             ),
-            (grepl("\\d\\-\\d", masked) == TRUE) ~ as.character(
-              "Numeric Range - Averaged"
-            ),
-            (grepl("([1-9]|[1-9][0-9]|100)-([1-9]|[1-9][0-9]|100)%", masked) ==
-              TRUE) ~ as.character("Percentage Range - Averaged"),
+            (grepl(
+              "^-?[0-9]+(\\.[0-9]+)?-[0-9]+(\\.[0-9]+)?$",
+              masked
+            ) ==
+              TRUE &
+              !grepl(
+                "^[0-9]{4}-(0[1-9]|1[0-2])(-[0-9]{2})?$",
+                masked
+              )) ~ as.character("Numeric Range - Averaged"),
             # because * is a special character you have to escape\\ it:
             (grepl("\\*", masked) == TRUE) ~ as.character("Approximate Value"),
             (!stringi::stri_enc_mark(masked) %in% c("ASCII")) ~ as.character(
@@ -828,12 +846,18 @@ TADA_ConvertSpecialChars <- function(
           masked = stringr::str_remove(masked, "[1-9]\\)"),
           masked = stringr::str_remove(masked, "%"),
           masked = stringr::str_remove(masked, ">"),
-          masked = stringr::str_remove(masked, "<")
+          masked = stringr::str_remove(masked, "<"),
+          masked = sub(
+            "(?<=[0-9])-(?=[0-9])",
+            "__TADA_RANGE_SEP__",
+            masked,
+            perl = TRUE
+          )
         ) |>
         tidyr::separate(
           masked,
           into = c("num1", "num2"),
-          sep = "-",
+          sep = "__TADA_RANGE_SEP__",
           remove = TRUE
         ) |>
         dplyr::mutate_at(c("num1", "num2"), as.numeric)
@@ -844,7 +868,7 @@ TADA_ConvertSpecialChars <- function(
       numrange <- numrange[, !names(numrange) %in% c("num1", "num2")] |>
         dplyr::mutate(
           masked = ifelse(
-            flag == "Percentage Range - Average",
+            flag == "Percentage Range - Averaged",
             paste(masked, "%", sep = ""),
             masked
           )
@@ -864,7 +888,8 @@ TADA_ConvertSpecialChars <- function(
         "%" = "",
         "\\*" = "",
         "1\\)" = "",
-        "\\+" = ""
+        "\\+" = "",
+        "," = ""
       )
     )))
 
@@ -894,24 +919,20 @@ TADA_ConvertSpecialChars <- function(
 
     clean.data <- .data
 
-    # this updates the flagcol to "NA - Not Available" if numcol is NA
-    clean.data[[flagcol]] <- ifelse(
-      is.na(clean.data[[numcol]]),
-      "NA - Not Available",
-      clean.data[[flagcol]]
-    )
-
-    # remove columns to be replaced
-    clean.data <- clean.data |>
-      dplyr::select(
-        !(tidyselect::any_of(numcol)),
-        !(tidyselect::any_of(flagcol))
+    # Initialize flagcol if absent, otherwise update NAs while preserving existing flags
+    if (!flagcol %in% names(clean.data)) {
+      clean.data[[flagcol]] <- ifelse(
+        is.na(clean.data[[numcol]]),
+        "NA - Not Available",
+        "Numeric"
       )
-
-    # Rename to original column name, TADA column name, and flag column name
-    names(clean.data)[names(clean.data) == "orig"] <- col
-    names(clean.data)[names(clean.data) == "masked"] <- numcol
-    names(clean.data)[names(clean.data) == "flag"] <- flagcol
+    } else {
+      clean.data[[flagcol]] <- ifelse(
+        is.na(clean.data[[numcol]]),
+        "NA - Not Available",
+        clean.data[[flagcol]]
+      )
+    }
 
     clean.data <- TADA_OrderCols(clean.data)
   }
@@ -920,10 +941,10 @@ TADA_ConvertSpecialChars <- function(
   unitcol <- dplyr::case_when(
     col == "ResultMeasureValue" ~ "TADA.ResultMeasure.MeasureUnitCode",
     col ==
-      "DetectionQuantitationLimitMeasureValue" ~ "TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode",
+      "DetectionQuantitationLimitMeasure.MeasureValue" ~ "TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode",
     col == "TADA.ResultMeasureValue" ~ "TADA.ResultMeasure.MeasureUnitCode",
     col ==
-      "TADA.DetectionQuantitationLimitMeasureValue" ~ "TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode",
+      "TADA.DetectionQuantitationLimitMeasure.MeasureValue" ~ "TADA.DetectionQuantitationLimitMeasure.MeasureUnitCode",
     TRUE ~ NA_character_
   )
 
@@ -3263,7 +3284,7 @@ TADA_SummarizeResultFrequency <- function(
 
   # helper for daily aggregation
   .apply_daily_aggregation <- function(df, daily_agg, agg_grouping_cols) {
-    if (!"TADA.ResultAggregationFlag" %in% names(df)) {
+    if (!"TADA.ResultValueAggregation.Flag" %in% names(df)) {
       df |>
         TADA_AggregateMeasurements(
           agg_fun = daily_agg,
