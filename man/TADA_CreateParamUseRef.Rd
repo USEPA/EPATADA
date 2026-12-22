@@ -122,7 +122,8 @@ modified.paramRef_UT <- dplyr::mutate(
       "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
     )
-   )
+   ) |>
+   dplyr::distinct()
 
 paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
   Data_Nutrients_UT, auto_assign = "None",
@@ -138,7 +139,8 @@ modified.useRef_UT <- dplyr::filter(
       (ATTAINS.UseName == "AQUATIC WILDLIFE (COLD WATER)" |
       ATTAINS.UseName == "AQUATIC WILDLIFE (WARM WATER)") |
     (USE_CLASS_NAME_LOCATION_ETC == "DOMESTIC SOURCE, CLASS 1C" &
-      ATTAINS.UseName == "DOMESTIC SOURCE"))
+      ATTAINS.UseName == "DOMESTIC SOURCE")) |>
+      dplyr::distinct()
 
 # Next, enter the crosswalk generated above as the paramRef function input
 # for TADA_CrosswalkCSTATTAINSUses():
@@ -161,6 +163,8 @@ paramUsesRef_UT2 <- TADA_CreateParamUseRef(
 )
 
 # what if you do not define the usesRef crosswalk?
+# TADA will use the default internal TADA uses crosswalk to showcase any
+# uses that may be synonymous between ATTAINS and CST
 paramUsesRef_UT3 <- TADA_CreateParamUseRef(
   org_id = "UTAHDWQ",
   Data_Nutrients_UT,

@@ -121,7 +121,8 @@ modified.paramRef_UT <- dplyr::mutate(
       "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
     )
-   )
+   ) |>
+   dplyr::distinct()
 
 # user supplies the modified crosswalk
 paramRef_UT2 <- TADA_CrosswalkWQPATTAINSParam(

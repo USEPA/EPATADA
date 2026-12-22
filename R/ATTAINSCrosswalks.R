@@ -981,7 +981,8 @@ TADA_UpdateATTAINSAUMLCrosswalk <- function(
 #'       "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
 #'       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
 #'     )
-#'    )
+#'    ) |>
+#'    dplyr::distinct()
 #'
 #' # user supplies the modified crosswalk
 #' paramRef_UT2 <- TADA_CrosswalkWQPATTAINSParam(
@@ -1407,6 +1408,9 @@ TADA_CrosswalkWQPATTAINSParam <- function(
   #------------------------------------------------------------
   # Final explicit return
   #------------------------------------------------------------
+  ParametersCrosswalk <- ParametersCrosswalk |>
+    dplyr::distinct()
+  
   return(ParametersCrosswalk)
 }
 
@@ -1609,8 +1613,10 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #' user-provided values and EPA ATTAINS domain values. The workbook contains
 #' three sheets:
 #'
-#' - `ATTAINS.PriorOrgParamUseRef`: a reference table of previously used
-#'   ATTAINS parameter names by organization.
+#' - `ATTAINS.PriorOrgParamUseRef`: a reference table of all parameters that were
+#'   previously associated with assessment decision in ATTAINS (from any cycle
+#'   year for an organization).
+#'   Note: ATTAINS parameters are not limited to an organization.
 #' - `ParametersCrosswalk`: the editable crosswalk table for the current
 #'   organization, including data validation and status/helper formulas.
 #' - `Index`: a hidden support sheet used to store lookup values for drop downs
@@ -1634,8 +1640,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #'   column named `ATTAINS.ParameterName`, and may include additional columns
 #'   that will be written as-is.
 #' @param org_id Character or vector of character values identifying the
-#'   organization(s) whose prior ATTAINS parameter use history should be
-#'   included in the workbook.
+#'   organization(s) from ATTAINS.
 #' @param overwrite Logical; if `TRUE`, overwrite an existing file at the
 #'   destination path. If `FALSE` and the file already exists, a new file name
 #'   with a timestamp is created. Defaults to `FALSE`.
@@ -1665,9 +1670,15 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #'
 #' @examples
 #' \dontrun{
+#'  Montana_example <- TADA_CrosswalkCSTWQPATTAINSParam(
+#'     Data_MT_MissoulaCounty,
+#'     org_id = "MTDEQ",
+#'     auto_assign = "Org"
+#'  )
+#' 
 #' # Build a workbook using an existing crosswalk template
 #' out_file <- EPATADA:::.TADA_ExcelParameterCrosswalk(
-#'   ParametersCrosswalk = my_crosswalk_df,
+#'   ParametersCrosswalk = Montana_example,
 #'   org_id = c("ORG123"),
 #'   overwrite = FALSE,
 #'   filename = "ParamUseMLCrosswalks.xlsx"
@@ -2240,7 +2251,8 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #'       "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
 #'       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
 #'     )
-#'    )
+#'    ) |>
+#'    dplyr::distinct()
 #'
 #' paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
 #'   Data_Nutrients_UT, auto_assign = "None",
@@ -2256,7 +2268,8 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #'       (ATTAINS.UseName == "AQUATIC WILDLIFE (COLD WATER)" |
 #'       ATTAINS.UseName == "AQUATIC WILDLIFE (WARM WATER)") |
 #'     (USE_CLASS_NAME_LOCATION_ETC == "DOMESTIC SOURCE, CLASS 1C" &
-#'       ATTAINS.UseName == "DOMESTIC SOURCE"))
+#'       ATTAINS.UseName == "DOMESTIC SOURCE")) |>
+#'       dplyr::distinct()
 #'
 #' # Next, enter the crosswalk generated above as the paramRef function input
 #' # for TADA_CrosswalkCSTATTAINSUses():
@@ -2279,6 +2292,8 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' )
 #'
 #' # what if you do not define the usesRef crosswalk?
+#' # TADA will use the default internal TADA uses crosswalk to showcase any
+#' # uses that may be synonymous between ATTAINS and CST
 #' paramUsesRef_UT3 <- TADA_CreateParamUseRef(
 #'   org_id = "UTAHDWQ",
 #'   Data_Nutrients_UT,

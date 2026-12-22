@@ -18,8 +18,7 @@ column named \code{ATTAINS.ParameterName}, and may include additional columns
 that will be written as-is.}
 
 \item{org_id}{Character or vector of character values identifying the
-organization(s) whose prior ATTAINS parameter use history should be
-included in the workbook.}
+organization(s) from ATTAINS.}
 
 \item{overwrite}{Logical; if \code{TRUE}, overwrite an existing file at the
 destination path. If \code{FALSE} and the file already exists, a new file name
@@ -39,8 +38,10 @@ three sheets:
 }
 \details{
 \itemize{
-\item \code{ATTAINS.PriorOrgParamUseRef}: a reference table of previously used
-ATTAINS parameter names by organization.
+\item \code{ATTAINS.PriorOrgParamUseRef}: a reference table of all parameters that were
+previously associated with assessment decision in ATTAINS (from any cycle
+year for an organization).
+Note: ATTAINS parameters are not limited to an organization.
 \item \code{ParametersCrosswalk}: the editable crosswalk table for the current
 organization, including data validation and status/helper formulas.
 \item \code{Index}: a hidden support sheet used to store lookup values for drop downs
@@ -76,9 +77,15 @@ first 100 data rows.
 }
 \examples{
 \dontrun{
+ Montana_example <- TADA_CrosswalkCSTWQPATTAINSParam(
+    Data_MT_MissoulaCounty,
+    org_id = "MTDEQ",
+    auto_assign = "Org"
+ )
+
 # Build a workbook using an existing crosswalk template
 out_file <- EPATADA:::.TADA_ExcelParameterCrosswalk(
-  ParametersCrosswalk = my_crosswalk_df,
+  ParametersCrosswalk = Montana_example,
   org_id = c("ORG123"),
   overwrite = FALSE,
   filename = "ParamUseMLCrosswalks.xlsx"
