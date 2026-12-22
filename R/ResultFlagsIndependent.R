@@ -587,15 +587,19 @@ TADA_FlagAboveThreshold <- function(.data, clean = FALSE, flaggedonly = FALSE) {
     dplyr::ungroup()
 
   # Keep only rows where TADA.WQXVal.Flag == "Pass" for inconsistent groups & keep all others outside the inconsistent groups
-  unit.ref <- unit.ref |>
-    dplyr::filter(
-      !(TADA.CharacteristicName %in%
-        inconsistent_flags$TADA.CharacteristicName &
-        TADA.ActivityMediaName %in% inconsistent_flags$TADA.ActivityMediaName &
-        TADA.ResultMeasure.MeasureUnitCode %in%
-          inconsistent_flags$TADA.ResultMeasure.MeasureUnitCode) |
-        (TADA.WQXVal.Flag == "Pass")
-    )
+  unit.ref <- dplyr::bind_rows(
+    unit.ref |>
+      dplyr::anti_join(
+        inconsistent_flags,
+        by = c(
+          "TADA.CharacteristicName",
+          "TADA.ActivityMediaName",
+          "TADA.ResultMeasure.MeasureUnitCode"
+        ),
+        na_matches = "na"
+      ),
+    inconsistent_flags |> dplyr::filter(TADA.WQXVal.Flag == "Pass")
+  )
 
   # Remove extraneous columns from unit.ref
   unit.ref <- unit.ref |>
@@ -872,15 +876,19 @@ TADA_FlagBelowThreshold <- function(.data, clean = FALSE, flaggedonly = FALSE) {
     dplyr::ungroup()
 
   # Keep only rows where TADA.WQXVal.Flag == "Pass" for inconsistent groups & keep all others outside the inconsistent groups
-  unit.ref <- unit.ref |>
-    dplyr::filter(
-      !(TADA.CharacteristicName %in%
-        inconsistent_flags$TADA.CharacteristicName &
-        TADA.ActivityMediaName %in% inconsistent_flags$TADA.ActivityMediaName &
-        TADA.ResultMeasure.MeasureUnitCode %in%
-          inconsistent_flags$TADA.ResultMeasure.MeasureUnitCode) |
-        (TADA.WQXVal.Flag == "Pass")
-    )
+  unit.ref <- dplyr::bind_rows(
+    unit.ref |>
+      dplyr::anti_join(
+        inconsistent_flags,
+        by = c(
+          "TADA.CharacteristicName",
+          "TADA.ActivityMediaName",
+          "TADA.ResultMeasure.MeasureUnitCode"
+        ),
+        na_matches = "na"
+      ),
+    inconsistent_flags |> dplyr::filter(TADA.WQXVal.Flag == "Pass")
+  )
 
   # Remove extraneous columns from unit.ref
   unit.ref <- unit.ref |>
@@ -1489,13 +1497,13 @@ TADA_FlagCoordinates <- function(
   imprecise <- !is.na(dp_lat) & !is.na(dp_lon) & (dp_lat < 3 | dp_lon < 3)
 
   # Broad bbox to reduce sf work for outside USA filter
+  # Include eastern-hemisphere longitudes >= 170 for Alaska's Western Aleutians
   maybe_in_usa <- !is.na(lat) &
     !is.na(lon) &
     !exempt &
     lat >= 15 &
     lat <= 75 &
-    lon >= -180 &
-    lon <= -60
+    ((lon >= -180 & lon <= -60) | (lon >= 170 & lon <= 180))
 
   outside <- rep(FALSE, n)
 
@@ -1576,6 +1584,10 @@ TADA_FlagCoordinates <- function(
 
     pts <- .data |>
       dplyr::mutate(.row_id = dplyr::row_number()) |>
+      dplyr::filter(
+        !is.na(TADA.LongitudeMeasure),
+        !is.na(TADA.LatitudeMeasure)
+      ) |>
       sf::st_as_sf(
         coords = c("TADA.LongitudeMeasure", "TADA.LatitudeMeasure"),
         crs = 4326,
@@ -1645,26 +1657,33 @@ TADA_FlagCoordinates <- function(
 
   if (clean_outsideUSA == "change sign") {
     message(
-      "When clean_outsideUSA == change sign, coordinates flagged as outside of USA will have their signs switched. This is a temporary solution."
+      "When clean_outsideUSA == change sign, coordinates flagged as outside of USA will have their inverted axis sign(s) switched. This is a temporary solution."
     )
 
     .data <- .data |>
       dplyr::mutate(
-        TADA.LatitudeMeasure = dplyr::case_when(
-          grepl(
-            "Coordinate_OutsideUSA",
-            TADA.SuspectCoordinates.Flag
-          ) ~ TADA.LatitudeMeasure * (-1),
-          TRUE ~ TADA.LatitudeMeasure
+        .is_outside = grepl(
+          "Coordinate_OutsideUSA",
+          TADA.SuspectCoordinates.Flag
         ),
-        TADA.LongitudeMeasure = dplyr::case_when(
-          grepl(
-            "Coordinate_OutsideUSA",
-            TADA.SuspectCoordinates.Flag
-          ) ~ TADA.LongitudeMeasure * (-1),
-          TRUE ~ TADA.LongitudeMeasure
+        .flip_lat = .is_outside &
+          !is.na(TADA.LatitudeMeasure) &
+          TADA.LatitudeMeasure < 0,
+        .flip_lon = .is_outside &
+          !is.na(TADA.LongitudeMeasure) &
+          TADA.LongitudeMeasure > 0,
+        TADA.LatitudeMeasure = dplyr::if_else(
+          .flip_lat,
+          TADA.LatitudeMeasure * (-1),
+          TADA.LatitudeMeasure
+        ),
+        TADA.LongitudeMeasure = dplyr::if_else(
+          .flip_lon,
+          TADA.LongitudeMeasure * (-1),
+          TADA.LongitudeMeasure
         )
-      )
+      ) |>
+      dplyr::select(-.is_outside, -.flip_lat, -.flip_lon)
   }
 
   if (flaggedonly == TRUE) {
@@ -1883,7 +1902,6 @@ TADA_FindPotentialDuplicatesMultipleOrgs <- function(
       TADA.ComparableDataIdentifier,
       ActivityTypeCode,
       TADA.ResultMeasureValue,
-      TADA.MonitoringLocationIdentifier,
       TADA.NearbySiteGroup
     ) |>
     dplyr::mutate(numorgs = dplyr::n_distinct(OrganizationIdentifier)) |>

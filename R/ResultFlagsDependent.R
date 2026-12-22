@@ -848,7 +848,8 @@ TADA_PairReplicates <- function(
       if (!is.na(.data$ActivityStartDateTime[i])) {
         time_diff <- abs(difftime(
           .data$ActivityStartDateTime[i],
-          .data$ActivityStartDateTime[info_match]
+          .data$ActivityStartDateTime[info_match],
+          units = "secs"
         ))
 
         # samples where the time differences is <= time_difference (default is 10 minutes)

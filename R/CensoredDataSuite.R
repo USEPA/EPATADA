@@ -653,8 +653,16 @@ TADA_SimpleCensoredMethods <- function(
   if (length(nd_method) != 1L) {
     stop("nd_method must be length 1.")
   }
+  if (!nd_method %in% c("multiplier", "randombelowlimit", "as-is")) {
+    stop(
+      "nd_method must be one of 'multiplier', 'randombelowlimit', or 'as-is'."
+    )
+  }
   if (length(od_method) != 1L) {
     stop("od_method must be length 1.")
+  }
+  if (!od_method %in% c("multiplier", "as-is")) {
+    stop("od_method must be one of 'multiplier' or 'as-is'.")
   }
 
   # ND multiplier checks
@@ -669,6 +677,12 @@ TADA_SimpleCensoredMethods <- function(
   ) {
     stop("nd_multiplier must be a single numeric value.")
   }
+  if (
+    identical(nd_method, "multiplier") &&
+      (is.na(nd_multiplier) || !is.finite(nd_multiplier) || nd_multiplier < 0)
+  ) {
+    stop("nd_multiplier must be a non-negative finite numeric value.")
+  }
 
   # OD multiplier checks
   if (identical(od_method, "multiplier") && identical(od_multiplier, "null")) {
@@ -681,6 +695,12 @@ TADA_SimpleCensoredMethods <- function(
       (!is.numeric(od_multiplier) || length(od_multiplier) != 1L)
   ) {
     stop("od_multiplier must be a single numeric value.")
+  }
+  if (
+    identical(od_method, "multiplier") &&
+      (is.na(od_multiplier) || !is.finite(od_multiplier) || od_multiplier < 0)
+  ) {
+    stop("od_multiplier must be a non-negative finite numeric value.")
   }
 
   # If user has not previously run TADA_IDCensoredData, run it here

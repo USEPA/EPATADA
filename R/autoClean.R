@@ -257,7 +257,7 @@ TADA_AutoClean <- function(.data) {
   # Transform "Dissolved oxygen (DO)" characteristic name to "DISSOLVED OXYGEN SATURATION" IF
   # result unit is "%" or "% SATURATN".
 
-  if (any(.data$CharacteristicName == "Dissolved oxygen (DO)")) {
+  if (any(.data$CharacteristicName == "Dissolved oxygen (DO)", na.rm = TRUE)) {
     message(
       "TADA_Autoclean: harmonizing dissolved oxygen characterisic name to DISSOLVED OXYGEN SATURATION if unit is % or % SATURATN."
     )
@@ -325,7 +325,8 @@ TADA_AutoClean <- function(.data) {
     "TADA_Autoclean: harmonizing synonymous unit names (m and meters) to m."
   )
   .data$TADA.ResultMeasure.MeasureUnitCode[
-    .data$TADA.ResultMeasure.MeasureUnitCode == "meters"
+    !is.na(.data$TADA.ResultMeasure.MeasureUnitCode) &
+      tolower(.data$TADA.ResultMeasure.MeasureUnitCode) == "meters"
   ] <- "m"
   .data$ActivityDepthHeightMeasure.MeasureUnitCode[
     .data$ActivityDepthHeightMeasure.MeasureUnitCode == "meters"

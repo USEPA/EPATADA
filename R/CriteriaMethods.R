@@ -1000,7 +1000,11 @@ TADA_DefineCriteriaMethodology <- function(
             ) |>
             dplyr::left_join(
               TADAPriorityCharConvertRef,
-              by = c("MagnitudeUnit" = "Code")
+              by = c(
+                "MagnitudeUnit" = "Code",
+                "TADA.ResultMeasure.MeasureUnitCode" = "Target.Unit"
+              ),
+              keep = TRUE
             ) |>
             dplyr::distinct()
 
@@ -1045,18 +1049,25 @@ TADA_DefineCriteriaMethodology <- function(
                 1,
                 Conversion.Factor
               ),
+              Conversion.Coefficient = dplyr::if_else(
+                is.na(Conversion.Coefficient),
+                0,
+                Conversion.Coefficient
+              ),
               MagnitudeUnit = dplyr::if_else(
                 is.na(Target.Unit),
                 MagnitudeUnit,
                 Target.Unit
               ),
-              MagnitudeValueLower = round(
-                Conversion.Factor * MagnitudeValueLower,
-                digits = 4
+              MagnitudeValueLower = signif(
+                (MagnitudeValueLower + Conversion.Coefficient) *
+                  Conversion.Factor,
+                digits = 6
               ),
-              MagnitudeValueUpper = round(
-                Conversion.Factor * MagnitudeValueUpper,
-                digits = 4
+              MagnitudeValueUpper = signif(
+                (MagnitudeValueUpper + Conversion.Coefficient) *
+                  Conversion.Factor,
+                digits = 6
               ),
               EquationBased = dplyr::if_else(
                 dplyr::if_any(

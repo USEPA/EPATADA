@@ -58,7 +58,7 @@ TADA_CreatePairRef <- function(
     "TADA.MethodSpeciationName",
     "TADA.ResultSampleFractionText",
     "TADA.PairingGroup",
-    "TADA.PairingGroupRank"
+    "TADA.PairingGroup.Rank"
   )
 
   prep.ref <- function(.data) {
@@ -356,14 +356,22 @@ TADA_PairForCriteriaCalc <- function(.data, ref = "null", hours_range = 4) {
     pair_fraction <- paste0("TADA.", group.id, "ResultSampleFractionText")
     pair_speciation <- paste0("TADA.", group.id, "MethodSpeciationName")
 
-    # pair by activity id
+    # pair by activity id (exclude NA ActivityIdentifier and require same monitoring location)
     pair.activityid <- .data |>
-      dplyr::filter(ActivityIdentifier %in% pair.subset$ActivityIdentifier) |>
+      dplyr::filter(
+        !is.na(ActivityIdentifier),
+        ActivityIdentifier %in%
+          pair.subset$ActivityIdentifier[!is.na(pair.subset$ActivityIdentifier)]
+      ) |>
       dplyr::left_join(
-        pair.subset,
-        by = dplyr::join_by(ActivityIdentifier),
+        pair.subset |> dplyr::filter(!is.na(ActivityIdentifier)),
+        by = dplyr::join_by(
+          ActivityIdentifier,
+          TADA.MonitoringLocationIdentifier
+        ),
         relationship = "many-to-many"
       ) |>
+      dplyr::filter(!is.na(TADA.PairingGroup.Rank)) |>
       dplyr::group_by(ResultIdentifier) |>
       dplyr::slice_min(order_by = TADA.PairingGroup.Rank) |>
       dplyr::ungroup() |>
@@ -437,7 +445,7 @@ TADA_PairForCriteriaCalc <- function(.data, ref = "null", hours_range = 4) {
 
   # convert list of dfs to a single df to join with .data
   all.groups <- purrr::reduce(all.groups, function(left, right) {
-    dplyr::left_join(left, right, by = "ResultIdentifier")
+    dplyr::full_join(left, right, by = "ResultIdentifier")
   })
 
   # join with .data

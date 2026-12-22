@@ -1695,7 +1695,29 @@ make_groups <- function(x, maxrecs) {
 #'
 TADA_CreateDateTime <- function(.data, date_col, time_col, tz_col, tz) {
   offsetLibrary <- data.frame(
-    offset = c(5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 10, 10, 0, 0, 0, 0),
+    offset = c(
+      5,
+      4,
+      6,
+      5,
+      7,
+      6,
+      8,
+      7,
+      9,
+      8,
+      10,
+      9,
+      10,
+      4,
+      3,
+      -10,
+      11,
+      0,
+      0,
+      0,
+      0
+    ),
     code = c(
       "EST",
       "EDT",
@@ -1708,7 +1730,12 @@ TADA_CreateDateTime <- function(.data, date_col, time_col, tz_col, tz) {
       "AKST",
       "AKDT",
       "HAST",
+      "HADT",
       "HST",
+      "AST",
+      "ADT",
+      "ChST",
+      "SST",
       "UTC",
       "",
       NA,
@@ -1719,14 +1746,18 @@ TADA_CreateDateTime <- function(.data, date_col, time_col, tz_col, tz) {
   # Difference in behavior between NWIS and WQP
   offsetLibrary$offset[is.na(offsetLibrary$code)] <- NA
   original_order <- names(.data)
+  .data$.tada_orig_row <- seq_len(nrow(.data))
 
   .data <- merge(
     x = .data,
     y = offsetLibrary,
     by.x = tz_col,
     by.y = "code",
-    all.x = TRUE
+    all.x = TRUE,
+    sort = FALSE
   )
+  .data <- .data[order(.data$.tada_orig_row), , drop = FALSE]
+  rownames(.data) <- NULL
 
   .data$dateTime <- paste(.data[[date_col]], .data[[time_col]])
   .data$dateTime <- lubridate::fast_strptime(

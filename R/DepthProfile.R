@@ -564,7 +564,6 @@ TADA_FlagDepthCategory <- function(
           cattype
         )
       ) |>
-      dplyr::mutate(ResultIdentifier = paste0("TADA-", ResultIdentifier)) |>
       dplyr::select(-DepthsByGroup) |>
       dplyr::ungroup()
 
@@ -719,9 +718,10 @@ TADA_IDDepthProfiles <- function(
     if ("TADA.DepthProfileAggregation.Flag" %in% names(.data) == TRUE) {
       .data <- .data |>
         dplyr::filter(
-          TADA.DepthProfileAggregation.Flag !=
-            c(
-              "Calculated mean aggregate value, with randomly selected metadata from a row in the aggregate group"
+          is.na(TADA.DepthProfileAggregation.Flag) |
+            !grepl(
+              "^Calculated mean aggregate value .*, with randomly selected metadata from a row in the aggregate group$",
+              TADA.DepthProfileAggregation.Flag
             )
         )
 

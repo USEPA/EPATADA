@@ -129,31 +129,42 @@ TADA_Stats <- function(
 
   group_cols <- unique(c("TADA.ComparableDataIdentifier", group_cols))
 
+  # Count ND/OD records before dropping rows with NA TADA.ResultMeasureValue
+  censor_counts <- .data |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(group_cols))) |>
+    dplyr::summarize(
+      Non_Detect_Count = sum(
+        TADA.CensoredData.Flag %in% c("Non-Detect"),
+        na.rm = TRUE
+      ),
+      Non_Detect_Pct = sum(
+        TADA.CensoredData.Flag %in% c("Non-Detect"),
+        na.rm = TRUE
+      ) /
+        dplyr::n() *
+        100,
+      Over_Detect_Count = sum(
+        TADA.CensoredData.Flag %in% c("Over-Detect"),
+        na.rm = TRUE
+      ),
+      Over_Detect_Pct = sum(
+        TADA.CensoredData.Flag %in% c("Over-Detect"),
+        na.rm = TRUE
+      ) /
+        dplyr::n() *
+        100,
+      .groups = "drop"
+    )
+
   StatsTable <- .data |>
     dplyr::filter(!is.na(TADA.ResultMeasureValue)) |>
     dplyr::group_by(dplyr::across(dplyr::all_of(group_cols))) |>
     dplyr::summarize(
       Location_Count = length(unique(TADA.MonitoringLocationIdentifier)),
       Measurement_Count = length(unique(ResultIdentifier)),
-      Non_Detect_Count = length(TADA.CensoredData.Flag[
-        TADA.CensoredData.Flag %in% c("Non-Detect")
-      ]),
-      Non_Detect_Pct = length(TADA.CensoredData.Flag[
-        TADA.CensoredData.Flag %in% c("Non-Detect")
-      ]) /
-        length(TADA.CensoredData.Flag) *
-        100,
       Non_Detect_Lvls = length(unique(DetectionQuantitationLimitTypeName[
         TADA.CensoredData.Flag %in% c("Non-Detect")
       ])),
-      Over_Detect_Count = length(TADA.CensoredData.Flag[
-        TADA.CensoredData.Flag %in% c("Over-Detect")
-      ]),
-      Over_Detect_Pct = length(TADA.CensoredData.Flag[
-        TADA.CensoredData.Flag %in% c("Over-Detect")
-      ]) /
-        length(TADA.CensoredData.Flag) *
-        100,
       # To build this fence we take 1.5 times the IQR and then subtract this value
       # from Q1 and add this value to Q3. This gives us the minimum and maximum fence
       # posts that we compare each observation to. Any observations that are more than
@@ -171,7 +182,21 @@ TADA_Stats <- function(
       ) -
         (1.5 * stats::IQR(TADA.ResultMeasureValue, na.rm = TRUE))),
       Min = min(TADA.ResultMeasureValue, na.rm = TRUE),
-      Mean = mean(TADA.ResultMeasureValue, na.rm = TRUE),
+      Mean = if (
+        all(
+          !is.na(TADA.ComparableDataIdentifier) &
+            (toupper(as.character(TADA.ComparableDataIdentifier)) == "PH" |
+              startsWith(
+                toupper(as.character(TADA.ComparableDataIdentifier)),
+                "PH_"
+              ))
+        ) &&
+          any(!is.na(TADA.ResultMeasureValue))
+      ) {
+        -log10(mean(10^(-TADA.ResultMeasureValue), na.rm = TRUE))
+      } else {
+        mean(TADA.ResultMeasureValue, na.rm = TRUE)
+      },
       Max = max(TADA.ResultMeasureValue, na.rm = TRUE),
       Percentile_5th = stats::quantile(
         TADA.ResultMeasureValue,
@@ -219,6 +244,17 @@ TADA_Stats <- function(
         na.rm = TRUE
       ),
       .groups = "drop"
+    ) |>
+    dplyr::left_join(censor_counts, by = group_cols, na_matches = "na") |>
+    dplyr::relocate(
+      Non_Detect_Count,
+      Non_Detect_Pct,
+      .after = Measurement_Count
+    ) |>
+    dplyr::relocate(
+      Over_Detect_Count,
+      Over_Detect_Pct,
+      .after = Non_Detect_Lvls
     ) |>
     dplyr::mutate(
       ND_Estimation_Method = dplyr::case_when(
