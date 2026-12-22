@@ -1408,9 +1408,8 @@ TADA_CrosswalkWQPATTAINSParam <- function(
   #------------------------------------------------------------
   # Final explicit return
   #------------------------------------------------------------
-  ParametersCrosswalk <- ParametersCrosswalk |>
-    dplyr::distinct()
-  
+  ParametersCrosswalk <- ParametersCrosswalk |> dplyr::distinct()
+
   return(ParametersCrosswalk)
 }
 
@@ -1675,7 +1674,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #'     org_id = "MTDEQ",
 #'     auto_assign = "Org"
 #'  )
-#' 
+#'
 #' # Build a workbook using an existing crosswalk template
 #' out_file <- EPATADA:::.TADA_ExcelParameterCrosswalk(
 #'   ParametersCrosswalk = Montana_example,
