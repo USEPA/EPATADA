@@ -1003,7 +1003,8 @@ TADA_DefineCriteriaMethodology <- function(
               by = c(
                 "MagnitudeUnit" = "Code",
                 "TADA.ResultMeasure.MeasureUnitCode" = "Target.Unit"
-              )
+              ),
+              keep = TRUE
             ) |>
             dplyr::distinct()
 
