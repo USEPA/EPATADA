@@ -538,7 +538,12 @@ utils::globalVariables(c(
   "temp_tag_cst",
   "ATTAINS.AssessmentUnitIdentifier.cw",
   "ATTAINS.WaterType.cw",
-  "ref_icons"
+  "ref_icons",
+  "CST.PollutantName",
+  "CST.UseName",
+  "TADA.ComparableDataIdentifier.data",
+  "TADA.MethodSpeciationName.crit",
+  "TADA.ResultSampleFractionText.crit"
 ))
 
 # global variables for tribal feature layers used in TADA_OverviewMap in Utilities.R
