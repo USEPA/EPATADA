@@ -131,8 +131,12 @@ paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
 )
 
 # Recommended step: Modify the ATTAINS.UseName to CST.UseName crosswalk.
+
+# Generate the default TADA uses crosswalk table
 usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ", paramRef = paramRef_UT2)
 
+# Users can modify this crosswalk to define which uses are truly an alias
+# to match the CST uses to those ATTAINS uses they've defined
 modified.useRef_UT <- dplyr::filter(
   usesRef_UT,
     USE_CLASS_NAME_LOCATION_ETC == "AQUATIC WILDLIFE; CLASSES 3A, 3B, 3C, 3D" &
