@@ -2260,7 +2260,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' )
 #'
 #' # Recommended step: Modify the ATTAINS.UseName to CST.UseName crosswalk.
-#' 
+#'
 #' # Generate the default TADA uses crosswalk table
 #' usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ", paramRef = paramRef_UT2)
 #'
@@ -4183,7 +4183,10 @@ TADA_MLSummary <- function(
     openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
     message("File saved to: ", normalizePath(save_path))
   }
-  out <- out |> dplyr::select(dplyr::any_of(key_cols)) |> dplyr::filter(!is.na(ATTAINS.UseName)) |> dplyr::distinct()
+  out <- out |>
+    dplyr::select(dplyr::any_of(key_cols)) |>
+    dplyr::filter(!is.na(ATTAINS.UseName)) |>
+    dplyr::distinct()
 }
 
 #' Create an ATTAINS AU–ML Crosswalk from WQP Monitoring Location IDs for New Point AUs
