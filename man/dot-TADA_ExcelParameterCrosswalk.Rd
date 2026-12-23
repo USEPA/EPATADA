@@ -38,8 +38,8 @@ three sheets:
 }
 \details{
 \itemize{
-\item \code{ATTAINS.PriorOrgParamUseRef}: a reference table of all parameters that were
-previously associated with assessment decision in ATTAINS (from any cycle
+\item \code{ATTAINS.PriorOrgParamUseRef}: a reference table containing the history of
+all parameter use combinations for the selected organization (from any cycle
 year for an organization).
 Note: ATTAINS parameters are not limited to an organization.
 \item \code{ParametersCrosswalk}: the editable crosswalk table for the current
@@ -83,7 +83,8 @@ first 100 data rows.
     auto_assign = "Org"
  )
 
-# Build a workbook using an existing crosswalk template
+# Build a workbook using an existing crosswalk template generated from
+# either TADA_CrosswalkCSTWQPATTAINSParam or TADA_CrosswalkWQPATTAINSParam
 out_file <- EPATADA:::.TADA_ExcelParameterCrosswalk(
   ParametersCrosswalk = Montana_example,
   org_id = c("ORG123"),

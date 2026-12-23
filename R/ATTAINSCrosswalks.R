@@ -1612,8 +1612,8 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #' user-provided values and EPA ATTAINS domain values. The workbook contains
 #' three sheets:
 #'
-#' - `ATTAINS.PriorOrgParamUseRef`: a reference table of all parameters that were
-#'   previously associated with assessment decision in ATTAINS (from any cycle
+#' - `ATTAINS.PriorOrgParamUseRef`: a reference table containing the history of
+#'   all parameter use combinations for the selected organization (from any cycle
 #'   year for an organization).
 #'   Note: ATTAINS parameters are not limited to an organization.
 #' - `ParametersCrosswalk`: the editable crosswalk table for the current
@@ -1675,7 +1675,8 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #'     auto_assign = "Org"
 #'  )
 #'
-#' # Build a workbook using an existing crosswalk template
+#' # Build a workbook using an existing crosswalk template generated from
+#' # either TADA_CrosswalkCSTWQPATTAINSParam or TADA_CrosswalkWQPATTAINSParam
 #' out_file <- EPATADA:::.TADA_ExcelParameterCrosswalk(
 #'   ParametersCrosswalk = Montana_example,
 #'   org_id = c("ORG123"),
@@ -2259,8 +2260,12 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' )
 #'
 #' # Recommended step: Modify the ATTAINS.UseName to CST.UseName crosswalk.
+#' 
+#' # Generate the default TADA uses crosswalk table
 #' usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ", paramRef = paramRef_UT2)
 #'
+#' # Users can modify this crosswalk to define which uses are truly an alias
+#' # to match the CST uses to those ATTAINS uses they've defined
 #' modified.useRef_UT <- dplyr::filter(
 #'   usesRef_UT,
 #'     USE_CLASS_NAME_LOCATION_ETC == "AQUATIC WILDLIFE; CLASSES 3A, 3B, 3C, 3D" &
@@ -4178,7 +4183,7 @@ TADA_MLSummary <- function(
     openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
     message("File saved to: ", normalizePath(save_path))
   }
-  out <- out |> dplyr::select(dplyr::any_of(key_cols)) |> dplyr::distinct()
+  out <- out |> dplyr::select(dplyr::any_of(key_cols)) |> dplyr::filter(!is.na(ATTAINS.UseName)) |> dplyr::distinct()
 }
 
 #' Create an ATTAINS AU–ML Crosswalk from WQP Monitoring Location IDs for New Point AUs
