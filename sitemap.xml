@@ -58,9 +58,13 @@
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_CreateComparableID.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_CreateDateTime.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_CreatePairRef.html</loc></url>
+<url><loc>https://usepa.github.io/EPATADA/reference/TADA_CreateParamUseRef.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_CreatePointAUGeometry.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_CreatePointAUs.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_CreateUnitRef.html</loc></url>
+<url><loc>https://usepa.github.io/EPATADA/reference/TADA_CrosswalkCSTATTAINSUses.html</loc></url>
+<url><loc>https://usepa.github.io/EPATADA/reference/TADA_CrosswalkCSTWQPATTAINSParam.html</loc></url>
+<url><loc>https://usepa.github.io/EPATADA/reference/TADA_CrosswalkWQPATTAINSParam.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_DataRetrieval.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_DayOfYearPlot.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_DecimalPlaces.html</loc></url>
@@ -127,7 +131,6 @@
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_OverviewMap.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_PairForCriteriaCalc.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_PairReplicates.html</loc></url>
-<url><loc>https://usepa.github.io/EPATADA/reference/TADA_ParametersForAnalysis.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_RandomTestingData.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_ReadWQPWebServices.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_RenametoLegacy.html</loc></url>
@@ -148,7 +151,6 @@
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_UpdateATTAINSAUMLCrosswalk.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_UpdateATTAINSWaterTypes.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_UpdateTribalLayers.html</loc></url>
-<url><loc>https://usepa.github.io/EPATADA/reference/TADA_UsesForAnalysis.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_ViewATTAINS.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_ViewColorPalette.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/TADA_ViewNewAUs.html</loc></url>
@@ -170,6 +172,7 @@
 <url><loc>https://usepa.github.io/EPATADA/reference/createBBox.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/createTADABasemap.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_CriteriaDataDictionary.html</loc></url>
+<url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_ExcelParameterCrosswalk.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_USAPolygon.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_UpdateATTAINSOrgIDsRef.html</loc></url>
 <url><loc>https://usepa.github.io/EPATADA/reference/dot-TADA_UpdateATTAINSParamUseOrgRef.html</loc></url>

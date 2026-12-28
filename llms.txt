@@ -302,6 +302,9 @@ mywaterway@epa.gov.
   : Create Reference Data Frame to Pair Characteristic Results For Use
   in Numeric Criteria Equations (UNDER ACTIVE DEVELOPMENT)
 
+- [`TADA_CreateParamUseRef()`](https://usepa.github.io/EPATADA/reference/TADA_CreateParamUseRef.md)
+  : Create or Update ATTAINS Parameter and Use crosswalk
+
 - [`TADA_CreatePointAUGeometry()`](https://usepa.github.io/EPATADA/reference/TADA_CreatePointAUGeometry.md)
   : Create point geometry for ATTAINS Assessment Units
 
@@ -311,6 +314,17 @@ mywaterway@epa.gov.
 
 - [`TADA_CreateUnitRef()`](https://usepa.github.io/EPATADA/reference/TADA_CreateUnitRef.md)
   : Generate A DataFrame of Units and Target by Characteristic Name
+
+- [`TADA_CrosswalkCSTATTAINSUses()`](https://usepa.github.io/EPATADA/reference/TADA_CrosswalkCSTATTAINSUses.md)
+  : Retrieve or Update ATTAINS Uses to CST Uses Crosswalk
+
+- [`TADA_CrosswalkCSTWQPATTAINSParam()`](https://usepa.github.io/EPATADA/reference/TADA_CrosswalkCSTWQPATTAINSParam.md)
+  : Crosswalk Criteria Search Tool Pollutant (CST) Name to TADA
+  Comparable Identifier
+
+- [`TADA_CrosswalkWQPATTAINSParam()`](https://usepa.github.io/EPATADA/reference/TADA_CrosswalkWQPATTAINSParam.md)
+  : Create or Update ATTAINS Parameter to TADA ComparableDataIdentifier
+  Crosswalk
 
 - [`TADA_DataRetrieval()`](https://usepa.github.io/EPATADA/reference/TADA_DataRetrieval.md)
   : Generate TADA-compatible dataframe from WQP Data
@@ -520,10 +534,6 @@ mywaterway@epa.gov.
 - [`TADA_PairReplicates()`](https://usepa.github.io/EPATADA/reference/TADA_PairReplicates.md)
   : Pair Replicates with Original Samples
 
-- [`TADA_ParametersForAnalysis()`](https://usepa.github.io/EPATADA/reference/TADA_ParametersForAnalysis.md)
-  : Create or Update ATTAINS, TADA/WQP/WQX, and EPA Criteria Search Tool
-  (CST) Parameter Name Crosswalk
-
 - [`TADA_RandomTestingData()`](https://usepa.github.io/EPATADA/reference/TADA_RandomTestingData.md)
   : Generate a Random Water Quality Portal (WQP) Dataset
 
@@ -589,9 +599,6 @@ mywaterway@epa.gov.
   : Function to update tribal layer shapefiles. Tribal geopackage is
   stored in inst/extdata. Existing layers with the same name will be
   deleted first if they exist.
-
-- [`TADA_UsesForAnalysis()`](https://usepa.github.io/EPATADA/reference/TADA_UsesForAnalysis.md)
-  : Create or Update ATTAINS Parameter and Use crosswalk
 
 - [`TADA_ViewATTAINS()`](https://usepa.github.io/EPATADA/reference/TADA_ViewATTAINS.md)
   : TADA_ViewATTAINS

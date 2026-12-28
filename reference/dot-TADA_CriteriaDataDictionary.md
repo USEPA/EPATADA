@@ -50,7 +50,7 @@ if already present).
 ## See also
 
 [`TADA_DefineCriteriaMethodology()`](https://usepa.github.io/EPATADA/reference/TADA_DefineCriteriaMethodology.md)
-[`TADA_ParametersForAnalysis()`](https://usepa.github.io/EPATADA/reference/TADA_ParametersForAnalysis.md)
+[`TADA_CrosswalkWQPATTAINSParam()`](https://usepa.github.io/EPATADA/reference/TADA_CrosswalkWQPATTAINSParam.md)
 
 ## Examples
 

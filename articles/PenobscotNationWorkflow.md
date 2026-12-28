@@ -422,23 +422,19 @@ ME_criteria_ecoli <- TADA_DefineCriteriaMethodology(df_singleML, org_id = "MEDEP
 
     ## TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected but no MLSummaryRef. Generating TADA_MLSummary with default assignment.
 
-    ## TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected. Running TADA_ParametersForAnalysis with default assignment.
+    ## TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected. Running TADA_CrosswalkWQPATTAINSParam with default assignment.
 
-    ## TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected. Running TADA_UsesForAnalysis with default assignment.
+    ## TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected. Running TADA_CrosswalkCSTATTAINSUses with default assignment.
 
-    ## TADA_UsesForAnalysis: auto_assign == TRUE was selected, 
-    ##   assigning all unique ATTAINS.UseName, by ATTAINS.OrganizationIdentifier, to any ATTAINS.ParameterName that an 
-    ##   organization have not done assessments for in prior ATTAINS cycle. Please review carefully and Exclude rows as needed.
+    ## EQ_DomainValues: For use_name the values in the 'name' column of the function output are the allowable values for rExpertQuery functions.
 
-    ## TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected.
-    ##   Finding an alias match between ATTAINS parameter name and Criteria Search Tool (CST) standardized pollutant names.
-    ##   Finding an alias match between ATTAINS use name and Criteria Search Tool (CST) uses.
-    ##   If an ATTAINS.ParameterName and ATTAINS.UseName alias was found, populating these rows with the CST magnitude values.
-    ##   A many-to-many match is likely. User review is needed to ensure accuracy in crosswalk method.
+    ## EQ_DomainValues: domain list retrieved from ATTAINS web services.
 
-    ## Warning in TADA_DefineCriteriaMethodology:  There are 1 TADA.CharacteristicName units that do not match with the CST autoassign MagnitudeUnit values. Converting these MagnitudeUnit Values from the CST to match the TADA.ResultMeasure.MeasureUnitCode in your dataframe. Please review these conversions.
+    ## EQ_DomainValues: For use_name the values in the 'name' column of the function output are the allowable values for rExpertQuery functions.
 
-    ## TADA_DefineCriteriaMethodology: displayUniqueId == FALSE was selected, TADA.ComparableDataIdentifier is converted to NA and duplicated rows are removed. Users are recommended to fill out any applicable combinations of Characteristic, Fraction and Speciation for analysis.
+    ## EQ_DomainValues: domain list retrieved from ATTAINS web services.
+
+    ## Warning in TADA_DefineCriteriaMethodology: There are 1 TADA.CharacteristicName units that do not match with the CST autoassign MagnitudeUnit values. Converting these MagnitudeUnit values from CST to match TADA.ResultMeasure.MeasureUnitCode. Please review these conversions.
 
 Filter output to include only Class B waters:
 
@@ -446,7 +442,7 @@ Filter output to include only Class B waters:
 
 ME_criteria_ecoli_classB <- unique(subset(
   ME_criteria_ecoli[[1]],
-  ATTAINS.UseName == "FRESH SURFACE WATERS - CLASS B"
+  CST.UseName == "FRESH SURFACE WATERS - CLASS B"
 ))
 
 # Export the criteria methodology table from the list of data frames

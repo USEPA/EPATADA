@@ -618,7 +618,7 @@ TADAProfile_CharSummary <- TADA_SummarizeColumn(TADAProfile, "TADA.Characteristi
 TADAProfile_CharSummary
 ```
 
-    ## # A tibble: 104 × 3
+    ## # A tibble: 105 × 3
     ##    TADA.CharacteristicName       n_sites n_records
     ##    <chr>                           <int>     <int>
     ##  1 .ALPHA.-ENDOSULFAN                  6         7
@@ -630,8 +630,8 @@ TADAProfile_CharSummary
     ##  7 ALKALINITY, TOTAL                 128       692
     ##  8 ALPHA PARTICLE                      6        14
     ##  9 ALUMINUM                            6         7
-    ## 10 AMMONIA-NITROGEN                   83       328
-    ## # ℹ 94 more rows
+    ## 10 AMMONIA                            34       151
+    ## # ℹ 95 more rows
 
 ## Invalid coordinates
 
@@ -1064,8 +1064,8 @@ TADA_FieldCounts(TADAProfileClean3)
 ```
 
     ##                             Fields Count
-    ## 1    TADA.ComparableDataIdentifier    63
-    ## 2          TADA.CharacteristicName    46
+    ## 1    TADA.ComparableDataIdentifier    64
+    ## 2          TADA.CharacteristicName    47
     ## 3             SubjectTaxonomicName    13
     ## 4           OrganizationFormalName     6
     ## 5           TADA.ActivityType.Flag     3
@@ -1097,9 +1097,9 @@ TADA_FieldValuesTable(TADAProfileClean3, field = "ActivityTypeCode")
 
     ##                                    Value Count
     ## 1                          Field Msr/Obs 14457
-    ## 2                         Sample-Routine  3153
-    ## 3 Quality Control Sample-Field Replicate   143
-    ## 4 Quality Control Sample-Equipment Blank    29
+    ## 2                         Sample-Routine  3287
+    ## 3 Quality Control Sample-Field Replicate   155
+    ## 4 Quality Control Sample-Equipment Blank    34
 
 ``` r
 
@@ -1218,50 +1218,54 @@ TADAProfileClean3b <- TADA_PairReplicates(TADAProfileClean3)
 unique(TADAProfileClean3b$TADA.ReplicateSampleID)
 ```
 
-    ##   [1] NA                 "STORET-738677181" "STORET-738677182"
-    ##   [4] "STORET-738677872" "STORET-738678004" "STORET-738678005"
-    ##   [7] "STORET-738678052" "STORET-738678053" "STORET-738678066"
-    ##  [10] "STORET-738678728" "STORET-738678722" "STORET-738679070"
-    ##  [13] "STORET-738679883" "STORET-738679884" "STORET-738680635"
-    ##  [16] "STORET-738681838" "STORET-738681839" "STORET-738681567"
-    ##  [19] "STORET-738681566" "STORET-738681582" "STORET-738681583"
-    ##  [22] "STORET-738681742" "STORET-738681741" "STORET-738682016"
-    ##  [25] "STORET-738683894" "STORET-738683895" "STORET-738684233"
-    ##  [28] "STORET-738684234" "STORET-738684637" "STORET-738684635"
-    ##  [31] "STORET-738684636" "STORET-738684858" "STORET-738684859"
-    ##  [34] "STORET-738685617" "STORET-738685618" "STORET-738685619"
-    ##  [37] "STORET-738687020" "STORET-738687096" "STORET-738687162"
-    ##  [40] "STORET-738688568" "STORET-738689666" "STORET-738689761"
-    ##  [43] "STORET-738690356" "STORET-738690360" "STORET-738690508"
-    ##  [46] "STORET-738690893" "STORET-738691579" "STORET-738691571"
-    ##  [49] "STORET-738691593" "STORET-738691651" "STORET-738691793"
-    ##  [52] "STORET-738691845" "STORET-738691902" "STORET-738691903"
-    ##  [55] "STORET-738691940" "STORET-738692026" "STORET-738692088"
-    ##  [58] "STORET-738692119" "STORET-738692301" "Orphan"          
-    ##  [61] "STORET-954146116" "STORET-954146117" "STORET-954146118"
-    ##  [64] "STORET-954146119" "STORET-954146120" "STORET-954146124"
-    ##  [67] "STORET-954146125" "STORET-954146126" "STORET-954146127"
-    ##  [70] "STORET-954146129" "STORET-954146163" "STORET-954146164"
-    ##  [73] "STORET-954146165" "STORET-954146167" "STORET-954146168"
-    ##  [76] "STORET-974501819" "STORET-974501818" "STORET-974501815"
-    ##  [79] "STORET-974501820" "STORET-974501816" "STORET-974495554"
-    ##  [82] "STORET-974498873" "STORET-974498871" "STORET-974498869"
-    ##  [85] "STORET-974498870" "STORET-974498874" "STORET-974510302"
-    ##  [88] "STORET-974510305" "STORET-974510304" "STORET-974510301"
-    ##  [91] "STORET-974510303" "STORET-974508583" "STORET-974508582"
-    ##  [94] "STORET-974502340" "STORET-974502342" "STORET-974502341"
-    ##  [97] "STORET-974502344" "STORET-974502345" "STORET-974502192"
-    ## [100] "STORET-974502193" "STORET-974502196" "STORET-974502198"
-    ## [103] "STORET-974502199" "STORET-974506891" "STORET-974504800"
-    ## [106] "STORET-974504801" "STORET-974504802" "STORET-974504803"
-    ## [109] "STORET-974504805" "STORET-974506248" "STORET-974506249"
-    ## [112] "STORET-974506251" "STORET-974506252" "STORET-974506253"
-    ## [115] "STORET-974512254" "STORET-974512260" "STORET-974512256"
-    ## [118] "STORET-974512258" "STORET-974512261" "STORET-974515119"
-    ## [121] "STORET-974515115" "STORET-974515120" "STORET-974515117"
-    ## [124] "STORET-974515118" "STORET-974515122" "STORET-974517448"
-    ## [127] "STORET-974514935" "STORET-974514940" "STORET-974514939"
-    ## [130] "STORET-974514941" "STORET-974514938"
+    ##   [1] NA                  "STORET-1133706506" "STORET-1133706508"
+    ##   [4] "STORET-1133706509" "STORET-1133706510" "STORET-1133706511"
+    ##   [7] "STORET-1133706512" "STORET-1133707425" "STORET-1133707426"
+    ##  [10] "STORET-1133707428" "STORET-1133707427" "STORET-1133707429"
+    ##  [13] "STORET-1133707430" "STORET-1133712303" "STORET-1133712304"
+    ##  [16] "STORET-1133712305" "STORET-1133712306" "STORET-1133712307"
+    ##  [19] "STORET-1133712308" "STORET-1133712680" "STORET-1133712681"
+    ##  [22] "STORET-1133712682" "STORET-1133712683" "STORET-1133712684"
+    ##  [25] "STORET-1133712685" "STORET-1133716842" "STORET-1133716846"
+    ##  [28] "STORET-1133716845" "STORET-1133716847" "STORET-1133716844"
+    ##  [31] "STORET-1133716848" "STORET-1133717298" "STORET-1133717300"
+    ##  [34] "STORET-1133717302" "STORET-1133717303" "STORET-1133717304"
+    ##  [37] "STORET-1133717305" "STORET-1133719192" "STORET-1133719193"
+    ##  [40] "STORET-1133719194" "STORET-1133719195" "STORET-1133719196"
+    ##  [43] "STORET-1133719197" "STORET-1133721247" "STORET-1133721249"
+    ##  [46] "STORET-1133721250" "STORET-1133721251" "STORET-1133721252"
+    ##  [49] "STORET-1133721253" "STORET-1133723723" "STORET-1133723724"
+    ##  [52] "STORET-1133723727" "STORET-1133723725" "STORET-1133723726"
+    ##  [55] "STORET-1133723728" "STORET-1133730562" "STORET-1133730566"
+    ##  [58] "STORET-1133730564" "STORET-1133730567" "STORET-1133730568"
+    ##  [61] "STORET-1133730569" "STORET-1133731155" "STORET-1133731157"
+    ##  [64] "Orphan"            "STORET-1133731159" "STORET-1133731160"
+    ##  [67] "STORET-1133731161" "STORET-1133731162" "STORET-1133732773"
+    ##  [70] "STORET-1133732775" "STORET-1133732776" "STORET-1133732777"
+    ##  [73] "STORET-1133732779" "STORET-1133732780" "STORET-738677181" 
+    ##  [76] "STORET-738677182"  "STORET-738677872"  "STORET-738678004" 
+    ##  [79] "STORET-738678005"  "STORET-738678052"  "STORET-738678053" 
+    ##  [82] "STORET-738678066"  "STORET-738678728"  "STORET-738678722" 
+    ##  [85] "STORET-738679070"  "STORET-738679883"  "STORET-738679884" 
+    ##  [88] "STORET-738680635"  "STORET-738681838"  "STORET-738681839" 
+    ##  [91] "STORET-738681567"  "STORET-738681566"  "STORET-738681582" 
+    ##  [94] "STORET-738681583"  "STORET-738681742"  "STORET-738681741" 
+    ##  [97] "STORET-738682016"  "STORET-738683894"  "STORET-738683895" 
+    ## [100] "STORET-738684233"  "STORET-738684234"  "STORET-738684637" 
+    ## [103] "STORET-738684635"  "STORET-738684636"  "STORET-738684858" 
+    ## [106] "STORET-738684859"  "STORET-738685617"  "STORET-738685618" 
+    ## [109] "STORET-738685619"  "STORET-738687020"  "STORET-738687096" 
+    ## [112] "STORET-738687162"  "STORET-738688568"  "STORET-738689666" 
+    ## [115] "STORET-738689761"  "STORET-738690356"  "STORET-738690360" 
+    ## [118] "STORET-738690508"  "STORET-738690893"  "STORET-738691579" 
+    ## [121] "STORET-738691571"  "STORET-738691593"  "STORET-738691651" 
+    ## [124] "STORET-738691793"  "STORET-738691845"  "STORET-738691902" 
+    ## [127] "STORET-738691903"  "STORET-738691940"  "STORET-738692026" 
+    ## [130] "STORET-738692088"  "STORET-738692119"  "STORET-738692301" 
+    ## [133] "STORET-974495554"  "STORET-974495555"  "STORET-974510302" 
+    ## [136] "STORET-974510305"  "STORET-974510304"  "STORET-974510301" 
+    ## [139] "STORET-974510303"  "STORET-974508583"  "STORET-974506891" 
+    ## [142] "STORET-974517448"
 
 ``` r
 
@@ -1276,49 +1280,53 @@ TADAProfileClean3b <- dplyr::filter(TADAProfileClean3b, TADA.ReplicateSampleID !
 unique(TADAProfileClean3b$TADA.ReplicateSampleID)
 ```
 
-    ##   [1] "STORET-738677181" "STORET-738677182" "STORET-738677872"
-    ##   [4] "STORET-738678004" "STORET-738678005" "STORET-738678052"
-    ##   [7] "STORET-738678053" "STORET-738678066" "STORET-738678728"
-    ##  [10] "STORET-738678722" "STORET-738679070" "STORET-738679883"
-    ##  [13] "STORET-738679884" "STORET-738680635" "STORET-738681838"
-    ##  [16] "STORET-738681839" "STORET-738681567" "STORET-738681566"
-    ##  [19] "STORET-738681582" "STORET-738681583" "STORET-738681742"
-    ##  [22] "STORET-738681741" "STORET-738682016" "STORET-738683894"
-    ##  [25] "STORET-738683895" "STORET-738684233" "STORET-738684234"
-    ##  [28] "STORET-738684637" "STORET-738684635" "STORET-738684636"
-    ##  [31] "STORET-738684858" "STORET-738684859" "STORET-738685617"
-    ##  [34] "STORET-738685618" "STORET-738685619" "STORET-738687020"
-    ##  [37] "STORET-738687096" "STORET-738687162" "STORET-738688568"
-    ##  [40] "STORET-738689666" "STORET-738689761" "STORET-738690356"
-    ##  [43] "STORET-738690360" "STORET-738690508" "STORET-738690893"
-    ##  [46] "STORET-738691579" "STORET-738691571" "STORET-738691593"
-    ##  [49] "STORET-738691651" "STORET-738691793" "STORET-738691845"
-    ##  [52] "STORET-738691902" "STORET-738691903" "STORET-738691940"
-    ##  [55] "STORET-738692026" "STORET-738692088" "STORET-738692119"
-    ##  [58] "STORET-738692301" "STORET-954146116" "STORET-954146117"
-    ##  [61] "STORET-954146118" "STORET-954146119" "STORET-954146120"
-    ##  [64] "STORET-954146124" "STORET-954146125" "STORET-954146126"
-    ##  [67] "STORET-954146127" "STORET-954146129" "STORET-954146163"
-    ##  [70] "STORET-954146164" "STORET-954146165" "STORET-954146167"
-    ##  [73] "STORET-954146168" "STORET-974501819" "STORET-974501818"
-    ##  [76] "STORET-974501815" "STORET-974501820" "STORET-974501816"
-    ##  [79] "STORET-974495554" "STORET-974498873" "STORET-974498871"
-    ##  [82] "STORET-974498869" "STORET-974498870" "STORET-974498874"
-    ##  [85] "STORET-974510302" "STORET-974510305" "STORET-974510304"
-    ##  [88] "STORET-974510301" "STORET-974510303" "STORET-974508583"
-    ##  [91] "STORET-974508582" "STORET-974502340" "STORET-974502342"
-    ##  [94] "STORET-974502341" "STORET-974502344" "STORET-974502345"
-    ##  [97] "STORET-974502192" "STORET-974502193" "STORET-974502196"
-    ## [100] "STORET-974502198" "STORET-974502199" "STORET-974506891"
-    ## [103] "STORET-974504800" "STORET-974504801" "STORET-974504802"
-    ## [106] "STORET-974504803" "STORET-974504805" "STORET-974506248"
-    ## [109] "STORET-974506249" "STORET-974506251" "STORET-974506252"
-    ## [112] "STORET-974506253" "STORET-974512254" "STORET-974512260"
-    ## [115] "STORET-974512256" "STORET-974512258" "STORET-974512261"
-    ## [118] "STORET-974515119" "STORET-974515115" "STORET-974515120"
-    ## [121] "STORET-974515117" "STORET-974515118" "STORET-974515122"
-    ## [124] "STORET-974517448" "STORET-974514935" "STORET-974514940"
-    ## [127] "STORET-974514939" "STORET-974514941" "STORET-974514938"
+    ##   [1] "STORET-1133706506" "STORET-1133706508" "STORET-1133706509"
+    ##   [4] "STORET-1133706510" "STORET-1133706511" "STORET-1133706512"
+    ##   [7] "STORET-1133707425" "STORET-1133707426" "STORET-1133707428"
+    ##  [10] "STORET-1133707427" "STORET-1133707429" "STORET-1133707430"
+    ##  [13] "STORET-1133712303" "STORET-1133712304" "STORET-1133712305"
+    ##  [16] "STORET-1133712306" "STORET-1133712307" "STORET-1133712308"
+    ##  [19] "STORET-1133712680" "STORET-1133712681" "STORET-1133712682"
+    ##  [22] "STORET-1133712683" "STORET-1133712684" "STORET-1133712685"
+    ##  [25] "STORET-1133716842" "STORET-1133716846" "STORET-1133716845"
+    ##  [28] "STORET-1133716847" "STORET-1133716844" "STORET-1133716848"
+    ##  [31] "STORET-1133717298" "STORET-1133717300" "STORET-1133717302"
+    ##  [34] "STORET-1133717303" "STORET-1133717304" "STORET-1133717305"
+    ##  [37] "STORET-1133719192" "STORET-1133719193" "STORET-1133719194"
+    ##  [40] "STORET-1133719195" "STORET-1133719196" "STORET-1133719197"
+    ##  [43] "STORET-1133721247" "STORET-1133721249" "STORET-1133721250"
+    ##  [46] "STORET-1133721251" "STORET-1133721252" "STORET-1133721253"
+    ##  [49] "STORET-1133723723" "STORET-1133723724" "STORET-1133723727"
+    ##  [52] "STORET-1133723725" "STORET-1133723726" "STORET-1133723728"
+    ##  [55] "STORET-1133730562" "STORET-1133730566" "STORET-1133730564"
+    ##  [58] "STORET-1133730567" "STORET-1133730568" "STORET-1133730569"
+    ##  [61] "STORET-1133731155" "STORET-1133731157" "STORET-1133731159"
+    ##  [64] "STORET-1133731160" "STORET-1133731161" "STORET-1133731162"
+    ##  [67] "STORET-1133732773" "STORET-1133732775" "STORET-1133732776"
+    ##  [70] "STORET-1133732777" "STORET-1133732779" "STORET-1133732780"
+    ##  [73] "STORET-738677181"  "STORET-738677182"  "STORET-738677872" 
+    ##  [76] "STORET-738678004"  "STORET-738678005"  "STORET-738678052" 
+    ##  [79] "STORET-738678053"  "STORET-738678066"  "STORET-738678728" 
+    ##  [82] "STORET-738678722"  "STORET-738679070"  "STORET-738679883" 
+    ##  [85] "STORET-738679884"  "STORET-738680635"  "STORET-738681838" 
+    ##  [88] "STORET-738681839"  "STORET-738681567"  "STORET-738681566" 
+    ##  [91] "STORET-738681582"  "STORET-738681583"  "STORET-738681742" 
+    ##  [94] "STORET-738681741"  "STORET-738682016"  "STORET-738683894" 
+    ##  [97] "STORET-738683895"  "STORET-738684233"  "STORET-738684234" 
+    ## [100] "STORET-738684637"  "STORET-738684635"  "STORET-738684636" 
+    ## [103] "STORET-738684858"  "STORET-738684859"  "STORET-738685617" 
+    ## [106] "STORET-738685618"  "STORET-738685619"  "STORET-738687020" 
+    ## [109] "STORET-738687096"  "STORET-738687162"  "STORET-738688568" 
+    ## [112] "STORET-738689666"  "STORET-738689761"  "STORET-738690356" 
+    ## [115] "STORET-738690360"  "STORET-738690508"  "STORET-738690893" 
+    ## [118] "STORET-738691579"  "STORET-738691571"  "STORET-738691593" 
+    ## [121] "STORET-738691651"  "STORET-738691793"  "STORET-738691845" 
+    ## [124] "STORET-738691902"  "STORET-738691903"  "STORET-738691940" 
+    ## [127] "STORET-738692026"  "STORET-738692088"  "STORET-738692119" 
+    ## [130] "STORET-738692301"  "STORET-974495554"  "STORET-974495555" 
+    ## [133] "STORET-974510302"  "STORET-974510305"  "STORET-974510304" 
+    ## [136] "STORET-974510301"  "STORET-974510303"  "STORET-974508583" 
+    ## [139] "STORET-974506891"  "STORET-974517448"
 
 Now, let’s remove QC samples/measurements from the dataframe.
 
@@ -1335,7 +1343,7 @@ TADA_FieldValuesTable(TADAProfileClean4, "ActivityTypeCode")
 
     ##            Value Count
     ## 1  Field Msr/Obs 14457
-    ## 2 Sample-Routine  3153
+    ## 2 Sample-Routine  3287
 
 ``` r
 
@@ -1520,7 +1528,7 @@ Count how many NAs remain in the TADA.ResultMeasureValue.
 sum(is.na(TADAProfileClean4$TADA.ResultMeasureValue))
 ```
 
-    ## [1] 903
+    ## [1] 990
 
 Filter down to only include data that is numeric in the
 “TADA.ResultMeasureValue” column. This removes data where the
@@ -1547,7 +1555,7 @@ unique(TADAProfileClean5$TADA.ResultMeasureValueDataTypes.Flag)
 nrow(TADAProfileClean4) - nrow(TADAProfileClean5)
 ```
 
-    ## [1] 903
+    ## [1] 990
 
 ``` r
 
@@ -1692,24 +1700,25 @@ TADA_FieldValuesTable(TADAProfileClean6, field = "TADA.CharacteristicName")
     ## 21                              NITRATE + NITRITE    71
     ## 22                                 APPARENT COLOR    49
     ## 23                                  CHLOROPHYLL A    48
-    ## 24                                         COPPER    36
-    ## 25                                        MERCURY    35
-    ## 26                              DEPTH, SNOW COVER    33
-    ## 27                      VOLATILE SUSPENDED SOLIDS    31
-    ## 28                            HARDNESS, CARBONATE    29
-    ## 29                                           ZINC    28
-    ## 30                                         NICKEL    26
-    ## 31                                           IRON    24
-    ## 32                                          COUNT    20
-    ## 33                                           LEAD    19
-    ## 34 BIOCHEMICAL OXYGEN DEMAND, STANDARD CONDITIONS    15
-    ## 35                                       CHROMIUM    11
-    ## 36                                     PERIPHYTON     7
-    ## 37                                      MAGNESIUM     6
-    ## 38                                     RADIUM-226     5
-    ## 39                                     RADIUM-228     5
-    ## 40                                        TRITIUM     5
-    ## 41                                 ORGANIC CARBON     4
+    ## 24                                        AMMONIA    47
+    ## 25                                         COPPER    36
+    ## 26                                        MERCURY    35
+    ## 27                              DEPTH, SNOW COVER    33
+    ## 28                      VOLATILE SUSPENDED SOLIDS    31
+    ## 29                            HARDNESS, CARBONATE    29
+    ## 30                                           ZINC    28
+    ## 31                                         NICKEL    26
+    ## 32                                           IRON    24
+    ## 33                                          COUNT    20
+    ## 34                                           LEAD    19
+    ## 35 BIOCHEMICAL OXYGEN DEMAND, STANDARD CONDITIONS    15
+    ## 36                                       CHROMIUM    11
+    ## 37                                     PERIPHYTON     7
+    ## 38                                      MAGNESIUM     6
+    ## 39                                     RADIUM-226     5
+    ## 40                                     RADIUM-228     5
+    ## 41                                        TRITIUM     5
+    ## 42                                 ORGANIC CARBON     4
 
 Next, we can revisit the **TADA_FieldCounts** function at the
 characteristic level to review how many unique allowable values are
@@ -1875,56 +1884,57 @@ Review unique TADA.ComparableDataIdentifiers.
 unique(TADAProfileClean6$TADA.ComparableDataIdentifier)
 ```
 
-    ##  [1] "DISSOLVED OXYGEN (DO)_NONE_NONE_MG/L"                          
-    ##  [2] "TEMPERATURE_NONE_NONE_DEG C"                                   
-    ##  [3] "TURBIDITY_NONE_NONE_NTU"                                       
-    ##  [4] "AMMONIUM_UNFILTERED_AS N_MG/L"                                 
-    ##  [5] "NITRATE_UNFILTERED_AS N_MG/L"                                  
-    ##  [6] "ESCHERICHIA COLI_NONE_NONE_CFU/100ML"                          
-    ##  [7] "ESCHERICHIA COLI_UNFILTERED_NONE_CFU/100ML"                    
-    ##  [8] "NITRITE_UNFILTERED_AS N_MG/L"                                  
-    ##  [9] "DEPTH_NONE_NONE_M"                                             
-    ## [10] "DISSOLVED OXYGEN SATURATION_NONE_NONE_%"                       
-    ## [11] "SALINITY_NONE_NONE_PSS"                                        
-    ## [12] "BIOCHEMICAL OXYGEN DEMAND, STANDARD CONDITIONS_TOTAL_NONE_UG/L"
-    ## [13] "CHROMIUM_TOTAL_NONE_UG/L"                                      
-    ## [14] "COPPER_TOTAL_NONE_UG/L"                                        
-    ## [15] "IRON_TOTAL_NONE_UG/L"                                          
-    ## [16] "HARDNESS, CARBONATE_TOTAL_NONE_UG/L"                           
-    ## [17] "TURBIDITY_UNFILTERED_NONE_NTU"                                 
-    ## [18] "TOTAL PHOSPHORUS, MIXED FORMS_UNFILTERED_AS P_UG/L"            
-    ## [19] "CHLOROPHYLL A, CORRECTED FOR PHEOPHYTIN_SUSPENDED_NONE_UG/L"   
-    ## [20] "DEPTH, SECCHI DISK DEPTH_NONE_NONE_M"                          
-    ## [21] "TRANSPARENCY, SECCHI TUBE WITH DISK_NONE_NONE_IN"              
-    ## [22] "DEPTH, SNOW COVER_NONE_NONE_IN"                                
-    ## [23] "ORTHOPHOSPHATE_FILTERED_AS P_UG/L"                             
-    ## [24] "CHLOROPHYLL A_FILTERED_AS CHLOROPHYLL A_UG/L"                  
-    ## [25] "COUNT_NONE_NONE_COUNT"                                         
-    ## [26] "MAGNESIUM_DISSOLVED_NONE_UG/L"                                 
-    ## [27] "HARDNESS, CARBONATE_NONE_AS CACO3_UG/L"                        
-    ## [28] "RADIUM-228_NONE_NONE_PCI/L"                                    
-    ## [29] "RADIUM-226_NONE_NONE_PCI/L"                                    
-    ## [30] "TRITIUM_NONE_NONE_PCI/L"                                       
-    ## [31] "IRON_DISSOLVED_NONE_UG/L"                                      
-    ## [32] "ZINC_DISSOLVED_NONE_UG/L"                                      
-    ## [33] "NITRATE + NITRITE_UNFILTERED_AS N_MG/L"                        
-    ## [34] "TOTAL KJELDAHL NITROGEN (ORGANIC N & NH3)_UNFILTERED_AS N_MG/L"
-    ## [35] "NITRATE + NITRITE_FILTERED_AS N_MG/L"                          
-    ## [36] "TOTAL NITROGEN, MIXED FORMS_UNFILTERED_AS N_MG/L"              
-    ## [37] "TOTAL SUSPENDED SOLIDS_NON-FILTERABLE (PARTICLE)_NONE_UG/L"    
-    ## [38] "ORGANIC CARBON_DISSOLVED_NONE_UG/L"                            
-    ## [39] "VOLATILE SUSPENDED SOLIDS_TOTAL_NONE_UG/L"                     
-    ## [40] "CONDITION CLASS (DISSOLVED OXYGEN (DO))_NONE_NONE_%"           
-    ## [41] "DISSOLVED OXYGEN UPTAKE_NONE_NONE_UG/L"                        
-    ## [42] "ORTHOPHOSPHATE_UNFILTERED_AS P_UG/L"                           
-    ## [43] "NICKEL_TOTAL_NONE_UG/L"                                        
-    ## [44] "LEAD_TOTAL_NONE_UG/L"                                          
-    ## [45] "CHLOROPHYLL A_UNFILTERED_AS CHLOROPHYLL A_UG/L"                
-    ## [46] "ZINC_TOTAL_NONE_UG/L"                                          
-    ## [47] "APPARENT COLOR_TOTAL_NONE_PCU"                                 
-    ## [48] "MERCURY_TOTAL_NONE_UG/L"                                       
-    ## [49] "MERCURY_DISSOLVED_NONE_UG/L"                                   
-    ## [50] "PERIPHYTON_NONE_NONE_G/M2"
+    ##  [1] "TOTAL KJELDAHL NITROGEN (ORGANIC N & NH3)_UNFILTERED_AS N_MG/L"
+    ##  [2] "ORTHOPHOSPHATE_FILTERED_AS P_UG/L"                             
+    ##  [3] "TOTAL SUSPENDED SOLIDS_NON-FILTERABLE (PARTICLE)_NONE_UG/L"    
+    ##  [4] "ESCHERICHIA COLI_NONE_NONE_CFU/100ML"                          
+    ##  [5] "TOTAL PHOSPHORUS, MIXED FORMS_UNFILTERED_AS P_UG/L"            
+    ##  [6] "NITRATE + NITRITE_FILTERED_AS N_MG/L"                          
+    ##  [7] "TOTAL NITROGEN, MIXED FORMS_UNFILTERED_AS N_MG/L"              
+    ##  [8] "ORGANIC CARBON_DISSOLVED_NONE_UG/L"                            
+    ##  [9] "AMMONIA_UNFILTERED_AS N_MG/L"                                  
+    ## [10] "CHLOROPHYLL A, CORRECTED FOR PHEOPHYTIN_SUSPENDED_NONE_UG/L"   
+    ## [11] "VOLATILE SUSPENDED SOLIDS_TOTAL_NONE_UG/L"                     
+    ## [12] "DISSOLVED OXYGEN (DO)_NONE_NONE_MG/L"                          
+    ## [13] "TEMPERATURE_NONE_NONE_DEG C"                                   
+    ## [14] "TURBIDITY_NONE_NONE_NTU"                                       
+    ## [15] "AMMONIUM_UNFILTERED_AS N_MG/L"                                 
+    ## [16] "NITRATE_UNFILTERED_AS N_MG/L"                                  
+    ## [17] "ESCHERICHIA COLI_UNFILTERED_NONE_CFU/100ML"                    
+    ## [18] "NITRITE_UNFILTERED_AS N_MG/L"                                  
+    ## [19] "DEPTH_NONE_NONE_M"                                             
+    ## [20] "DISSOLVED OXYGEN SATURATION_NONE_NONE_%"                       
+    ## [21] "SALINITY_NONE_NONE_PSS"                                        
+    ## [22] "BIOCHEMICAL OXYGEN DEMAND, STANDARD CONDITIONS_TOTAL_NONE_UG/L"
+    ## [23] "CHROMIUM_TOTAL_NONE_UG/L"                                      
+    ## [24] "COPPER_TOTAL_NONE_UG/L"                                        
+    ## [25] "IRON_TOTAL_NONE_UG/L"                                          
+    ## [26] "HARDNESS, CARBONATE_TOTAL_NONE_UG/L"                           
+    ## [27] "TURBIDITY_UNFILTERED_NONE_NTU"                                 
+    ## [28] "DEPTH, SECCHI DISK DEPTH_NONE_NONE_M"                          
+    ## [29] "TRANSPARENCY, SECCHI TUBE WITH DISK_NONE_NONE_IN"              
+    ## [30] "DEPTH, SNOW COVER_NONE_NONE_IN"                                
+    ## [31] "CHLOROPHYLL A_FILTERED_AS CHLOROPHYLL A_UG/L"                  
+    ## [32] "COUNT_NONE_NONE_COUNT"                                         
+    ## [33] "MAGNESIUM_DISSOLVED_NONE_UG/L"                                 
+    ## [34] "HARDNESS, CARBONATE_NONE_AS CACO3_UG/L"                        
+    ## [35] "RADIUM-228_NONE_NONE_PCI/L"                                    
+    ## [36] "RADIUM-226_NONE_NONE_PCI/L"                                    
+    ## [37] "TRITIUM_NONE_NONE_PCI/L"                                       
+    ## [38] "IRON_DISSOLVED_NONE_UG/L"                                      
+    ## [39] "ZINC_DISSOLVED_NONE_UG/L"                                      
+    ## [40] "NITRATE + NITRITE_UNFILTERED_AS N_MG/L"                        
+    ## [41] "CONDITION CLASS (DISSOLVED OXYGEN (DO))_NONE_NONE_%"           
+    ## [42] "DISSOLVED OXYGEN UPTAKE_NONE_NONE_UG/L"                        
+    ## [43] "ORTHOPHOSPHATE_UNFILTERED_AS P_UG/L"                           
+    ## [44] "NICKEL_TOTAL_NONE_UG/L"                                        
+    ## [45] "LEAD_TOTAL_NONE_UG/L"                                          
+    ## [46] "CHLOROPHYLL A_UNFILTERED_AS CHLOROPHYLL A_UG/L"                
+    ## [47] "ZINC_TOTAL_NONE_UG/L"                                          
+    ## [48] "APPARENT COLOR_TOTAL_NONE_PCU"                                 
+    ## [49] "MERCURY_TOTAL_NONE_UG/L"                                       
+    ## [50] "MERCURY_DISSOLVED_NONE_UG/L"                                   
+    ## [51] "PERIPHYTON_NONE_NONE_G/M2"
 
 Filter dataframe and generate scatterplots for each selected
 TADA.ComparableDataIdentifier:
@@ -1977,56 +1987,57 @@ group.
 unique(TADAProfileClean6$TADA.ComparableDataIdentifier)
 ```
 
-    ##  [1] "DISSOLVED OXYGEN (DO)_NONE_NONE_MG/L"                          
-    ##  [2] "TEMPERATURE_NONE_NONE_DEG C"                                   
-    ##  [3] "TURBIDITY_NONE_NONE_NTU"                                       
-    ##  [4] "AMMONIUM_UNFILTERED_AS N_MG/L"                                 
-    ##  [5] "NITRATE_UNFILTERED_AS N_MG/L"                                  
-    ##  [6] "ESCHERICHIA COLI_NONE_NONE_CFU/100ML"                          
-    ##  [7] "ESCHERICHIA COLI_UNFILTERED_NONE_CFU/100ML"                    
-    ##  [8] "NITRITE_UNFILTERED_AS N_MG/L"                                  
-    ##  [9] "DEPTH_NONE_NONE_M"                                             
-    ## [10] "DISSOLVED OXYGEN SATURATION_NONE_NONE_%"                       
-    ## [11] "SALINITY_NONE_NONE_PSS"                                        
-    ## [12] "BIOCHEMICAL OXYGEN DEMAND, STANDARD CONDITIONS_TOTAL_NONE_UG/L"
-    ## [13] "CHROMIUM_TOTAL_NONE_UG/L"                                      
-    ## [14] "COPPER_TOTAL_NONE_UG/L"                                        
-    ## [15] "IRON_TOTAL_NONE_UG/L"                                          
-    ## [16] "HARDNESS, CARBONATE_TOTAL_NONE_UG/L"                           
-    ## [17] "TURBIDITY_UNFILTERED_NONE_NTU"                                 
-    ## [18] "TOTAL PHOSPHORUS, MIXED FORMS_UNFILTERED_AS P_UG/L"            
-    ## [19] "CHLOROPHYLL A, CORRECTED FOR PHEOPHYTIN_SUSPENDED_NONE_UG/L"   
-    ## [20] "DEPTH, SECCHI DISK DEPTH_NONE_NONE_M"                          
-    ## [21] "TRANSPARENCY, SECCHI TUBE WITH DISK_NONE_NONE_IN"              
-    ## [22] "DEPTH, SNOW COVER_NONE_NONE_IN"                                
-    ## [23] "ORTHOPHOSPHATE_FILTERED_AS P_UG/L"                             
-    ## [24] "CHLOROPHYLL A_FILTERED_AS CHLOROPHYLL A_UG/L"                  
-    ## [25] "COUNT_NONE_NONE_COUNT"                                         
-    ## [26] "MAGNESIUM_DISSOLVED_NONE_UG/L"                                 
-    ## [27] "HARDNESS, CARBONATE_NONE_AS CACO3_UG/L"                        
-    ## [28] "RADIUM-228_NONE_NONE_PCI/L"                                    
-    ## [29] "RADIUM-226_NONE_NONE_PCI/L"                                    
-    ## [30] "TRITIUM_NONE_NONE_PCI/L"                                       
-    ## [31] "IRON_DISSOLVED_NONE_UG/L"                                      
-    ## [32] "ZINC_DISSOLVED_NONE_UG/L"                                      
-    ## [33] "NITRATE + NITRITE_UNFILTERED_AS N_MG/L"                        
-    ## [34] "TOTAL KJELDAHL NITROGEN (ORGANIC N & NH3)_UNFILTERED_AS N_MG/L"
-    ## [35] "NITRATE + NITRITE_FILTERED_AS N_MG/L"                          
-    ## [36] "TOTAL NITROGEN, MIXED FORMS_UNFILTERED_AS N_MG/L"              
-    ## [37] "TOTAL SUSPENDED SOLIDS_NON-FILTERABLE (PARTICLE)_NONE_UG/L"    
-    ## [38] "ORGANIC CARBON_DISSOLVED_NONE_UG/L"                            
-    ## [39] "VOLATILE SUSPENDED SOLIDS_TOTAL_NONE_UG/L"                     
-    ## [40] "CONDITION CLASS (DISSOLVED OXYGEN (DO))_NONE_NONE_%"           
-    ## [41] "DISSOLVED OXYGEN UPTAKE_NONE_NONE_UG/L"                        
-    ## [42] "ORTHOPHOSPHATE_UNFILTERED_AS P_UG/L"                           
-    ## [43] "NICKEL_TOTAL_NONE_UG/L"                                        
-    ## [44] "LEAD_TOTAL_NONE_UG/L"                                          
-    ## [45] "CHLOROPHYLL A_UNFILTERED_AS CHLOROPHYLL A_UG/L"                
-    ## [46] "ZINC_TOTAL_NONE_UG/L"                                          
-    ## [47] "APPARENT COLOR_TOTAL_NONE_PCU"                                 
-    ## [48] "MERCURY_TOTAL_NONE_UG/L"                                       
-    ## [49] "MERCURY_DISSOLVED_NONE_UG/L"                                   
-    ## [50] "PERIPHYTON_NONE_NONE_G/M2"
+    ##  [1] "TOTAL KJELDAHL NITROGEN (ORGANIC N & NH3)_UNFILTERED_AS N_MG/L"
+    ##  [2] "ORTHOPHOSPHATE_FILTERED_AS P_UG/L"                             
+    ##  [3] "TOTAL SUSPENDED SOLIDS_NON-FILTERABLE (PARTICLE)_NONE_UG/L"    
+    ##  [4] "ESCHERICHIA COLI_NONE_NONE_CFU/100ML"                          
+    ##  [5] "TOTAL PHOSPHORUS, MIXED FORMS_UNFILTERED_AS P_UG/L"            
+    ##  [6] "NITRATE + NITRITE_FILTERED_AS N_MG/L"                          
+    ##  [7] "TOTAL NITROGEN, MIXED FORMS_UNFILTERED_AS N_MG/L"              
+    ##  [8] "ORGANIC CARBON_DISSOLVED_NONE_UG/L"                            
+    ##  [9] "AMMONIA_UNFILTERED_AS N_MG/L"                                  
+    ## [10] "CHLOROPHYLL A, CORRECTED FOR PHEOPHYTIN_SUSPENDED_NONE_UG/L"   
+    ## [11] "VOLATILE SUSPENDED SOLIDS_TOTAL_NONE_UG/L"                     
+    ## [12] "DISSOLVED OXYGEN (DO)_NONE_NONE_MG/L"                          
+    ## [13] "TEMPERATURE_NONE_NONE_DEG C"                                   
+    ## [14] "TURBIDITY_NONE_NONE_NTU"                                       
+    ## [15] "AMMONIUM_UNFILTERED_AS N_MG/L"                                 
+    ## [16] "NITRATE_UNFILTERED_AS N_MG/L"                                  
+    ## [17] "ESCHERICHIA COLI_UNFILTERED_NONE_CFU/100ML"                    
+    ## [18] "NITRITE_UNFILTERED_AS N_MG/L"                                  
+    ## [19] "DEPTH_NONE_NONE_M"                                             
+    ## [20] "DISSOLVED OXYGEN SATURATION_NONE_NONE_%"                       
+    ## [21] "SALINITY_NONE_NONE_PSS"                                        
+    ## [22] "BIOCHEMICAL OXYGEN DEMAND, STANDARD CONDITIONS_TOTAL_NONE_UG/L"
+    ## [23] "CHROMIUM_TOTAL_NONE_UG/L"                                      
+    ## [24] "COPPER_TOTAL_NONE_UG/L"                                        
+    ## [25] "IRON_TOTAL_NONE_UG/L"                                          
+    ## [26] "HARDNESS, CARBONATE_TOTAL_NONE_UG/L"                           
+    ## [27] "TURBIDITY_UNFILTERED_NONE_NTU"                                 
+    ## [28] "DEPTH, SECCHI DISK DEPTH_NONE_NONE_M"                          
+    ## [29] "TRANSPARENCY, SECCHI TUBE WITH DISK_NONE_NONE_IN"              
+    ## [30] "DEPTH, SNOW COVER_NONE_NONE_IN"                                
+    ## [31] "CHLOROPHYLL A_FILTERED_AS CHLOROPHYLL A_UG/L"                  
+    ## [32] "COUNT_NONE_NONE_COUNT"                                         
+    ## [33] "MAGNESIUM_DISSOLVED_NONE_UG/L"                                 
+    ## [34] "HARDNESS, CARBONATE_NONE_AS CACO3_UG/L"                        
+    ## [35] "RADIUM-228_NONE_NONE_PCI/L"                                    
+    ## [36] "RADIUM-226_NONE_NONE_PCI/L"                                    
+    ## [37] "TRITIUM_NONE_NONE_PCI/L"                                       
+    ## [38] "IRON_DISSOLVED_NONE_UG/L"                                      
+    ## [39] "ZINC_DISSOLVED_NONE_UG/L"                                      
+    ## [40] "NITRATE + NITRITE_UNFILTERED_AS N_MG/L"                        
+    ## [41] "CONDITION CLASS (DISSOLVED OXYGEN (DO))_NONE_NONE_%"           
+    ## [42] "DISSOLVED OXYGEN UPTAKE_NONE_NONE_UG/L"                        
+    ## [43] "ORTHOPHOSPHATE_UNFILTERED_AS P_UG/L"                           
+    ## [44] "NICKEL_TOTAL_NONE_UG/L"                                        
+    ## [45] "LEAD_TOTAL_NONE_UG/L"                                          
+    ## [46] "CHLOROPHYLL A_UNFILTERED_AS CHLOROPHYLL A_UG/L"                
+    ## [47] "ZINC_TOTAL_NONE_UG/L"                                          
+    ## [48] "APPARENT COLOR_TOTAL_NONE_PCU"                                 
+    ## [49] "MERCURY_TOTAL_NONE_UG/L"                                       
+    ## [50] "MERCURY_DISSOLVED_NONE_UG/L"                                   
+    ## [51] "PERIPHYTON_NONE_NONE_G/M2"
 
 ``` r
 
