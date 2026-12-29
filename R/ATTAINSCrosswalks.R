@@ -1685,24 +1685,23 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #' )
 #' }
 .TADA_ExcelParameterCrosswalk <- function(
-  ParametersCrosswalk,
-  org_id,
-  overwrite = FALSE,
-  filename = "ParamUseMLCrosswalks.xlsx"
+    ParametersCrosswalk,
+    org_id,
+    overwrite = FALSE,
+    filename = "ParamCrosswalks.xlsx"
 ) {
   downloads_path <- .TADA_get_downloads_path(filename)
   wb <- openxlsx::createWorkbook()
-
+  
   # Required columns / optional columns
   required_cols <- c(
     "TADA.ComparableDataIdentifier",
     "ATTAINS.OrganizationIdentifier",
     "ATTAINS.ParameterName",
-    "ATTAINS.FlagParameterName",
-    "Flag.ParameterInput"
+    "ATTAINS.FlagParameterName"
   )
   optional_cst_col <- "CST.PollutantName"
-
+  
   missing_required <- setdiff(required_cols, names(ParametersCrosswalk))
   if (length(missing_required) > 0) {
     stop(
@@ -1710,39 +1709,38 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
       paste(missing_required, collapse = ", ")
     )
   }
-
+  
   has_cst <- optional_cst_col %in% names(ParametersCrosswalk)
-
-  # sheets
-  for (sh in c("ATTAINS.PriorOrgParamUseRef", "ParametersCrosswalk", "Index")) {
+  
+  # Sheets: make ParametersCrosswalk the first tab
+  for (sh in c("ParametersCrosswalk", "ATTAINS.PriorOrgParamUseRef", "Index")) {
     if (sh %in% names(wb)) {
       openxlsx::removeWorksheet(wb, sh)
     }
     openxlsx::addWorksheet(wb, sh)
   }
-
-  # visibility
+  
+  # Visibility
   sv <- openxlsx::sheetVisibility(wb)
   sv[names(wb) == "ParametersCrosswalk"] <- "visible"
   sv[names(wb) == "Index"] <- "hidden"
   sv[names(wb) == "ATTAINS.PriorOrgParamUseRef"] <- "visible"
   openxlsx::sheetVisibility(wb) <- sv
-
+  
   header_st <- openxlsx::createStyle(textDecoration = "Bold")
-
+  
   # Load ATTAINS prior-use reference
   load(system.file("extdata", "ATTAINSParamUseOrgRef.rda", package = "EPATADA"))
   ATTAINS_param <- ATTAINSParamUseOrgRef |>
     dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
     dplyr::arrange(ATTAINS.ParameterName)
-
+  
   # CST allowable values
-  # load CST reference data
   orgs <- utils::read.csv(
     system.file("extdata", "ATTAINSOrgToCSTEntityRef.csv", package = "EPATADA"),
     stringsAsFactors = FALSE
   )
-
+  
   cst_ref <- TADA_CST_GetCriteria() |>
     dplyr::mutate(
       POLLUTANT_NAME = toupper(POLLUTANT_NAME),
@@ -1755,17 +1753,15 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
     ) |>
     dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
     dplyr::distinct()
-
-  CST_Pollutant <- sort(toupper(unique(stats::na.omit(as.character(
-    cst_ref$CST.PollutantName
-  )))))
-
+  
+  CST_Pollutant <- sort(unique(stats::na.omit(as.character(cst_ref$CST.PollutantName))))
+  
   no_match_df <- data.frame(
     ATTAINS.OrganizationIdentifier = "NA",
     ATTAINS.ParameterName = "Not Applicable for Analysis.",
     ATTAINS.UseName = "Not Applicable for Analysis."
   )
-
+  
   # Index sheet values for ATTAINS drop down/reference
   openxlsx::writeData(
     wb,
@@ -1781,22 +1777,23 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
         dplyr::arrange(ATTAINS.ParameterName)
     )
   )
-
-  # Preserve user-supplied order by writing as-is
+  
+  # Write ParametersCrosswalk without Flag.ParameterInput
   openxlsx::writeData(
     wb,
     "ParametersCrosswalk",
-    x = ParametersCrosswalk,
+    x = ParametersCrosswalk[, !names(ParametersCrosswalk) %in% "Flag.ParameterInput"],
     headerStyle = header_st
   )
+  
   openxlsx::writeData(
     wb,
     "ATTAINS.PriorOrgParamUseRef",
     x = ATTAINS_param,
     headerStyle = header_st
   )
-
-  # Put parameter names / values in Index for validation
+  
+  # Put parameter names in Index for validation
   openxlsx::writeData(
     wb,
     "Index",
@@ -1805,7 +1802,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
       ATTAINS.ParameterName = unique(ATTAINS_param$ATTAINS.ParameterName)
     )
   )
-
+  
   if (has_cst) {
     openxlsx::writeData(
       wb,
@@ -1814,26 +1811,16 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
       x = data.frame(CST.PollutantName = CST_Pollutant)
     )
   }
-
+  
   # Dynamic column positions
   attains_col <- which(names(ParametersCrosswalk) == "ATTAINS.ParameterName")
-  org_col <- which(
-    names(ParametersCrosswalk) == "ATTAINS.OrganizationIdentifier"
-  )
-  flag_input_col <- which(names(ParametersCrosswalk) == "Flag.ParameterInput")
-  flag_param_col <- which(
-    names(ParametersCrosswalk) == "ATTAINS.FlagParameterName"
-  )
-  cst_col <- if (has_cst) {
-    which(names(ParametersCrosswalk) == "CST.PollutantName")
-  } else {
-    integer(0)
-  }
-
+  org_col <- which(names(ParametersCrosswalk) == "ATTAINS.OrganizationIdentifier")
+  flag_param_col <- which(names(ParametersCrosswalk) == "ATTAINS.FlagParameterName")
+  cst_col <- if (has_cst) which(names(ParametersCrosswalk) == "CST.PollutantName") else integer(0)
+  
   attains_letter <- openxlsx::int2col(attains_col)
   org_letter <- openxlsx::int2col(org_col)
-  flag_input_letter <- openxlsx::int2col(flag_input_col)
-
+  
   # Data validation for ATTAINS.ParameterName
   suppressWarnings(openxlsx::dataValidation(
     wb,
@@ -1844,7 +1831,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
     value = "'Index'!$E$2:$E$30000",
     allowBlank = TRUE
   ))
-
+  
   # Data validation for CST.PollutantName if present
   if (has_cst) {
     suppressWarnings(openxlsx::dataValidation(
@@ -1857,16 +1844,15 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
       allowBlank = TRUE
     ))
   }
-
+  
   if (nrow(ParametersCrosswalk) > 100) {
     message("More than 100 rows; formulas only generated for first 100 rows.")
   }
-
+  
   # Helper formulas
   for (i in seq_len(min(nrow(ParametersCrosswalk), 100))) {
     row <- i + 1
-
-    # Message based on ATTAINS.ParameterName
+    
     openxlsx::writeFormula(
       wb,
       "ParametersCrosswalk",
@@ -1874,51 +1860,22 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
       startRow = row,
       array = TRUE,
       x = paste0(
-        '=IF(OR(',
-        attains_letter,
-        row,
-        '="",',
-        attains_letter,
-        row,
+        '=IF(OR(', attains_letter, row,
+        '="",', attains_letter, row,
         '="Not Applicable for Analysis."),',
         '"No ATTAINS.ParameterName crosswalk provided for TADA.ComparableDataIdentifier. Parameter will not be used for assessment",',
-        'IF(ISNA(MATCH(',
-        attains_letter,
-        row,
-        ',Index!E:E,0)),',
+        'IF(ISNA(MATCH(', attains_letter, row,
+        ",Index!E:E,0)),",
         '"Parameter name is not included in ATTAINS, contact ATTAINS to add ATTAINS.ParameterName name to Domain List.",',
         'IF(ISNA(MATCH(1,(',
-        attains_letter,
-        row,
-        '=ATTAINS.PriorOrgParamUseRef!D:D)*(',
-        org_letter,
-        row,
-        '=ATTAINS.PriorOrgParamUseRef!A:A),0)),',
+        attains_letter, row, '=ATTAINS.PriorOrgParamUseRef!D:D)*(',
+        org_letter, row, '=ATTAINS.PriorOrgParamUseRef!A:A),0)),',
         '"This ATTAINS parameter name was included in past ATTAINS assessment cycles, but not for this organization.",',
         '"This ATTAINS parameter name was included in past ATTAINS assessment cycles for this organization.")))'
       )
     )
-
-    # Message for input modification flag
-    openxlsx::writeFormula(
-      wb,
-      "ParametersCrosswalk",
-      startCol = flag_input_col,
-      startRow = row,
-      array = TRUE,
-      x = paste0(
-        '=IF(',
-        attains_letter,
-        row,
-        '=Index!B$',
-        row,
-        ',Index!C$',
-        row,
-        ',"This ATTAINS.ParameterName crosswalk was MODIFIED by your input(s) for this TADA.ComparableDataIdentifier.")'
-      )
-    )
   }
-
+  
   # Conditional formatting on ATTAINS.ParameterName
   openxlsx::conditionalFormatting(
     wb,
@@ -1945,7 +1902,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
     rule = "Not Applicable for Analysis.",
     style = openxlsx::createStyle(bgFill = TADA_ColorPalette()[13])
   )
-
+  
   # Optional CST column formatting
   if (has_cst) {
     openxlsx::conditionalFormatting(
@@ -1965,15 +1922,29 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
       style = openxlsx::createStyle(bgFill = TADA_ColorPalette()[8])
     )
   }
-
+  
   # Auto-fit all columns
   openxlsx::setColWidths(
     wb,
     "ParametersCrosswalk",
-    cols = 1:ncol(ParametersCrosswalk),
+    cols = 1:ncol(ParametersCrosswalk[, !names(ParametersCrosswalk) %in% "Flag.ParameterInput"]),
     widths = "auto"
   )
-
+  
+  openxlsx::setColWidths(
+    wb,
+    "ATTAINS.PriorOrgParamUseRef",
+    cols = 1:ncol(ATTAINS_param),
+    widths = "auto"
+  )
+  
+  openxlsx::setColWidths(
+    wb,
+    "Index",
+    cols = 1:7,
+    widths = "auto"
+  )
+  
   # Save path logic
   save_path <- downloads_path
   if (!isTRUE(overwrite) && file.exists(downloads_path)) {
@@ -1984,7 +1955,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
       tools::file_ext(downloads_path)
     )
   }
-
+  
   openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
   message("Saved as: ", normalizePath(save_path))
   invisible(save_path)
@@ -2055,11 +2026,12 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #' usesRef_UT <- TADA_CrosswalkCSTATTAINSUses( org_id = "UTAHDWQ", paramRef = paramRef_UT)
 #'
 TADA_CrosswalkCSTATTAINSUses <- function(
-  org_id = NULL,
-  paramRef = NULL,
-  source = NULL,
-  excel = FALSE,
-  overwrite = FALSE
+    org_id = NULL,
+    paramRef = NULL,
+    source = NULL,
+    excel = FALSE,
+    overwrite = FALSE,
+    path = NULL
 ) {
   # validations
   if (is.null(paramRef)) {
@@ -2068,45 +2040,45 @@ TADA_CrosswalkCSTATTAINSUses <- function(
       "returning all ATTAINS.UseName for your organization and the TADA recommended use names from the Criteria Search Tool(CST)"
     ))
   }
-
+  
   if (is.null(org_id)) {
     message(
       "TADA_UsesRef: org_id = NULL",
       "No organization specified. Returning all ATTAINS.UseName from the ATTAINS domain."
     )
   }
-
+  
   ATTAINS.uses <- rExpertQuery::EQ_DomainValues(
     domain = "use_name",
     api_key = .setEQKey()
   )
-
+  
   if (!is.null(org_id)) {
     ATTAINS.uses <- ATTAINS.uses |> dplyr::filter(context %in% org_id)
   }
-
+  
   if (!is.null(paramRef)) {
     load(system.file(
       "extdata",
       "ATTAINSParamUseOrgRef.rda",
       package = "EPATADA"
     ))
-
+    
     ATTAINSParamUseOrgRef <- ATTAINSParamUseOrgRef |>
       dplyr::filter(
         ATTAINS.ParameterName %in% paramRef$ATTAINS.ParameterName
       ) |>
       dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id)
-
+    
     ATTAINS.uses <- ATTAINS.uses |>
       dplyr::filter(name %in% ATTAINSParamUseOrgRef$ATTAINS.UseName)
   }
-
+  
   TADAUsesAliasRef <- utils::read.csv(
     system.file("extdata", "TADAUsesAliasRef.csv", package = "EPATADA"),
     stringsAsFactors = FALSE
   )
-
+  
   uses <- ATTAINS.uses |>
     dplyr::mutate(name = toupper(name), IncludeOrExclude = "Include") |>
     dplyr::select(
@@ -2124,24 +2096,76 @@ TADA_CrosswalkCSTATTAINSUses <- function(
       Flag.MatchSource
     ) |>
     dplyr::distinct()
-
+  
   if (is.null(source) || length(source) == 0) {
     source <- "both"
   }
-
+  
   if (length(source) > 1) {
     stop("TADA_CrosswalkCSTATTAINSUses: source must be a single value.")
   }
-
+  
   if (!source %in% c("percent_word", "column_indicator", "both")) {
     stop(
       'TADA_CrosswalkCSTATTAINSUses: invalid source argument input provided. Please supply one of "percent_word", "column_indicator", "both" or leave as NULL'
     )
   }
-
+  
+  if (isTRUE(excel)) {
+    .TADA_ExcelUsesCrosswalk(
+      uses = uses,
+      overwrite = overwrite,
+      filename = "UsesCrosswalk.xlsx",
+      path = path
+    )
+  }
+  
   return(uses)
 }
 
+.TADA_ExcelUsesCrosswalk <- function(
+    uses,
+    overwrite = FALSE,
+    filename = "UsesCrosswalk.xlsx",
+    path = NULL
+) {
+  downloads_path <- .TADA_get_downloads_path(filename, path = path)
+  wb <- openxlsx::createWorkbook()
+  
+  openxlsx::addWorksheet(wb, "UsesCrosswalk")
+  
+  header_st <- openxlsx::createStyle(textDecoration = "Bold")
+  
+  openxlsx::writeData(
+    wb,
+    sheet = "UsesCrosswalk",
+    x = uses,
+    startCol = 1,
+    startRow = 1,
+    headerStyle = header_st
+  )
+  
+  openxlsx::setColWidths(
+    wb,
+    sheet = "UsesCrosswalk",
+    cols = 1:ncol(uses),
+    widths = "auto"
+  )
+  
+  save_path <- downloads_path
+  if (!isTRUE(overwrite) && file.exists(downloads_path)) {
+    save_path <- sprintf(
+      "%s_%s.%s",
+      tools::file_path_sans_ext(downloads_path),
+      format(Sys.time(), "%Y%m%d_%H%M%S"),
+      tools::file_ext(downloads_path)
+    )
+  }
+  
+  openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
+  message("File saved to: ", normalizePath(save_path))
+  invisible(save_path)
+}
 
 #' Create or Update ATTAINS Parameter and Use crosswalk
 #'
@@ -2340,7 +2364,7 @@ TADA_CreateParamUseRef <- function(
 
   # if an excel file is created, check first to see if path works
   downloads_path <- .TADA_get_downloads_path(
-    "ParamUseMLCrosswalks.xlsx",
+    "ParamUsesCrosswalks.xlsx",
     path = path
   )
   # Return an empty dataframe with column names only if a user does not define any arg inputs.
@@ -2804,79 +2828,217 @@ TADA_CreateParamUseRef <- function(
     )
 
   if (isTRUE(excel)) {
-    # Create workbook if it doesn't exist
-    if (!file.exists(downloads_path)) {
-      message(
-        "TADA_CreateParamUseRef:\n  ParamUseMLCrosswalks.xlsx does not exist yet. Generating the excel file."
-      )
-
-      if (missing(paramRef)) {
-        TADA_CrosswalkWQPATTAINSParam(excel = TRUE, overwrite = TRUE)
-      } else {
-        TADA_CrosswalkWQPATTAINSParam(
-          .data = .data,
-          org_id = org_id,
-          paramRef = paramRef,
-          auto_assign = "All",
-          excel = TRUE,
-          overwrite = TRUE
-        )
-      }
-    }
-
-    # Load workbook
-    wb <- openxlsx::loadWorkbook(downloads_path)
-
-    # Remove existing UsesCrosswalk sheet if present
-    if ("UsesCrosswalk" %in% openxlsx::sheets(wb)) {
-      openxlsx::removeWorksheet(wb, "UsesCrosswalk")
-    }
-
-    # Add fresh sheet
-    openxlsx::addWorksheet(wb, "UsesCrosswalk")
-
-    # Print the data frame to the sheet
-    openxlsx::writeData(
-      wb,
-      sheet = "UsesCrosswalk",
-      x = UsesCrosswalk,
-      startCol = 1,
-      startRow = 1
+    .TADA_ExcelParamUsesCrosswalk(
+      UsesCrosswalk = UsesCrosswalk,
+      org_id = org_id,
+      overwrite = overwrite,
+      filename = "ParamUsesCrosswalk.xlsx",
+      path = path
     )
-
-    # Format header bold
-    header_st <- openxlsx::createStyle(textDecoration = "Bold")
-    openxlsx::addStyle(
-      wb,
-      sheet = "UsesCrosswalk",
-      style = header_st,
-      rows = 1,
-      cols = 1:ncol(UsesCrosswalk),
-      gridExpand = TRUE
-    )
-
-    # Set widths
-    openxlsx::setColWidths(
-      wb,
-      sheet = "UsesCrosswalk",
-      cols = 1:ncol(UsesCrosswalk),
-      widths = "auto"
-    )
-
-    # Save workbook
-    save_path <- downloads_path
-    if (!isTRUE(overwrite)) {
-      base <- tools::file_path_sans_ext(downloads_path)
-      ext <- tools::file_ext(downloads_path)
-      ts <- format(Sys.time(), "%Y%m%d_%H%M%S")
-      save_path <- sprintf("%s_%s.%s", base, ts, ext)
-    }
-
-    openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
-    message("File saved to: ", normalizePath(save_path))
   }
 
   UsesCrosswalk
+}
+
+
+.TADA_ExcelParamUsesCrosswalk <- function(
+    UsesCrosswalk,
+    org_id,
+    overwrite = FALSE,
+    filename = "ParamUsesCrosswalk.xlsx",
+    path = NULL
+) {
+  downloads_path <- .TADA_get_downloads_path(filename, path = path)
+  wb <- openxlsx::createWorkbook()
+  
+  openxlsx::addWorksheet(wb, "ParamUsesCrosswalk")
+  
+  header_st <- openxlsx::createStyle(textDecoration = "Bold")
+  pal <- TADA_ColorPalette()
+  
+  # Load prior ATTAINS parameter-use reference for allowable values
+  load(system.file("extdata", "ATTAINSParamUseOrgRef.rda", package = "EPATADA"))
+  ATTAINS_param_use <- ATTAINSParamUseOrgRef |>
+    dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
+    dplyr::distinct(
+      ATTAINS.OrganizationIdentifier,
+      ATTAINS.ParameterName,
+      ATTAINS.UseName
+    )
+  
+  # Load ATTAINS org to CST entity reference
+  ATTAINSOrgToCSTEntityRef <- utils::read.csv(
+    system.file(
+      "extdata",
+      "ATTAINSOrgToCSTEntityRef.csv",
+      package = "EPATADA"
+    ),
+    stringsAsFactors = FALSE
+  )
+  
+  # CST reference values
+  cst_ref <- TADA_CST_GetCriteria() |>
+    dplyr::mutate(
+      POLLUTANT_NAME = toupper(POLLUTANT_NAME),
+      USE_CLASS_NAME_LOCATION_ETC = toupper(USE_CLASS_NAME_LOCATION_ETC)
+    ) |>
+    dplyr::distinct(POLLUTANT_NAME, USE_CLASS_NAME_LOCATION_ETC, ENTITY_ABBR) |>
+    dplyr::left_join(ATTAINSOrgToCSTEntityRef, by = "ENTITY_ABBR") |>
+    dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id)
+  
+  # Write the crosswalk
+  openxlsx::writeData(
+    wb,
+    sheet = "ParamUsesCrosswalk",
+    x = UsesCrosswalk,
+    startCol = 1,
+    startRow = 1,
+    headerStyle = header_st
+  )
+  
+  # Auto-fit all columns
+  openxlsx::setColWidths(
+    wb,
+    sheet = "ParamUsesCrosswalk",
+    cols = 1:ncol(UsesCrosswalk),
+    widths = "auto"
+  )
+  
+  # Identify columns
+  param_col <- which(names(UsesCrosswalk) == "ATTAINS.ParameterName")
+  use_col <- which(names(UsesCrosswalk) == "ATTAINS.UseName")
+  cst_pollutant_col <- which(names(UsesCrosswalk) == "CST.PollutantName")
+  cst_use_col <- which(names(UsesCrosswalk) == "CST.UseName")
+  
+  # Add an Index sheet
+  if (!"Index" %in% openxlsx::sheets(wb)) {
+    openxlsx::addWorksheet(wb, "Index")
+  }
+  
+  # Write allowable ATTAINS values to Index
+  openxlsx::writeData(
+    wb,
+    sheet = "Index",
+    x = data.frame(
+      ATTAINS.OrganizationIdentifier = ATTAINS_param_use$ATTAINS.OrganizationIdentifier,
+      ATTAINS.ParameterName = ATTAINS_param_use$ATTAINS.ParameterName,
+      ATTAINS.UseName = ATTAINS_param_use$ATTAINS.UseName
+    ),
+    startCol = 1,
+    startRow = 1
+  )
+  
+  # Write allowable CST values to Index
+  openxlsx::writeData(
+    wb,
+    sheet = "Index",
+    x = data.frame(CST.PollutantName = unique(cst_ref$POLLUTANT_NAME)),
+    startCol = 5,
+    startRow = 1
+  )
+  
+  openxlsx::writeData(
+    wb,
+    sheet = "Index",
+    x = data.frame(CST.UseName = unique(cst_ref$USE_CLASS_NAME_LOCATION_ETC)),
+    startCol = 6,
+    startRow = 1
+  )
+  
+  # Data validation for ATTAINS.ParameterName
+  if (length(param_col) == 1) {
+    suppressWarnings(openxlsx::dataValidation(
+      wb,
+      "ParamUsesCrosswalk",
+      cols = param_col,
+      rows = 2:(nrow(UsesCrosswalk) + 1),
+      type = "list",
+      value = sprintf("'Index'!$B$2:$B$%d", nrow(ATTAINS_param_use) + 1),
+      allowBlank = TRUE
+    ))
+  }
+  
+  # Data validation for ATTAINS.UseName
+  if (length(use_col) == 1) {
+    suppressWarnings(openxlsx::dataValidation(
+      wb,
+      "ParamUsesCrosswalk",
+      cols = use_col,
+      rows = 2:(nrow(UsesCrosswalk) + 1),
+      type = "list",
+      value = sprintf("'Index'!$C$2:$C$%d", nrow(ATTAINS_param_use) + 1),
+      allowBlank = TRUE
+    ))
+  }
+  
+  # Data validation for CST.PollutantName
+  if (length(cst_pollutant_col) == 1) {
+    suppressWarnings(openxlsx::dataValidation(
+      wb,
+      "ParamUsesCrosswalk",
+      cols = cst_pollutant_col,
+      rows = 2:(nrow(UsesCrosswalk) + 1),
+      type = "list",
+      value = sprintf("'Index'!$E$2:$E$%d", length(unique(cst_ref$POLLUTANT_NAME)) + 1),
+      allowBlank = TRUE
+    ))
+  }
+  
+  # Data validation for CST.UseName
+  if (length(cst_use_col) == 1) {
+    suppressWarnings(openxlsx::dataValidation(
+      wb,
+      "ParamUsesCrosswalk",
+      cols = cst_use_col,
+      rows = 2:(nrow(UsesCrosswalk) + 1),
+      type = "list",
+      value = sprintf("'Index'!$F$2:$F$%d", length(unique(cst_ref$USE_CLASS_NAME_LOCATION_ETC)) + 1),
+      allowBlank = TRUE
+    ))
+  }
+  
+  # Color code C through F if CST columns are present, else only C and D
+  if (all(c("CST.PollutantName", "CST.UseName") %in% names(UsesCrosswalk))) {
+    cols_to_format <- c(param_col, use_col, cst_pollutant_col, cst_use_col)
+  } else {
+    cols_to_format <- c(param_col, use_col)
+  }
+  
+  cols_to_format <- unique(cols_to_format[!is.na(cols_to_format)])
+  
+  for (cc in cols_to_format) {
+    openxlsx::conditionalFormatting(
+      wb,
+      "ParamUsesCrosswalk",
+      cols = cc,
+      rows = 2:(nrow(UsesCrosswalk) + 1),
+      type = "blanks",
+      style = openxlsx::createStyle(bgFill = pal[13])
+    )
+    openxlsx::conditionalFormatting(
+      wb,
+      "ParamUsesCrosswalk",
+      cols = cc,
+      rows = 2:(nrow(UsesCrosswalk) + 1),
+      type = "notBlanks",
+      style = openxlsx::createStyle(bgFill = pal[8])
+    )
+  }
+  
+  # Save workbook
+  save_path <- downloads_path
+  if (!isTRUE(overwrite) && file.exists(downloads_path)) {
+    save_path <- sprintf(
+      "%s_%s.%s",
+      tools::file_path_sans_ext(downloads_path),
+      format(Sys.time(), "%Y%m%d_%H%M%S"),
+      tools::file_ext(downloads_path)
+    )
+  }
+  
+  openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
+  message("File saved to: ", normalizePath(save_path))
+  invisible(save_path)
 }
 
 
