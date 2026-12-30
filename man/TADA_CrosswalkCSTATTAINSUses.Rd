@@ -54,7 +54,7 @@ function if they have already ran it once.}
 \value{
 A dataframe which contains the columns: TADA.ComparableDataIdentifier,
 ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName,
-and ATTAINS.FlagUseName. Users will need to review the crosswalk between
+and Flag.ATTAINSUseName. Users will need to review the crosswalk between
 ATTAINS.ParameterName, ATTAINS.UseName and TADA.ComparableDataIdentifier.
 }
 \description{

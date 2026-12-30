@@ -66,7 +66,7 @@ function if they have already ran it once.}
 \value{
 An excel file or data frame which contains the columns:
 TADA.ComparableDataIdentifier, ATTAINS.OrganizationIdentifier,
-ATTAINS.ParameterName, and ATTAINS.FlagParameterName. Users will need to
+ATTAINS.ParameterName, and Flag.ATTAINSParameterName. Users will need to
 complete the crosswalk between ATTAINS.ParameterName and
 TADA.ComparableDataIdentifier.
 }

@@ -895,7 +895,7 @@ TADA_UpdateATTAINSAUMLCrosswalk <- function(
 #' If no suitable ATTAINS parameter exists, users may contact
 #' `attains@epa.gov`. Any valid ATTAINS domain value may be used, even if it was
 #' not previously used by the selected organization. If a parameter was not used
-#' before by that organization, it will be flagged in `ATTAINS.FlagParameterName`.
+#' before by that organization, it will be flagged in `Flag.ATTAINSParameterName`.
 #'
 #' @param .data A TADA dataframe after all desired data cleaning,
 #' processing, harmonization, filtering, and censored data handling functions
@@ -951,7 +951,7 @@ TADA_UpdateATTAINSAUMLCrosswalk <- function(
 #'
 #' @return An excel file or data frame which contains the columns:
 #' TADA.ComparableDataIdentifier, ATTAINS.OrganizationIdentifier,
-#' ATTAINS.ParameterName, and ATTAINS.FlagParameterName. Users will need to
+#' ATTAINS.ParameterName, and Flag.ATTAINSParameterName. Users will need to
 #' complete the crosswalk between ATTAINS.ParameterName and
 #' TADA.ComparableDataIdentifier.
 #'
@@ -1012,6 +1012,14 @@ TADA_CrosswalkWQPATTAINSParam <- function(
     ))
   }
 
+  if (!is.null(paramRef) && !identical(auto_assign, "All")) {
+    stop(paste0(
+      "TADA_CrosswalkWQPATTAINSParam: ",
+      "when 'paramRef' is supplied, 'auto_assign' must be set to 'All'. ",
+      "Please rerun the function with auto_assign = 'All' or remove 'paramRef'."
+    ))
+  }
+  
   if (isTRUE(excel) == FALSE && isTRUE(overwrite) == TRUE) {
     stop(paste0(
       "TADA_CrosswalkWQPATTAINSParam: ",
@@ -1032,7 +1040,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
       TADA.ComparableDataIdentifier = character(0),
       ATTAINS.OrganizationIdentifier = character(0),
       ATTAINS.ParameterName = character(0),
-      ATTAINS.FlagParameterName = character(0),
+      Flag.ATTAINSParameterName = character(0),
       Flag.ParameterInput = character(0)
     )
 
@@ -1117,7 +1125,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
         "TADA.ComparableDataIdentifier",
         "ATTAINS.OrganizationIdentifier",
         "ATTAINS.ParameterName",
-        "ATTAINS.FlagParameterName"
+        "Flag.ATTAINSParameterName"
       )
   }
 
@@ -1185,7 +1193,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
       dplyr::arrange(ATTAINS.OrganizationIdentifier) |>
       dplyr::mutate(
         ATTAINS.ParameterName = as.character(NA),
-        ATTAINS.FlagParameterName = "No parameter crosswalk provided for TADA.ComparableDataIdentifier. Parameter will not be used for assessment",
+        Flag.ATTAINSParameterName = "No parameter crosswalk provided for TADA.ComparableDataIdentifier. Parameter will not be used for assessment",
         Flag.ParameterInput = "Default. No crosswalk was provided."
       ) |>
       dplyr::distinct()
@@ -1229,7 +1237,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
       ) |>
       dplyr::arrange(ATTAINS.OrganizationIdentifier) |>
       dplyr::mutate(
-        ATTAINS.FlagParameterName = dplyr::case_when(
+        Flag.ATTAINSParameterName = dplyr::case_when(
           ATTAINS.ParameterName == "Not Applicable for Analysis." |
             is.na(
               ATTAINS.ParameterName
@@ -1295,7 +1303,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
       ) |>
       dplyr::arrange(ATTAINS.OrganizationIdentifier) |>
       dplyr::mutate(
-        ATTAINS.FlagParameterName = dplyr::case_when(
+        Flag.ATTAINSParameterName = dplyr::case_when(
           ATTAINS.ParameterName == "Not Applicable for Analysis." |
             is.na(
               ATTAINS.ParameterName
@@ -1316,7 +1324,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
             ) ~ "This ATTAINS parameter name was included in past ATTAINS assessment cycles for this organization."
         ),
         ATTAINS.ParameterName = dplyr::if_else(
-          ATTAINS.FlagParameterName ==
+          Flag.ATTAINSParameterName ==
             "This ATTAINS parameter name was included in past ATTAINS assessment cycles for this organization." |
             ATTAINS.OrganizationIdentifier == "",
           ATTAINS.ParameterName,
@@ -1364,7 +1372,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
         "Flag.ParameterInput"
       )]) |>
       dplyr::mutate(
-        ATTAINS.FlagParameterName = dplyr::case_when(
+        Flag.ATTAINSParameterName = dplyr::case_when(
           ATTAINS.ParameterName == "Not Applicable for Analysis." |
             is.na(
               ATTAINS.ParameterName
@@ -1389,7 +1397,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
         TADA.ComparableDataIdentifier,
         ATTAINS.OrganizationIdentifier,
         ATTAINS.ParameterName,
-        ATTAINS.FlagParameterName,
+        Flag.ATTAINSParameterName,
         Flag.ParameterInput
       )
   }
@@ -1474,7 +1482,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
 #'
 #' @return An excel file or data frame which contains the columns:
 #' TADA.ComparableDataIdentifier, ATTAINS.OrganizationIdentifier,
-#' ATTAINS.ParameterName, and ATTAINS.FlagParameterName. Users will need to
+#' ATTAINS.ParameterName, and Flag.ATTAINSParameterName. Users will need to
 #' complete the crosswalk between ATTAINS.ParameterName and
 #' TADA.ComparableDataIdentifier.
 #'
@@ -1590,7 +1598,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
         CST.PollutantName,
         ATTAINS.ParameterName,
         ATTAINS.OrganizationIdentifier,
-        ATTAINS.FlagParameterName,
+        Flag.ATTAINSParameterName,
         Flag.ParameterInput
       ) |>
       dplyr::distinct()
@@ -1698,7 +1706,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
     "TADA.ComparableDataIdentifier",
     "ATTAINS.OrganizationIdentifier",
     "ATTAINS.ParameterName",
-    "ATTAINS.FlagParameterName"
+    "Flag.ATTAINSParameterName"
   )
   optional_cst_col <- "CST.PollutantName"
   
@@ -1815,7 +1823,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
   # Dynamic column positions
   attains_col <- which(names(ParametersCrosswalk) == "ATTAINS.ParameterName")
   org_col <- which(names(ParametersCrosswalk) == "ATTAINS.OrganizationIdentifier")
-  flag_param_col <- which(names(ParametersCrosswalk) == "ATTAINS.FlagParameterName")
+  flag_param_col <- which(names(ParametersCrosswalk) == "Flag.ATTAINSParameterName")
   cst_col <- if (has_cst) which(names(ParametersCrosswalk) == "CST.PollutantName") else integer(0)
   
   attains_letter <- openxlsx::int2col(attains_col)
@@ -2011,7 +2019,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #'
 #' @return A dataframe which contains the columns: TADA.ComparableDataIdentifier,
 #' ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName,
-#' and ATTAINS.FlagUseName. Users will need to review the crosswalk between
+#' and Flag.ATTAINSUseName. Users will need to review the crosswalk between
 #' ATTAINS.ParameterName, ATTAINS.UseName and TADA.ComparableDataIdentifier.
 #'
 #' @export
@@ -2114,6 +2122,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
   if (isTRUE(excel)) {
     .TADA_ExcelUsesCrosswalk(
       uses = uses,
+      org_id = org_id,
       overwrite = overwrite,
       filename = "UsesCrosswalk.xlsx",
       path = path
@@ -2125,6 +2134,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 
 .TADA_ExcelUsesCrosswalk <- function(
     uses,
+    org_id,
     overwrite = FALSE,
     filename = "UsesCrosswalk.xlsx",
     path = NULL
@@ -2135,7 +2145,34 @@ TADA_CrosswalkCSTATTAINSUses <- function(
   openxlsx::addWorksheet(wb, "UsesCrosswalk")
   
   header_st <- openxlsx::createStyle(textDecoration = "Bold")
+  pal <- TADA_ColorPalette()
   
+  # Load ATTAINS reference data
+  load(system.file("extdata", "ATTAINSParamUseOrgRef.rda", package = "EPATADA"))
+  ATTAINS_use_ref <- ATTAINSParamUseOrgRef |>
+    dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
+    dplyr::distinct(
+      ATTAINS.OrganizationIdentifier,
+      ATTAINS.UseName
+    )
+  
+  # Load CST entity to ATTAINS org crosswalk
+  ATTAINSOrgToCSTEntityRef <- utils::read.csv(
+    system.file("extdata", "ATTAINSOrgToCSTEntityRef.csv", package = "EPATADA"),
+    stringsAsFactors = FALSE
+  )
+  
+  # Load CST reference data
+  cst_ref <- TADA_CST_GetCriteria() |>
+    dplyr::mutate(
+      POLLUTANT_NAME = toupper(POLLUTANT_NAME),
+      USE_CLASS_NAME_LOCATION_ETC = toupper(USE_CLASS_NAME_LOCATION_ETC)
+    ) |>
+    dplyr::distinct(POLLUTANT_NAME, USE_CLASS_NAME_LOCATION_ETC, ENTITY_ABBR) |>
+    dplyr::left_join(ATTAINSOrgToCSTEntityRef, by = "ENTITY_ABBR") |>
+    dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id)
+  
+  # Write the main table
   openxlsx::writeData(
     wb,
     sheet = "UsesCrosswalk",
@@ -2145,6 +2182,93 @@ TADA_CrosswalkCSTATTAINSUses <- function(
     headerStyle = header_st
   )
   
+  # Column positions
+  atta_name_col <- which(names(uses) == "ATTAINS.UseName")
+  cst_use_col <- which(names(uses) == "USE_CLASS_NAME_LOCATION_ETC")
+  
+  # Hidden Index sheet
+  if (!"Index" %in% openxlsx::sheets(wb)) {
+    openxlsx::addWorksheet(wb, "Index")
+  }
+  
+  # Write ATTAINS use dropdown values to Index
+  openxlsx::writeData(
+    wb,
+    sheet = "Index",
+    x = data.frame(
+      ATTAINS.UseName = sort(unique(ATTAINS_use_ref$ATTAINS.UseName))
+    ),
+    startCol = 1,
+    startRow = 1
+  )
+  
+  # Write CST use dropdown values to Index
+  openxlsx::writeData(
+    wb,
+    sheet = "Index",
+    x = data.frame(
+      CST.UseName = sort(unique(cst_ref$USE_CLASS_NAME_LOCATION_ETC))
+    ),
+    startCol = 2,
+    startRow = 1
+  )
+  
+  # Dropdown validation for ATTAINS.UseName
+  if (length(atta_name_col) == 1) {
+    suppressWarnings(openxlsx::dataValidation(
+      wb,
+      "UsesCrosswalk",
+      cols = atta_name_col,
+      rows = 2:1000,
+      type = "list",
+      value = sprintf(
+        "'Index'!$A$2:$A$%d",
+        length(unique(ATTAINS_use_ref$ATTAINS.UseName)) + 1
+      ),
+      allowBlank = TRUE
+    ))
+  }
+  
+  # Dropdown validation for CST use
+  if (length(cst_use_col) == 1) {
+    suppressWarnings(openxlsx::dataValidation(
+      wb,
+      "UsesCrosswalk",
+      cols = cst_use_col,
+      rows = 2:1000,
+      type = "list",
+      value = sprintf(
+        "'Index'!$B$2:$B$%d",
+        length(unique(cst_ref$USE_CLASS_NAME_LOCATION_ETC)) + 1
+      ),
+      allowBlank = TRUE
+    ))
+  }
+  
+  # Color coding
+  cols_to_format <- c(atta_name_col, cst_use_col)
+  cols_to_format <- unique(cols_to_format[!is.na(cols_to_format)])
+  
+  for (cc in cols_to_format) {
+    openxlsx::conditionalFormatting(
+      wb,
+      "UsesCrosswalk",
+      cols = cc,
+      rows = 2:1000,
+      type = "blanks",
+      style = openxlsx::createStyle(bgFill = pal[13])
+    )
+    openxlsx::conditionalFormatting(
+      wb,
+      "UsesCrosswalk",
+      cols = cc,
+      rows = 2:1000,
+      type = "notBlanks",
+      style = openxlsx::createStyle(bgFill = pal[8])
+    )
+  }
+  
+  # Auto-fit widths
   openxlsx::setColWidths(
     wb,
     sheet = "UsesCrosswalk",
@@ -2152,6 +2276,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
     widths = "auto"
   )
   
+  # Save workbook
   save_path <- downloads_path
   if (!isTRUE(overwrite) && file.exists(downloads_path)) {
     save_path <- sprintf(
@@ -2190,7 +2315,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' results.
 #'
 #' Users may also manually edit the output or override Excel data validation.
-#' The ATTAINS.FlagUseName column indicates whether a use name was found in
+#' The Flag.ATTAINSUseName column indicates whether a use name was found in
 #' prior ATTAINS assessment cycles for the given organization and parameter.
 #'
 #' @param .data A TADA dataframe after all desired data cleaning,
@@ -2252,7 +2377,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #'
 #' @return A dataframe which contains the columns: TADA.ComparableDataIdentifier,
 #' ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName,
-#' and ATTAINS.FlagUseName. Users will need to review the crosswalk between
+#' and Flag.ATTAINSUseName. Users will need to review the crosswalk between
 #' ATTAINS.ParameterName, ATTAINS.UseName and TADA.ComparableDataIdentifier.
 #'
 #' @seealso [TADA_CrosswalkWQPATTAINSParam()]
@@ -2260,9 +2385,11 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' @export
 #'
 #' @examples
-#' # First, generate and fill out a parameter crosswalk (see TADA_CrosswalkWQPATTAINSParam()):
+#' # First, harmonize synonyms then generate and fill out a parameter crosswalk
+#' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT)
+#' 
 #' paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(
-#'  Data_Nutrients_UT,
+#'  Data_UT_harmonized,
 #'  auto_assign = "All",
 #'  org_id = "UTAHDWQ",
 #'  excel = FALSE)
@@ -2270,17 +2397,20 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' modified.paramRef_UT <- dplyr::mutate(
 #'   paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
 #'     grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
-#'     grepl("NITROGEN_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITROGEN",
+#'     grepl("NITROGEN", TADA.ComparableDataIdentifier) ~ "NITROGEN",
 #'     grepl(
-#'       "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
+#'       "NITRATE", TADA.ComparableDataIdentifier) ~
 #'       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
 #'     )
 #'    ) |>
 #'    dplyr::distinct()
 #'
 #' paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
-#'   Data_Nutrients_UT, auto_assign = "None",
-#'   paramRef = modified.paramRef_UT, org_id = "UTAHDWQ", excel = FALSE
+#'   Data_UT_harmonized,
+#'   auto_assign = "All",
+#'   paramRef = modified.paramRef_UT,
+#'   org_id = "UTAHDWQ",
+#'   excel = FALSE
 #' )
 #'
 #' # Recommended step: Modify the ATTAINS.UseName to CST.UseName crosswalk.
@@ -2303,7 +2433,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' # for TADA_CrosswalkCSTATTAINSUses():
 #' paramUsesRef_UT <- TADA_CreateParamUseRef(
 #'   org_id = "UTAHDWQ",
-#'   Data_Nutrients_UT,
+#'   Data_UT_harmonized,
 #'   usesRef = modified.useRef_UT,
 #'   paramRef = paramRef_UT2,
 #'   excel = FALSE
@@ -2312,7 +2442,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' # Now, let's use auto_assign = TRUE
 #' paramUsesRef_UT2 <- TADA_CreateParamUseRef(
 #'   org_id = "UTAHDWQ",
-#'   Data_Nutrients_UT,
+#'   .data = Data_UT_harmonized,
 #'   usesRef = modified.useRef_UT,
 #'   auto_assign = TRUE,
 #'   paramRef = paramRef_UT2,
@@ -2341,7 +2471,8 @@ TADA_CreateParamUseRef <- function(
   auto_assign = FALSE,
   excel = FALSE,
   overwrite = FALSE,
-  path = NULL
+  path = NULL,
+  excel_param_dropdown = "org"
 ) {
   empty_crosswalk <- data.frame(
     TADA.ComparableDataIdentifier = character(0),
@@ -2351,7 +2482,7 @@ TADA_CreateParamUseRef <- function(
     CST.PollutantName = character(0),
     CST.UseName = character(0),
     IncludeOrExclude = character(0),
-    ATTAINS.FlagUseName = character(0),
+    Flag.ATTAINSUseName = character(0),
     Flag.UseInput = character(0)
   )
 
@@ -2361,22 +2492,44 @@ TADA_CreateParamUseRef <- function(
       "Argument input excel = FALSE and overwrite = TRUE is an invalid combination."
     )
   }
+  
+  if (!excel_param_dropdown %in% c("org", "national")) {
+    stop(
+      "TADA_CreateParamUseRef: 'excel_param_dropdown' must be either 'org' or 'national'."
+    )
+  }
 
   # if an excel file is created, check first to see if path works
   downloads_path <- .TADA_get_downloads_path(
     "ParamUsesCrosswalks.xlsx",
     path = path
   )
-  # Return an empty dataframe with column names only if a user does not define any arg inputs.
+  # Return an empty dataframe or blank Excel template when all main inputs are missing
   if (
     missing(.data) &&
-      missing(org_id) &&
-      missing(paramRef) &&
-      missing(paramUseRef)
+    missing(org_id) &&
+    missing(paramRef) &&
+    missing(paramUseRef) &&
+    missing(usesRef)
   ) {
     message(
-      "All arguments are blank, returning an empty dataframe with column names only."
+      "All arguments are blank. Returning an empty dataframe; if excel = TRUE, a blank Excel template will be generated."
     )
+    
+    if (isTRUE(excel)) {
+      blank_crosswalk <- empty_crosswalk
+      
+      .TADA_ExcelParamUsesCrosswalk(
+        UsesCrosswalk = blank_crosswalk,
+        org_id = org_id,
+        overwrite = overwrite,
+        filename = "ParamUsesCrosswalk.xlsx",
+        path = path,
+        excel_param_dropdown = "national",
+        excel_blank = TRUE
+      )
+    }
+    
     return(empty_crosswalk)
   }
 
@@ -2476,7 +2629,7 @@ TADA_CreateParamUseRef <- function(
         TADA.ComparableDataIdentifier,
         ATTAINS.OrganizationIdentifier,
         ATTAINS.ParameterName,
-        ATTAINS.FlagParameterName
+        Flag.ATTAINSParameterName
       )
   }
 
@@ -2795,10 +2948,10 @@ TADA_CreateParamUseRef <- function(
       dplyr::mutate(IncludeOrExclude = "Include")
   }
 
-  # create ATTAINS.FlagUseName
+  # create Flag.ATTAINSUseName
   UsesCrosswalk <- UsesCrosswalk |>
     dplyr::mutate(
-      ATTAINS.FlagUseName = dplyr::case_when(
+      Flag.ATTAINSUseName = dplyr::case_when(
         IncludeOrExclude ==
           "Exclude" ~ "Use name does not apply for this ATTAINS.ParameterName. Excluding this use name from analysis.",
 
@@ -2833,7 +2986,8 @@ TADA_CreateParamUseRef <- function(
       org_id = org_id,
       overwrite = overwrite,
       filename = "ParamUsesCrosswalk.xlsx",
-      path = path
+      path = path,
+      excel_param_dropdown = excel_param_dropdown
     )
   }
 
@@ -2846,7 +3000,9 @@ TADA_CreateParamUseRef <- function(
     org_id,
     overwrite = FALSE,
     filename = "ParamUsesCrosswalk.xlsx",
-    path = NULL
+    path = NULL,
+    excel_param_dropdown = "org",
+    excel_blank = FALSE
 ) {
   downloads_path <- .TADA_get_downloads_path(filename, path = path)
   wb <- openxlsx::createWorkbook()
@@ -2856,37 +3012,53 @@ TADA_CreateParamUseRef <- function(
   header_st <- openxlsx::createStyle(textDecoration = "Bold")
   pal <- TADA_ColorPalette()
   
-  # Load prior ATTAINS parameter-use reference for allowable values
+  # Load reference data
   load(system.file("extdata", "ATTAINSParamUseOrgRef.rda", package = "EPATADA"))
-  ATTAINS_param_use <- ATTAINSParamUseOrgRef |>
-    dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
-    dplyr::distinct(
-      ATTAINS.OrganizationIdentifier,
-      ATTAINS.ParameterName,
-      ATTAINS.UseName
+  
+  if (!excel_blank) {
+    ATTAINSOrgToCSTEntityRef <- utils::read.csv(
+      system.file("extdata", "ATTAINSOrgToCSTEntityRef.csv", package = "EPATADA"),
+      stringsAsFactors = FALSE
     )
+  }
   
-  # Load ATTAINS org to CST entity reference
-  ATTAINSOrgToCSTEntityRef <- utils::read.csv(
-    system.file(
-      "extdata",
-      "ATTAINSOrgToCSTEntityRef.csv",
-      package = "EPATADA"
-    ),
-    stringsAsFactors = FALSE
-  )
+  # Build allowable value tables
+  if (excel_blank) {
+    # Full national domain lists for blank template
+    ATTAINS_param_use <- ATTAINSParamUseOrgRef |>
+      dplyr::distinct(
+        ATTAINS.ParameterName,
+        ATTAINS.UseName
+      )
+    
+    cst_ref <- TADA_CST_GetCriteria() |>
+      dplyr::mutate(
+        POLLUTANT_NAME = toupper(POLLUTANT_NAME),
+        USE_CLASS_NAME_LOCATION_ETC = toupper(USE_CLASS_NAME_LOCATION_ETC)
+      ) |>
+      dplyr::distinct(POLLUTANT_NAME, USE_CLASS_NAME_LOCATION_ETC)
+    
+  } else {
+    # Organization-specific mode
+    ATTAINS_param_use <- ATTAINSParamUseOrgRef |>
+      dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
+      dplyr::distinct(
+        ATTAINS.OrganizationIdentifier,
+        ATTAINS.ParameterName,
+        ATTAINS.UseName
+      )
+    
+    cst_ref <- TADA_CST_GetCriteria() |>
+      dplyr::mutate(
+        POLLUTANT_NAME = toupper(POLLUTANT_NAME),
+        USE_CLASS_NAME_LOCATION_ETC = toupper(USE_CLASS_NAME_LOCATION_ETC)
+      ) |>
+      dplyr::distinct(POLLUTANT_NAME, USE_CLASS_NAME_LOCATION_ETC, ENTITY_ABBR) |>
+      dplyr::left_join(ATTAINSOrgToCSTEntityRef, by = "ENTITY_ABBR") |>
+      dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id)
+  }
   
-  # CST reference values
-  cst_ref <- TADA_CST_GetCriteria() |>
-    dplyr::mutate(
-      POLLUTANT_NAME = toupper(POLLUTANT_NAME),
-      USE_CLASS_NAME_LOCATION_ETC = toupper(USE_CLASS_NAME_LOCATION_ETC)
-    ) |>
-    dplyr::distinct(POLLUTANT_NAME, USE_CLASS_NAME_LOCATION_ETC, ENTITY_ABBR) |>
-    dplyr::left_join(ATTAINSOrgToCSTEntityRef, by = "ENTITY_ABBR") |>
-    dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id)
-  
-  # Write the crosswalk
+  # Write main sheet with all columns, even if 0 rows
   openxlsx::writeData(
     wb,
     sheet = "ParamUsesCrosswalk",
@@ -2896,42 +3068,138 @@ TADA_CreateParamUseRef <- function(
     headerStyle = header_st
   )
   
-  # Auto-fit all columns
-  openxlsx::setColWidths(
-    wb,
-    sheet = "ParamUsesCrosswalk",
-    cols = 1:ncol(UsesCrosswalk),
-    widths = "auto"
-  )
-  
-  # Identify columns
+  # Column positions
   param_col <- which(names(UsesCrosswalk) == "ATTAINS.ParameterName")
   use_col <- which(names(UsesCrosswalk) == "ATTAINS.UseName")
   cst_pollutant_col <- which(names(UsesCrosswalk) == "CST.PollutantName")
   cst_use_col <- which(names(UsesCrosswalk) == "CST.UseName")
+  
+  # Hover notes on headers
+  if (length(param_col) == 1) {
+    openxlsx::writeComment(
+      wb,
+      sheet = "ParamUsesCrosswalk",
+      col = param_col,
+      row = 1,
+      comment = openxlsx::createComment(
+        comment = if (excel_blank) {
+          paste0(
+            "ATTAINS.ParameterName uses the full national ATTAINS domain list. ",
+            "ATTAINS.UseName uses the full national ATTAINS prior-use reference. ",
+            "CST.PollutantName and CST.UseName use the full national CST domain list."
+          )
+        } else if (identical(excel_param_dropdown, "org")) {
+          paste0(
+            "ATTAINS.ParameterName drop-down values are filtered to parameters previously used by organization(s): ",
+            if (is.null(org_id)) "NULL" else paste(org_id, collapse = ", "),
+            ". To review the full national ATTAINS domain list, rerun using the national parameter list option."
+          )
+        } else {
+          "ATTAINS.ParameterName drop-down values use the full national ATTAINS domain list."
+        },
+        author = "EPATADA"
+      )
+    )
+  }
+  
+  if (length(use_col) == 1) {
+    openxlsx::writeComment(
+      wb,
+      sheet = "ParamUsesCrosswalk",
+      col = use_col,
+      row = 1,
+      comment = openxlsx::createComment(
+        comment = if (excel_blank) {
+          "ATTAINS.UseName uses the full national ATTAINS prior-use reference."
+        } else {
+          "ATTAINS.UseName values are organization-specific prior ATTAINS use values."
+        },
+        author = "EPATADA"
+      )
+    )
+  }
+  
+  if (length(cst_pollutant_col) == 1) {
+    openxlsx::writeComment(
+      wb,
+      sheet = "ParamUsesCrosswalk",
+      col = cst_pollutant_col,
+      row = 1,
+      comment = openxlsx::createComment(
+        comment = if (excel_blank) {
+          "CST.PollutantName uses the full national CST domain list."
+        } else {
+          "CST.PollutantName values are limited to pollutants relevant to the selected organization."
+        },
+        author = "EPATADA"
+      )
+    )
+  }
+  
+  if (length(cst_use_col) == 1) {
+    openxlsx::writeComment(
+      wb,
+      sheet = "ParamUsesCrosswalk",
+      col = cst_use_col,
+      row = 1,
+      comment = openxlsx::createComment(
+        comment = if (excel_blank) {
+          "CST.UseName uses the full national CST domain list."
+        } else {
+          "CST.UseName values are limited to organization-specific CST use categories."
+        },
+        author = "EPATADA"
+      )
+    )
+  }
+  
+  # Auto-fit main sheet
+  openxlsx::setColWidths(
+    wb,
+    "ParamUsesCrosswalk",
+    cols = 1:ncol(UsesCrosswalk),
+    widths = "auto"
+  )
   
   # Add an Index sheet
   if (!"Index" %in% openxlsx::sheets(wb)) {
     openxlsx::addWorksheet(wb, "Index")
   }
   
-  # Write allowable ATTAINS values to Index
-  openxlsx::writeData(
-    wb,
-    sheet = "Index",
-    x = data.frame(
-      ATTAINS.OrganizationIdentifier = ATTAINS_param_use$ATTAINS.OrganizationIdentifier,
-      ATTAINS.ParameterName = ATTAINS_param_use$ATTAINS.ParameterName,
-      ATTAINS.UseName = ATTAINS_param_use$ATTAINS.UseName
-    ),
-    startCol = 1,
-    startRow = 1
-  )
+  # Write allowable values to Index
+  if (excel_blank) {
+    openxlsx::writeData(
+      wb,
+      "Index",
+      x = data.frame(ATTAINS.ParameterName = unique(ATTAINS_param_use$ATTAINS.ParameterName)),
+      startCol = 1,
+      startRow = 1
+    )
+    
+    openxlsx::writeData(
+      wb,
+      "Index",
+      x = data.frame(ATTAINS.UseName = unique(ATTAINS_param_use$ATTAINS.UseName)),
+      startCol = 2,
+      startRow = 1
+    )
+  } else {
+    openxlsx::writeData(
+      wb,
+      "Index",
+      x = data.frame(
+        ATTAINS.OrganizationIdentifier = ATTAINS_param_use$ATTAINS.OrganizationIdentifier,
+        ATTAINS.ParameterName = ATTAINS_param_use$ATTAINS.ParameterName,
+        ATTAINS.UseName = ATTAINS_param_use$ATTAINS.UseName
+      ),
+      startCol = 1,
+      startRow = 1
+    )
+  }
   
-  # Write allowable CST values to Index
   openxlsx::writeData(
     wb,
-    sheet = "Index",
+    "Index",
     x = data.frame(CST.PollutantName = unique(cst_ref$POLLUTANT_NAME)),
     startCol = 5,
     startRow = 1
@@ -2939,65 +3207,84 @@ TADA_CreateParamUseRef <- function(
   
   openxlsx::writeData(
     wb,
-    sheet = "Index",
+    "Index",
     x = data.frame(CST.UseName = unique(cst_ref$USE_CLASS_NAME_LOCATION_ETC)),
     startCol = 6,
     startRow = 1
   )
   
-  # Data validation for ATTAINS.ParameterName
+  # Apply validations to a template-friendly range
+  dv_rows <- 2:1000
+  
+  # ATTAINS.ParameterName validation
   if (length(param_col) == 1) {
     suppressWarnings(openxlsx::dataValidation(
       wb,
       "ParamUsesCrosswalk",
       cols = param_col,
-      rows = 2:(nrow(UsesCrosswalk) + 1),
+      rows = dv_rows,
       type = "list",
-      value = sprintf("'Index'!$B$2:$B$%d", nrow(ATTAINS_param_use) + 1),
+      value = if (excel_blank) {
+        sprintf("'Index'!$A$2:$A$%d", nrow(ATTAINS_param_use) + 1)
+      } else if (identical(excel_param_dropdown, "national")) {
+        sprintf("'Index'!$B$2:$B$%d", nrow(ATTAINS_param_use) + 1)
+      } else {
+        sprintf("'Index'!$B$2:$B$%d", nrow(ATTAINS_param_use) + 1)
+      },
       allowBlank = TRUE
     ))
   }
   
-  # Data validation for ATTAINS.UseName
+  # ATTAINS.UseName validation
   if (length(use_col) == 1) {
     suppressWarnings(openxlsx::dataValidation(
       wb,
       "ParamUsesCrosswalk",
       cols = use_col,
-      rows = 2:(nrow(UsesCrosswalk) + 1),
+      rows = dv_rows,
       type = "list",
-      value = sprintf("'Index'!$C$2:$C$%d", nrow(ATTAINS_param_use) + 1),
+      value = if (excel_blank) {
+        sprintf("'Index'!$B$2:$B$%d", nrow(ATTAINS_param_use) + 1)
+      } else {
+        sprintf("'Index'!$C$2:$C$%d", nrow(ATTAINS_param_use) + 1)
+      },
       allowBlank = TRUE
     ))
   }
   
-  # Data validation for CST.PollutantName
+  # CST.PollutantName validation
   if (length(cst_pollutant_col) == 1) {
     suppressWarnings(openxlsx::dataValidation(
       wb,
       "ParamUsesCrosswalk",
       cols = cst_pollutant_col,
-      rows = 2:(nrow(UsesCrosswalk) + 1),
+      rows = dv_rows,
       type = "list",
-      value = sprintf("'Index'!$E$2:$E$%d", length(unique(cst_ref$POLLUTANT_NAME)) + 1),
+      value = sprintf(
+        "'Index'!$E$2:$E$%d",
+        length(unique(cst_ref$POLLUTANT_NAME)) + 1
+      ),
       allowBlank = TRUE
     ))
   }
   
-  # Data validation for CST.UseName
+  # CST.UseName validation
   if (length(cst_use_col) == 1) {
     suppressWarnings(openxlsx::dataValidation(
       wb,
       "ParamUsesCrosswalk",
       cols = cst_use_col,
-      rows = 2:(nrow(UsesCrosswalk) + 1),
+      rows = dv_rows,
       type = "list",
-      value = sprintf("'Index'!$F$2:$F$%d", length(unique(cst_ref$USE_CLASS_NAME_LOCATION_ETC)) + 1),
+      value = sprintf(
+        "'Index'!$F$2:$F$%d",
+        length(unique(cst_ref$USE_CLASS_NAME_LOCATION_ETC)) + 1
+      ),
       allowBlank = TRUE
     ))
   }
   
-  # Color code C through F if CST columns are present, else only C and D
+  # Color code columns
   if (all(c("CST.PollutantName", "CST.UseName") %in% names(UsesCrosswalk))) {
     cols_to_format <- c(param_col, use_col, cst_pollutant_col, cst_use_col)
   } else {
@@ -3011,7 +3298,7 @@ TADA_CreateParamUseRef <- function(
       wb,
       "ParamUsesCrosswalk",
       cols = cc,
-      rows = 2:(nrow(UsesCrosswalk) + 1),
+      rows = dv_rows,
       type = "blanks",
       style = openxlsx::createStyle(bgFill = pal[13])
     )
@@ -3019,7 +3306,7 @@ TADA_CreateParamUseRef <- function(
       wb,
       "ParamUsesCrosswalk",
       cols = cc,
-      rows = 2:(nrow(UsesCrosswalk) + 1),
+      rows = dv_rows,
       type = "notBlanks",
       style = openxlsx::createStyle(bgFill = pal[8])
     )
@@ -3950,21 +4237,19 @@ TADA_AssignUsesToWaterType <- function(
 #' }
 #'
 TADA_MLSummary <- function(
-  .data,
-  org_id = NULL,
-  paramUseRef = NULL,
-  AUMLRef = NULL,
-  AU_UsesRef = NULL,
-  MLSummaryRef = NULL,
-  excel = FALSE,
-  overwrite = FALSE,
-  path = NULL
+    .data,
+    org_id = NULL,
+    paramUseRef = NULL,
+    AUMLRef = NULL,
+    AU_UsesRef = NULL,
+    MLSummaryRef = NULL,
+    excel = FALSE,
+    overwrite = FALSE,
+    path = NULL
 ) {
-  # if an excel file is created, check first to see if path works
-  downloads_path <- .TADA_get_downloads_path(
-    "ParamUseMLCrosswalks.xlsx",
-    path = path
-  )
+  # ------------------------------------------------------------
+  # Empty return helper
+  # ------------------------------------------------------------
   empty_ref <- function() {
     data.frame(
       TADA.MonitoringLocationIdentifier = character(0),
@@ -3980,27 +4265,35 @@ TADA_MLSummary <- function(
       IncludeOrExclude = character(0),
       SaltFresh = character(0),
       UniqueSpatialCriteria = character(0),
+      Flag.UseInput = character(0),
+      CST.PollutantName = character(0),
+      CST.UseName = character(0),
       stringsAsFactors = FALSE
     )
   }
-
-  # validations
+  
+  # ------------------------------------------------------------
+  # Blank input case
+  # ------------------------------------------------------------
   if (
     missing(.data) &&
-      missing(org_id) &&
-      missing(paramUseRef) &&
-      missing(AUMLRef) &&
-      missing(AU_UsesRef) &&
-      missing(MLSummaryRef)
+    missing(org_id) &&
+    missing(paramUseRef) &&
+    missing(AUMLRef) &&
+    missing(AU_UsesRef) &&
+    missing(MLSummaryRef)
   ) {
     message(
       "All arguments are blank, returning an empty dataframe with column names only."
     )
     return(empty_ref())
   }
-
+  
   .data <- as.data.frame(.data)
-
+  
+  # ------------------------------------------------------------
+  # Required columns
+  # ------------------------------------------------------------
   req_data <- c(
     "TADA.ComparableDataIdentifier",
     "TADA.MonitoringLocationIdentifier"
@@ -4008,76 +4301,79 @@ TADA_MLSummary <- function(
   miss_data <- setdiff(req_data, names(.data))
   if (length(miss_data) > 0) {
     stop(
-      "TADA_MLSummary: .data is missing: ",
+      "TADA_CreateMLSummaryRef: .data is missing: ",
       paste(miss_data, collapse = ", ")
     )
   }
-
+  
   if (is.null(paramUseRef)) {
-    stop("TADA_MLSummaryRef: paramUseRef is missing and is a required input.")
+    stop("TADA_CreateMLSummaryRef: paramUseRef is required.")
   }
-
-  if (!is.null(paramUseRef)) {
-    req <- c(
-      "TADA.ComparableDataIdentifier",
-      "ATTAINS.OrganizationIdentifier",
-      "ATTAINS.ParameterName",
-      "ATTAINS.UseName"
+  
+  req_param <- c(
+    "TADA.ComparableDataIdentifier",
+    "ATTAINS.OrganizationIdentifier",
+    "ATTAINS.ParameterName",
+    "ATTAINS.UseName"
+  )
+  miss_param <- setdiff(req_param, names(paramUseRef))
+  if (length(miss_param) > 0) {
+    stop(
+      "TADA_CreateMLSummaryRef: paramUseRef is missing: ",
+      paste(miss_param, collapse = ", ")
     )
-    miss <- setdiff(req, names(paramUseRef))
-    if (length(miss) > 0) {
-      stop(
-        "TADA_MLSummary: paramUseRef is missing: ",
-        paste(miss, collapse = ", ")
-      )
-    }
   }
-
+  
   if (!is.null(AUMLRef)) {
-    req <- c(
+    req_au <- c(
       "ATTAINS.OrganizationIdentifier",
       "ATTAINS.AssessmentUnitIdentifier"
     )
-    miss <- setdiff(req, names(AUMLRef))
-    if (length(miss) > 0) {
-      stop("TADA_MLSummary: AUMLRef is missing: ", paste(miss, collapse = ", "))
+    miss_au <- setdiff(req_au, names(AUMLRef))
+    if (length(miss_au) > 0) {
+      stop(
+        "TADA_CreateMLSummaryRef: AUMLRef is missing: ",
+        paste(miss_au, collapse = ", ")
+      )
     }
   }
-
+  
   if (!is.null(AU_UsesRef)) {
-    req <- c(
+    req_au_use <- c(
       "ATTAINS.OrganizationIdentifier",
       "ATTAINS.AssessmentUnitIdentifier",
       "ATTAINS.WaterType",
       "ATTAINS.UseName"
     )
-    miss <- setdiff(req, names(AU_UsesRef))
-    if (length(miss) > 0) {
+    miss_au_use <- setdiff(req_au_use, names(AU_UsesRef))
+    if (length(miss_au_use) > 0) {
       stop(
-        "TADA_MLSummary: AU_UsesRef is missing: ",
-        paste(miss, collapse = ", ")
+        "TADA_CreateMLSummaryRef: AU_UsesRef is missing: ",
+        paste(miss_au_use, collapse = ", ")
       )
     }
   }
-
+  
   if (!is.null(MLSummaryRef)) {
-    req <- c(
+    req_ml <- c(
       "ATTAINS.OrganizationIdentifier",
       "TADA.MonitoringLocationIdentifier",
       "TADA.ComparableDataIdentifier",
       "ATTAINS.ParameterName",
       "ATTAINS.UseName"
     )
-    miss <- setdiff(req, names(MLSummaryRef))
-    if (length(miss) > 0) {
+    miss_ml <- setdiff(req_ml, names(MLSummaryRef))
+    if (length(miss_ml) > 0) {
       stop(
-        "TADA_MLSummary: MLSummaryRef is missing: ",
-        paste(miss, collapse = ", ")
+        "TADA_CreateMLSummaryRef: MLSummaryRef is missing: ",
+        paste(miss_ml, collapse = ", ")
       )
     }
   }
-
-  # capitalize join names
+  
+  # ------------------------------------------------------------
+  # Upper-case key columns
+  # ------------------------------------------------------------
   toupper_join_keys <- function(x) {
     cols <- intersect(
       c(
@@ -4092,47 +4388,34 @@ TADA_MLSummary <- function(
       ),
       names(x)
     )
-
+    
     x |>
-      dplyr::mutate(dplyr::across(
-        dplyr::any_of(cols),
-        ~ toupper(as.character(.x))
-      ))
+      dplyr::mutate(dplyr::across(dplyr::any_of(cols), ~ toupper(as.character(.x))))
   }
-
+  
   .data <- toupper_join_keys(.data)
-  paramUseRef <- if (!is.null(paramUseRef)) {
-    toupper_join_keys(paramUseRef)
-  } else {
-    NULL
-  }
-  AUMLRef <- if (!is.null(AUMLRef)) toupper_join_keys(AUMLRef) else NULL
-  AU_UsesRef <- if (!is.null(AU_UsesRef)) {
-    toupper_join_keys(AU_UsesRef)
-  } else {
-    NULL
-  }
-  MLSummaryRef <- if (!is.null(MLSummaryRef)) {
-    toupper_join_keys(MLSummaryRef)
-  } else {
-    NULL
-  }
-
-  # join paramUseRef if provided (should always be provided)
-  if (!is.null(paramUseRef)) {
-    out <- .data |>
-      dplyr::left_join(
-        paramUseRef,
-        by = "TADA.ComparableDataIdentifier",
-        relationship = "many-to-many"
-      )
-  }
-  # join AUMLRef if provided (should always be provided)
+  paramUseRef <- toupper_join_keys(paramUseRef)
+  if (!is.null(AUMLRef)) AUMLRef <- toupper_join_keys(AUMLRef)
+  if (!is.null(AU_UsesRef)) AU_UsesRef <- toupper_join_keys(AU_UsesRef)
+  if (!is.null(MLSummaryRef)) MLSummaryRef <- toupper_join_keys(MLSummaryRef)
+  
+  # ------------------------------------------------------------
+  # Base join: .data + paramUseRef
+  # ------------------------------------------------------------
+  out <- .data |>
+    dplyr::left_join(
+      paramUseRef,
+      by = "TADA.ComparableDataIdentifier",
+      relationship = "many-to-many"
+    )
+  
+  # ------------------------------------------------------------
+  # Join AUMLRef if provided
+  # ------------------------------------------------------------
   if (!is.null(AUMLRef)) {
     au_ml_keys <- intersect(
       c(
         "TADA.MonitoringLocationIdentifier",
-        "MonitoringLocationIdentifier",
         "OrganizationIdentifier",
         "ATTAINS.OrganizationIdentifier",
         "LongitudeMeasure",
@@ -4140,13 +4423,13 @@ TADA_MLSummary <- function(
       ),
       intersect(names(out), names(AUMLRef))
     )
-
+    
     if (length(au_ml_keys) == 0) {
       stop(
-        "TADA_MLSummary: AUMLRef has no common join fields with the paramUseRef joined data."
+        "TADA_CreateMLSummaryRef: AUMLRef has no common join fields with the paramUseRef joined data."
       )
     }
-
+    
     out <- out |>
       dplyr::left_join(
         AUMLRef,
@@ -4155,7 +4438,10 @@ TADA_MLSummary <- function(
         suffix = c("", ".AUML")
       )
   }
-  # join AU_UsesRef if provided (should always be provided)
+  
+  # ------------------------------------------------------------
+  # Join AU_UsesRef if provided
+  # ------------------------------------------------------------
   if (!is.null(AU_UsesRef)) {
     au_use_keys <- intersect(
       c(
@@ -4167,13 +4453,13 @@ TADA_MLSummary <- function(
       ),
       intersect(names(out), names(AU_UsesRef))
     )
-
+    
     if (length(au_use_keys) == 0) {
       stop(
-        "TADA_MLSummary: AU_UsesRef has no common join fields with the AUML joined data."
+        "TADA_CreateMLSummaryRef: AU_UsesRef has no common join fields with the AUML joined data."
       )
     }
-
+    
     out <- out |>
       dplyr::left_join(
         AU_UsesRef,
@@ -4182,7 +4468,10 @@ TADA_MLSummary <- function(
         suffix = c("", ".AUUse")
       )
   }
-
+  
+  # ------------------------------------------------------------
+  # Select core output columns
+  # ------------------------------------------------------------
   key_cols <- c(
     "TADA.MonitoringLocationIdentifier",
     "TADA.MonitoringLocationTypeName",
@@ -4195,19 +4484,21 @@ TADA_MLSummary <- function(
     "ATTAINS.UseName",
     "ATTAINS.WaterType",
     "IncludeOrExclude",
-    "SaltFresh", # optional
-    "UniqueSpatialCriteria", # optional
+    "SaltFresh",
+    "UniqueSpatialCriteria",
     "Flag.UseInput",
-    "CST.PollutantName", # optional
-    "CST.UseName" # optional
+    "CST.PollutantName",
+    "CST.UseName"
   )
-
+  
   out <- out |>
     dplyr::mutate(UniqueSpatialCriteria = NA_character_) |>
-    dplyr::select(dplyr::any_of(c(key_cols))) |>
+    dplyr::select(dplyr::any_of(key_cols)) |>
     dplyr::distinct()
-
-  # user-supplied MLSummaryRef has priority
+  
+  # ------------------------------------------------------------
+  # Prioritize user-supplied MLSummaryRef
+  # ------------------------------------------------------------
   if (!is.null(MLSummaryRef)) {
     user_rows <- MLSummaryRef |>
       dplyr::mutate(
@@ -4217,12 +4508,12 @@ TADA_MLSummary <- function(
           Flag.UseInput
         )
       )
-
+    
     join_rows <- out |>
       dplyr::mutate(
         Flag.UseInput = "Derived from joins; not present in user-supplied MLSummaryRef"
       )
-
+    
     join_cols <- intersect(
       c(
         "TADA.MonitoringLocationIdentifier",
@@ -4236,120 +4527,230 @@ TADA_MLSummary <- function(
         "ATTAINS.UseName",
         "ATTAINS.WaterType",
         "IncludeOrExclude",
-        "TADA.SaltFreshIndicator" = "SaltFresh", # optional
-        "UniqueSpatialCriteria", # optional
-        #"Flag.UseInput", # don't join on thei Flag.UseInput column with MLSummaryRef
-        "CST.PollutantName", # optional
-        "CST.UseName" # optional
+        "SaltFresh",
+        "UniqueSpatialCriteria",
+        "CST.PollutantName",
+        "CST.UseName"
       ),
       intersect(names(user_rows), names(join_rows))
     )
-
+    
     extra_rows <- join_rows |> dplyr::anti_join(user_rows, by = join_cols)
-
+    
     out <- dplyr::bind_rows(user_rows, extra_rows) |>
       dplyr::select(dplyr::any_of(key_cols)) |>
       dplyr::distinct()
   }
-
-  if (isTRUE(excel)) {
-    downloads_path <- .TADA_get_downloads_path(
-      "ParamUseMLCrosswalks.xlsx",
-      path = path
-    )
-
-    # Create base workbook if missing
-    if (!file.exists(downloads_path)) {
-      if (is.null(paramUseRef)) {
-        stop(
-          "TADA_MLSummary: workbook does not exist and paramUseRef is NULL, ",
-          "so the workbook cannot be initialized."
-        )
-      }
-
-      # Generate workbook using existing helper
-      paramRef <- dplyr::select(
-        paramUseRef,
-        ATTAINS.OrganizationIdentifier,
-        ATTAINS.ParameterName,
-        TADA.ComparableDataIdentifier
-      ) |>
-        dplyr::distinct()
-
-      TADA_CreateParamUseRef(
-        .data = .data,
-        org_id = org_id,
-        paramRef = paramRef,
-        paramUseRef = paramUseRef,
-        auto_assign = FALSE,
-        excel = TRUE,
-        overwrite = TRUE
-      )
-    }
-
-    if (!file.exists(downloads_path)) {
-      stop(
-        "TADA_MLSummary: expected workbook was not created at ",
-        downloads_path
-      )
-    }
-
-    wb <- openxlsx::loadWorkbook(downloads_path)
-
-    # Remove and recreate MLSummaryRef sheet
-    if ("MLSummaryRef" %in% openxlsx::sheets(wb)) {
-      openxlsx::removeWorksheet(wb, "MLSummaryRef")
-    }
-    openxlsx::addWorksheet(wb, "MLSummaryRef")
-
-    # Make sure Index exists
-    if (!"Index" %in% openxlsx::sheets(wb)) {
-      openxlsx::addWorksheet(wb, "Index")
-    }
-
-    # Write data
-    header_st <- openxlsx::createStyle(textDecoration = "Bold")
-    openxlsx::writeData(
-      wb,
-      sheet = "MLSummaryRef",
-      x = out,
-      startCol = 1,
-      startRow = 1,
-      headerStyle = header_st
-    )
-
-    # Optional widths: wrap in tryCatch so it can't break save
-    try(
-      {
-        openxlsx::setColWidths(
-          wb,
-          "MLSummaryRef",
-          cols = seq_len(ncol(out)),
-          widths = "auto"
-        )
-      },
-      silent = TRUE
-    )
-
-    # Save once
-    save_path <- downloads_path
-    if (!isTRUE(overwrite)) {
-      save_path <- sprintf(
-        "%s_%s.%s",
-        tools::file_path_sans_ext(downloads_path),
-        format(Sys.time(), "%Y%m%d_%H%M%S"),
-        tools::file_ext(downloads_path)
-      )
-    }
-
-    openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
-    message("File saved to: ", normalizePath(save_path))
-  }
+  
   out <- out |>
-    dplyr::select(dplyr::any_of(key_cols)) |>
     dplyr::filter(!is.na(ATTAINS.UseName)) |>
     dplyr::distinct()
+  
+  if (isTRUE(excel)) {
+    .TADA_ExcelMLSummaryRef(
+      MLSummaryRef = out,
+      org_id = org_id,
+      overwrite = overwrite,
+      filename = "MLSummaryRef.xlsx",
+      path = path,
+      excel_blank = FALSE,
+      .data = .data
+    )
+  }
+  
+  return(out)
 }
+
+
+.TADA_ExcelMLSummaryRef <- function(
+    MLSummaryRef,
+    org_id = NULL,
+    overwrite = FALSE,
+    filename = "MLSummaryRef.xlsx",
+    path = NULL,
+    excel_blank = FALSE,
+    .data = NULL
+) {
+  downloads_path <- .TADA_get_downloads_path(filename, path = path)
+  wb <- openxlsx::createWorkbook()
+  
+  openxlsx::addWorksheet(wb, "MLSummaryRef")
+  openxlsx::addWorksheet(wb, "Index-MLSummary", visible = FALSE)
+  
+  header_st <- openxlsx::createStyle(textDecoration = "bold")
+  pal <- TADA_ColorPalette()
+  
+  # References
+  load(system.file("extdata", "ATTAINSParamUseOrgRef.rda", package = "EPATADA"))
+  
+  ATTAINS_org_ref <- sort(unique(ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier))
+  ATTAINS_param_ref <- sort(unique(ATTAINSParamUseOrgRef$ATTAINS.ParameterName))
+  ATTAINS_use_ref <- sort(unique(ATTAINSParamUseOrgRef$ATTAINS.UseName))
+  
+  # Use .data for monitoring site and coordinate suggestions if available
+  ml_ids <- character(0)
+  ml_types <- character(0)
+  lon_vals <- character(0)
+  lat_vals <- character(0)
+  cdi_vals <- character(0)
+  
+  if (!is.null(.data)) {
+    if ("TADA.MonitoringLocationIdentifier" %in% names(.data)) {
+      ml_ids <- sort(unique(stats::na.omit(as.character(.data$TADA.MonitoringLocationIdentifier))))
+    }
+    if ("TADA.MonitoringLocationTypeName" %in% names(.data)) {
+      ml_types <- sort(unique(stats::na.omit(as.character(.data$TADA.MonitoringLocationTypeName))))
+    }
+    if ("TADA.LongitudeMeasure" %in% names(.data)) {
+      lon_vals <- sort(unique(stats::na.omit(as.character(.data$TADA.LongitudeMeasure))))
+    }
+    if ("TADA.LatitudeMeasure" %in% names(.data)) {
+      lat_vals <- sort(unique(stats::na.omit(as.character(.data$TADA.LatitudeMeasure))))
+    }
+    if ("TADA.ComparableDataIdentifier" %in% names(.data)) {
+      cdi_vals <- sort(unique(stats::na.omit(as.character(.data$TADA.ComparableDataIdentifier))))
+    }
+  }
+  
+  # Write main sheet
+  openxlsx::writeData(
+    wb,
+    "MLSummaryRef",
+    x = MLSummaryRef,
+    startCol = 1,
+    startRow = 1,
+    headerStyle = header_st
+  )
+  
+  openxlsx::setColWidths(
+    wb,
+    "MLSummaryRef",
+    cols = 1:ncol(MLSummaryRef),
+    widths = "auto"
+  )
+  
+  openxlsx::freezePane(
+    wb,
+    "MLSummaryRef",
+    firstActiveRow = 2,
+    firstActiveCol = 4
+  )
+  
+  # Wrap key text columns
+  for (nm in c(
+    "TADA.MonitoringLocationIdentifier",
+    "TADA.MonitoringLocationTypeName",
+    "UniqueSpatialCriteria"
+  )) {
+    if (nm %in% names(MLSummaryRef)) {
+      openxlsx::addStyle(
+        wb,
+        "MLSummaryRef",
+        style = openxlsx::createStyle(wrapText = TRUE),
+        rows = 2:(nrow(MLSummaryRef) + 1),
+        cols = which(names(MLSummaryRef) == nm),
+        gridExpand = TRUE,
+        stack = TRUE
+      )
+    }
+  }
+  
+  # Index helper
+  write_index_col <- function(x, col) {
+    x <- unique(stats::na.omit(x))
+    if (length(x) == 0) return(invisible(NULL))
+    openxlsx::writeData(
+      wb,
+      "Index-MLSummary",
+      x = data.frame(val = x),
+      startCol = col,
+      startRow = 1,
+      colNames = FALSE
+    )
+  }
+  
+  # Index columns
+  write_index_col(ATTAINS_org_ref, 1)
+  write_index_col(cdi_vals, 2)
+  write_index_col(ml_ids, 3)
+  write_index_col(ml_types, 4)
+  write_index_col(ATTAINS_param_ref, 5)
+  write_index_col(ATTAINS_use_ref, 6)
+  write_index_col(unique(stats::na.omit(as.character(MLSummaryRef$ATTAINS.AssessmentUnitIdentifier))), 7)
+  write_index_col(unique(stats::na.omit(as.character(MLSummaryRef$ATTAINS.WaterType))), 8)
+  write_index_col(c("Include", "Exclude"), 9)
+  write_index_col(c("S", "F", "NA"), 10)
+  write_index_col(unique(stats::na.omit(as.character(MLSummaryRef$UniqueSpatialCriteria))), 11)
+  
+  # Validations
+  max_rows <- 1000
+  
+  add_list_validation <- function(sheet_col, idx_col_letter) {
+    if (sheet_col %in% names(MLSummaryRef)) {
+      openxlsx::dataValidation(
+        wb,
+        "MLSummaryRef",
+        cols = which(names(MLSummaryRef) == sheet_col),
+        rows = 2:max_rows,
+        type = "list",
+        value = sprintf(
+          "'Index-MLSummary'!$%s$1:$%s$%d",
+          idx_col_letter,
+          idx_col_letter,
+          max_rows
+        ),
+        allowBlank = TRUE
+      )
+    }
+  }
+  
+  add_list_validation("ATTAINS.OrganizationIdentifier", "A")
+  add_list_validation("TADA.ComparableDataIdentifier", "B")
+  add_list_validation("TADA.MonitoringLocationIdentifier", "C")
+  add_list_validation("TADA.MonitoringLocationTypeName", "D")
+  add_list_validation("ATTAINS.ParameterName", "E")
+  add_list_validation("ATTAINS.UseName", "F")
+  add_list_validation("ATTAINS.AssessmentUnitIdentifier", "G")
+  add_list_validation("ATTAINS.WaterType", "H")
+  add_list_validation("IncludeOrExclude", "I")
+  add_list_validation("SaltFresh", "J")
+  add_list_validation("UniqueSpatialCriteria", "K")
+  
+  # Color formatting like criteria workbook
+  openxlsx::conditionalFormatting(
+    wb,
+    "MLSummaryRef",
+    cols = 1:ncol(MLSummaryRef),
+    rows = 2:(nrow(MLSummaryRef) + 1),
+    type = "notBlanks",
+    style = openxlsx::createStyle(bgFill = pal[8])
+  )
+  
+  openxlsx::conditionalFormatting(
+    wb,
+    "MLSummaryRef",
+    cols = 1:ncol(MLSummaryRef),
+    rows = 2:(nrow(MLSummaryRef) + 1),
+    type = "blanks",
+    style = openxlsx::createStyle(bgFill = pal[13])
+  )
+  
+  # Save
+  save_path <- downloads_path
+  if (!isTRUE(overwrite) && file.exists(downloads_path)) {
+    save_path <- sprintf(
+      "%s_%s.%s",
+      tools::file_path_sans_ext(downloads_path),
+      format(Sys.time(), "%Y%m%d_%H%M%S"),
+      tools::file_ext(downloads_path)
+    )
+  }
+  
+  openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
+  message("File saved to: ", normalizePath(save_path))
+  invisible(save_path)
+}
+
 
 #' Create an ATTAINS AU–ML Crosswalk from WQP Monitoring Location IDs for New Point AUs
 #'

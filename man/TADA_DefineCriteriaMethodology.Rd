@@ -11,6 +11,7 @@ TADA_DefineCriteriaMethodology(
   criteriaMethods = NULL,
   auto_assign = FALSE,
   displayUniqueId = TRUE,
+  excel_show_cols = "recommended",
   excel = FALSE,
   overwrite = FALSE,
   path = NULL
@@ -46,6 +47,13 @@ generated using default assignment through
 \item{displayUniqueId}{Logical. If \code{TRUE}, unique \code{TADA.ComparableDataIdentifier} values
 are shown in the output to define criteria and methodology.}
 
+\item{excel_show_cols}{Character. Controls which columns are visible in the Excel workbook.
+Use \code{"required"}, \code{"recommended"}, or \code{"all"}. Default is \code{"recommended"}.
+When \code{excel_show_cols = "required"}, fewer columns are shown in the workbook depending on
+whether \code{MLSummaryRef} is supplied. When \code{"recommended"} is selected, the workbook shows
+the recommended fields in addition to required fields. When \code{"all"} is selected, all columns
+are shown.}
+
 \item{excel}{A Boolean value that returns an excel spreadsheet if
 excel = TRUE. This spreadsheet is created in the user's downloads folder path.
 If you have any trouble locating the file, please type the following into
@@ -63,7 +71,8 @@ If NULL, the default Downloads folder will be used.}
 }
 \value{
 A list containing three data frames with the (1) criteria and methodology table in TADA format,
-(2) the Data Dictionary table, and (3) the Allowable Values table.
+(2) the Data Dictionary table, and (3) the Allowable Values table. If \code{excel = TRUE},
+an Excel workbook is also written to disk.
 }
 \description{
 Assessment criteria and methodologies used to evaluate water quality vary across the nation.
@@ -90,14 +99,23 @@ ATTAINS.uses <- rExpertQuery::EQ_DomainValues("use_name", api_key = .setEQKey())
 ATTAINS.parameters <- rExpertQuery::EQ_DomainValues("param_name", api_key = .setEQKey())
 ATTAINS.organizations <- rExpertQuery::EQ_DomainValues("org_id", api_key = .setEQKey())
 }
+
+Blank template mode is supported when \code{.data}, \code{MLSummaryRef}, and \code{criteriaMethods}
+are all omitted. In that case, the workbook uses ATTAINS and WQX reference tables to
+populate drop-down values, while leaving characteristic, fraction, and speciation fields
+as free-text inputs.
 }
 \examples{
+# basic harmonization of data frame
+Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT)
+Data_UT_harmonized2 <- TADA_ConvertResultUnits(Data_UT_harmonized)
+
 # empty dataframe with colnames
 blank_criteria <- TADA_DefineCriteriaMethodology()
 
 # criteria table with all unique TADA.ComparableDataIdentifier from WQP data
 UT_criteria_comparables <- TADA_DefineCriteriaMethodology(
-  Data_Nutrients_UT,
+  Data_UT_harmonized2,
   org_id = "UTAHDWQ", excel = TRUE
  )[[1]]
 
@@ -111,7 +129,7 @@ UT_criteria_auto <- TADA_DefineCriteriaMethodology(
 # retrieve criteria table from the TADACommunityHub
 UT_criteria_CommunityHub <- TADA_GetCriteriaFile(org_id = "UTAHDWQ")
 
-# provide and filters a user supplied criteria table using TADACommunityHub file
+# provide and filter a user supplied criteria table using TADACommunityHub file
 # to only relevant param/characteristics in their dataframe
 UT_criteria_user <- TADA_DefineCriteriaMethodology(
   Data_MT_MissoulaCounty,
