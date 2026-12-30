@@ -184,7 +184,6 @@ paramUsesRef_UT3 <- TADA_CreateParamUseRef(
   excel = FALSE
 )
 
-
 }
 \seealso{
 \code{\link[=TADA_CrosswalkWQPATTAINSParam]{TADA_CrosswalkWQPATTAINSParam()}}
