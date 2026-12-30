@@ -2461,7 +2461,6 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #'   excel = FALSE
 #' )
 #'
-#'
 TADA_CreateParamUseRef <- function(
   .data,
   org_id = NULL,
@@ -3084,15 +3083,13 @@ TADA_CreateParamUseRef <- function(
       comment = openxlsx::createComment(
         comment = if (excel_blank) {
           paste0(
-            "ATTAINS.ParameterName uses the full national ATTAINS domain list. ",
-            "ATTAINS.UseName uses the full national ATTAINS prior-use reference. ",
-            "CST.PollutantName and CST.UseName use the full national CST domain list."
+            "ATTAINS.ParameterName drop-down includes the full national ATTAINS domain list. "
           )
         } else if (identical(excel_param_dropdown, "org")) {
           paste0(
             "ATTAINS.ParameterName drop-down values are filtered to parameters previously used by organization(s): ",
             if (is.null(org_id)) "NULL" else paste(org_id, collapse = ", "),
-            ". To review the full national ATTAINS domain list, rerun using the national parameter list option."
+            '. To review the full national ATTAINS domain list, rerun with the input excel_param_dropdown = "org"'
           )
         } else {
           "ATTAINS.ParameterName drop-down values use the full national ATTAINS domain list."
@@ -4561,7 +4558,7 @@ TADA_MLSummary <- function(
   return(out)
 }
 
-
+#' internal function to generate output of TADAMLSummaryRef
 .TADA_ExcelMLSummaryRef <- function(
     MLSummaryRef,
     org_id = NULL,
@@ -4575,42 +4572,9 @@ TADA_MLSummary <- function(
   wb <- openxlsx::createWorkbook()
   
   openxlsx::addWorksheet(wb, "MLSummaryRef")
-  openxlsx::addWorksheet(wb, "Index-MLSummary", visible = FALSE)
   
   header_st <- openxlsx::createStyle(textDecoration = "bold")
   pal <- TADA_ColorPalette()
-  
-  # References
-  load(system.file("extdata", "ATTAINSParamUseOrgRef.rda", package = "EPATADA"))
-  
-  ATTAINS_org_ref <- sort(unique(ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier))
-  ATTAINS_param_ref <- sort(unique(ATTAINSParamUseOrgRef$ATTAINS.ParameterName))
-  ATTAINS_use_ref <- sort(unique(ATTAINSParamUseOrgRef$ATTAINS.UseName))
-  
-  # Use .data for monitoring site and coordinate suggestions if available
-  ml_ids <- character(0)
-  ml_types <- character(0)
-  lon_vals <- character(0)
-  lat_vals <- character(0)
-  cdi_vals <- character(0)
-  
-  if (!is.null(.data)) {
-    if ("TADA.MonitoringLocationIdentifier" %in% names(.data)) {
-      ml_ids <- sort(unique(stats::na.omit(as.character(.data$TADA.MonitoringLocationIdentifier))))
-    }
-    if ("TADA.MonitoringLocationTypeName" %in% names(.data)) {
-      ml_types <- sort(unique(stats::na.omit(as.character(.data$TADA.MonitoringLocationTypeName))))
-    }
-    if ("TADA.LongitudeMeasure" %in% names(.data)) {
-      lon_vals <- sort(unique(stats::na.omit(as.character(.data$TADA.LongitudeMeasure))))
-    }
-    if ("TADA.LatitudeMeasure" %in% names(.data)) {
-      lat_vals <- sort(unique(stats::na.omit(as.character(.data$TADA.LatitudeMeasure))))
-    }
-    if ("TADA.ComparableDataIdentifier" %in% names(.data)) {
-      cdi_vals <- sort(unique(stats::na.omit(as.character(.data$TADA.ComparableDataIdentifier))))
-    }
-  }
   
   # Write main sheet
   openxlsx::writeData(
@@ -4655,85 +4619,28 @@ TADA_MLSummary <- function(
     }
   }
   
-  # Index helper
-  write_index_col <- function(x, col) {
-    x <- unique(stats::na.omit(x))
-    if (length(x) == 0) return(invisible(NULL))
-    openxlsx::writeData(
+  # Only apply TADA palette formatting to UniqueSpatialCriteria
+  if ("UniqueSpatialCriteria" %in% names(MLSummaryRef)) {
+    usc_col <- which(names(MLSummaryRef) == "UniqueSpatialCriteria")
+    
+    openxlsx::conditionalFormatting(
       wb,
-      "Index-MLSummary",
-      x = data.frame(val = x),
-      startCol = col,
-      startRow = 1,
-      colNames = FALSE
+      "MLSummaryRef",
+      cols = usc_col,
+      rows = 2:(nrow(MLSummaryRef) + 1),
+      type = "blanks",
+      style = openxlsx::createStyle(bgFill = pal[13])
+    )
+    
+    openxlsx::conditionalFormatting(
+      wb,
+      "MLSummaryRef",
+      cols = usc_col,
+      rows = 2:(nrow(MLSummaryRef) + 1),
+      type = "notBlanks",
+      style = openxlsx::createStyle(bgFill = pal[8])
     )
   }
-  
-  # Index columns
-  write_index_col(ATTAINS_org_ref, 1)
-  write_index_col(cdi_vals, 2)
-  write_index_col(ml_ids, 3)
-  write_index_col(ml_types, 4)
-  write_index_col(ATTAINS_param_ref, 5)
-  write_index_col(ATTAINS_use_ref, 6)
-  write_index_col(unique(stats::na.omit(as.character(MLSummaryRef$ATTAINS.AssessmentUnitIdentifier))), 7)
-  write_index_col(unique(stats::na.omit(as.character(MLSummaryRef$ATTAINS.WaterType))), 8)
-  write_index_col(c("Include", "Exclude"), 9)
-  write_index_col(c("S", "F", "NA"), 10)
-  write_index_col(unique(stats::na.omit(as.character(MLSummaryRef$UniqueSpatialCriteria))), 11)
-  
-  # Validations
-  max_rows <- 1000
-  
-  add_list_validation <- function(sheet_col, idx_col_letter) {
-    if (sheet_col %in% names(MLSummaryRef)) {
-      openxlsx::dataValidation(
-        wb,
-        "MLSummaryRef",
-        cols = which(names(MLSummaryRef) == sheet_col),
-        rows = 2:max_rows,
-        type = "list",
-        value = sprintf(
-          "'Index-MLSummary'!$%s$1:$%s$%d",
-          idx_col_letter,
-          idx_col_letter,
-          max_rows
-        ),
-        allowBlank = TRUE
-      )
-    }
-  }
-  
-  add_list_validation("ATTAINS.OrganizationIdentifier", "A")
-  add_list_validation("TADA.ComparableDataIdentifier", "B")
-  add_list_validation("TADA.MonitoringLocationIdentifier", "C")
-  add_list_validation("TADA.MonitoringLocationTypeName", "D")
-  add_list_validation("ATTAINS.ParameterName", "E")
-  add_list_validation("ATTAINS.UseName", "F")
-  add_list_validation("ATTAINS.AssessmentUnitIdentifier", "G")
-  add_list_validation("ATTAINS.WaterType", "H")
-  add_list_validation("IncludeOrExclude", "I")
-  add_list_validation("SaltFresh", "J")
-  add_list_validation("UniqueSpatialCriteria", "K")
-  
-  # Color formatting like criteria workbook
-  openxlsx::conditionalFormatting(
-    wb,
-    "MLSummaryRef",
-    cols = 1:ncol(MLSummaryRef),
-    rows = 2:(nrow(MLSummaryRef) + 1),
-    type = "notBlanks",
-    style = openxlsx::createStyle(bgFill = pal[8])
-  )
-  
-  openxlsx::conditionalFormatting(
-    wb,
-    "MLSummaryRef",
-    cols = 1:ncol(MLSummaryRef),
-    rows = 2:(nrow(MLSummaryRef) + 1),
-    type = "blanks",
-    style = openxlsx::createStyle(bgFill = pal[13])
-  )
   
   # Save
   save_path <- downloads_path
