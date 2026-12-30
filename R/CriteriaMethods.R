@@ -120,16 +120,16 @@
 #'  )[[1]]
 #'
 TADA_DefineCriteriaMethodology <- function(
-    .data,
-    org_id = NULL,
-    MLSummaryRef = NULL,
-    criteriaMethods = NULL,
-    auto_assign = FALSE,
-    displayUniqueId = TRUE,
-    excel_show_cols = "recommended",
-    excel = FALSE,
-    overwrite = FALSE,
-    path = NULL
+  .data,
+  org_id = NULL,
+  MLSummaryRef = NULL,
+  criteriaMethods = NULL,
+  auto_assign = FALSE,
+  displayUniqueId = TRUE,
+  excel_show_cols = "recommended",
+  excel = FALSE,
+  overwrite = FALSE,
+  path = NULL
 ) {
   # ------------------------------------------------------------
   # Setup / paths / blank-mode flag
@@ -138,14 +138,14 @@ TADA_DefineCriteriaMethodology <- function(
     "CriteriaMethodology.xlsx",
     path = path
   )
-  
+
   if (!excel_show_cols %in% c("required", "recommended", "all")) {
     stop(
       "TADA_DefineCriteriaMethodology: 'excel_show_cols' must be one of ",
       "'required', 'recommended', or 'all'."
     )
   }
-  
+
   desired_cols <- c(
     "ATTAINS.OrganizationIdentifier",
     "ATTAINS.ParameterName",
@@ -201,14 +201,16 @@ TADA_DefineCriteriaMethodology <- function(
     "MinEqMagnitude",
     "MaxEqMagnitude"
   )
-  
+
   blank_criteria <- TADA_CorrectColType(setNames(
     data.frame(matrix(ncol = length(desired_cols), nrow = 0)),
     desired_cols
   ))
-  
-  blank_mode <- missing(.data) && is.null(MLSummaryRef) && is.null(criteriaMethods)
-  
+
+  blank_mode <- missing(.data) &&
+    is.null(MLSummaryRef) &&
+    is.null(criteriaMethods)
+
   # ------------------------------------------------------------
   # Blank template mode
   # ------------------------------------------------------------
@@ -216,11 +218,11 @@ TADA_DefineCriteriaMethodology <- function(
     message(
       "All arguments are blank, returning an empty dataframe with column names only."
     )
-    
+
     tmp_xlsx <- tempfile(fileext = ".xlsx")
     on.exit(unlink(tmp_xlsx), add = TRUE)
     .TADA_CriteriaDataDictionary(tmp_xlsx)
-    
+
     if (isTRUE(excel)) {
       .TADA_ExcelCriteriaMethodology(
         DefineCriteriaMethodology = blank_criteria,
@@ -234,7 +236,7 @@ TADA_DefineCriteriaMethodology <- function(
         displayUniqueId = displayUniqueId
       )
     }
-    
+
     return(list(
       DefineCriteriaMethodology = blank_criteria,
       DataDictionary = openxlsx::read.xlsx(
@@ -249,7 +251,7 @@ TADA_DefineCriteriaMethodology <- function(
       )
     ))
   }
-  
+
   # ------------------------------------------------------------
   # Validate required .data columns
   # ------------------------------------------------------------
@@ -260,7 +262,7 @@ TADA_DefineCriteriaMethodology <- function(
     "TADA.MethodSpeciationName",
     "TADA.ResultMeasure.MeasureUnitCode"
   )
-  
+
   missing_data_cols <- setdiff(required_data_cols, names(.data))
   if (length(missing_data_cols) > 0) {
     stop(
@@ -268,40 +270,40 @@ TADA_DefineCriteriaMethodology <- function(
       paste(missing_data_cols, collapse = ", ")
     )
   }
-  
+
   # ------------------------------------------------------------
   # Validate arguments
   # ------------------------------------------------------------
   if (!is.logical(auto_assign)) {
     stop("TADA_DefineCriteriaMethodology: auto_assign must be TRUE/FALSE.")
   }
-  
+
   if (is.null(org_id)) {
     org_id <- character(0)
   }
-  
+
   if (!is.null(criteriaMethods) && !is.null(MLSummaryRef)) {
     stop(
       "TADA_DefineCriteriaMethodology: only one of MLSummaryRef or criteriaMethods is allowed as an input."
     )
   }
-  
+
   if (!is.null(criteriaMethods) && isTRUE(auto_assign)) {
     stop(
       "TADA_DefineCriteriaMethodology: criteriaMethods and auto_assign = TRUE are not valid together."
     )
   }
-  
+
   # ------------------------------------------------------------
   # 1) Build blank criteria with unique comparable identifiers
   # ------------------------------------------------------------
   unique_chars <- .data |>
     dplyr::select(TADA.ComparableDataIdentifier, TADA.CharacteristicName) |>
     dplyr::distinct()
-  
+
   unique_chars <- unique_chars |>
     tidyr::crossing(ATTAINS.OrganizationIdentifier = org_id)
-  
+
   # ------------------------------------------------------------
   # 2) If auto_assign = TRUE, build MLSummaryRef with CST-based summary
   # ------------------------------------------------------------
@@ -311,7 +313,7 @@ TADA_DefineCriteriaMethodology <- function(
       message(paste0(
         "TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected but no MLSummaryRef. Generating TADA_MLSummary with default assignment."
       ))
-      
+
       # default, runs all reference tables with no user edits
       message(paste0(
         "TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected. Running TADA_CrosswalkWQPATTAINSParam with default assignment."
@@ -325,7 +327,7 @@ TADA_DefineCriteriaMethodology <- function(
           overwrite = overwrite
         )
       )
-      
+
       message(paste0(
         "TADA_DefineCriteriaMethodology: auto_assign = TRUE was selected. Running TADA_CrosswalkCSTATTAINSUses with default assignment."
       ))
@@ -337,7 +339,7 @@ TADA_DefineCriteriaMethodology <- function(
           overwrite = FALSE
         )
       )
-      
+
       suppressWarnings(
         TADA_usesParamRef <- TADA_CreateParamUseRef(
           .data,
@@ -347,7 +349,7 @@ TADA_DefineCriteriaMethodology <- function(
           overwrite = FALSE
         )
       )
-      
+
       suppressMessages(
         MLSummaryRef <- TADA_MLSummary(
           .data,
@@ -359,16 +361,20 @@ TADA_DefineCriteriaMethodology <- function(
       )
     }
   }
-  
+
   # ------------------------------------------------------------
   # 3) If MLSummaryRef contains CST.PollutantName, enrich with CST data
   # ------------------------------------------------------------
   if (!is.null(MLSummaryRef) && "CST.PollutantName" %in% names(MLSummaryRef)) {
     ATTAINSOrgToCSTEntityRef <- utils::read.csv(
-      system.file("extdata", "ATTAINSOrgToCSTEntityRef.csv", package = "EPATADA"),
+      system.file(
+        "extdata",
+        "ATTAINSOrgToCSTEntityRef.csv",
+        package = "EPATADA"
+      ),
       stringsAsFactors = FALSE
     )
-    
+
     internal_path <- system.file(
       "extdata",
       "cst-workbook.xlsx",
@@ -380,28 +386,41 @@ TADA_DefineCriteriaMethodology <- function(
         "Please add this file to the EPATADA package."
       )
     }
-    
-    CriteriaSearchToolRef <- .tada_cst_read_sheet(internal_path, target = "criteria")
-    CriteriaSearchToolRef_Legend <- .tada_cst_read_sheet(internal_path, target = "legend")
-    CriteriaSearchToolRef_Sources <- .tada_cst_read_sheet(internal_path, target = "sources")
-    
+
+    CriteriaSearchToolRef <- .tada_cst_read_sheet(
+      internal_path,
+      target = "criteria"
+    )
+    CriteriaSearchToolRef_Legend <- .tada_cst_read_sheet(
+      internal_path,
+      target = "legend"
+    )
+    CriteriaSearchToolRef_Sources <- .tada_cst_read_sheet(
+      internal_path,
+      target = "sources"
+    )
+
     if (is.null(CriteriaSearchToolRef)) {
       stop(
         "Failed to read 'Criteria' sheet from internal CST workbook at: ",
         internal_path
       )
     }
-    
+
     CriteriaSearchToolRef <- .tada_cst_prepare_table(CriteriaSearchToolRef)
-    CriteriaSearchToolRef_Legend <- .tada_cst_prepare_table(CriteriaSearchToolRef_Legend)
-    CriteriaSearchToolRef_Sources <- .tada_cst_prepare_table(CriteriaSearchToolRef_Sources)
-    
+    CriteriaSearchToolRef_Legend <- .tada_cst_prepare_table(
+      CriteriaSearchToolRef_Legend
+    )
+    CriteriaSearchToolRef_Sources <- .tada_cst_prepare_table(
+      CriteriaSearchToolRef_Sources
+    )
+
     CriteriaSearchToolRef <- CriteriaSearchToolRef |>
       dplyr::mutate(
         UNIT_NAME = stringr::str_replace_all(UNIT_NAME, "\u00B5", "u"),
         dplyr::across(where(is.character), toupper)
       )
-    
+
     cst_updated <- CriteriaSearchToolRef |>
       dplyr::left_join(ATTAINSOrgToCSTEntityRef, by = "ENTITY_ABBR") |>
       dplyr::left_join(
@@ -429,14 +448,18 @@ TADA_DefineCriteriaMethodology <- function(
         CST.PollutantName = toupper(POLLUTANT_NAME),
         CST.UseName = toupper(USE_CLASS_NAME_LOCATION_ETC)
       )
-    
+
     MLSummaryRef <- MLSummaryRef |>
       dplyr::left_join(
         cst_updated,
-        by = c("CST.PollutantName", "CST.UseName", "ATTAINS.OrganizationIdentifier")
+        by = c(
+          "CST.PollutantName",
+          "CST.UseName",
+          "ATTAINS.OrganizationIdentifier"
+        )
       )
   }
-  
+
   # ------------------------------------------------------------
   # 4) Build DefineCriteriaMethodology from MLSummaryRef or blank criteria
   # ------------------------------------------------------------
@@ -444,7 +467,7 @@ TADA_DefineCriteriaMethodology <- function(
     if (!is.data.frame(MLSummaryRef)) {
       stop("TADA_DefineCriteriaMethodology: MLSummaryRef must be a data frame.")
     }
-    
+
     required_mlsummary_cols <- c(
       "TADA.ComparableDataIdentifier",
       "ATTAINS.OrganizationIdentifier",
@@ -453,35 +476,47 @@ TADA_DefineCriteriaMethodology <- function(
       "IncludeOrExclude",
       "Flag.UseInput"
     )
-    
-    missing_mlsummary_cols <- setdiff(required_mlsummary_cols, names(MLSummaryRef))
+
+    missing_mlsummary_cols <- setdiff(
+      required_mlsummary_cols,
+      names(MLSummaryRef)
+    )
     if (length(missing_mlsummary_cols) > 0) {
       stop(
         "TADA_DefineCriteriaMethodology: MLSummaryRef is missing required columns: ",
         paste(missing_mlsummary_cols, collapse = ", ")
       )
     }
-    
-    optional_cols <- c("ATTAINS.WaterType", "SaltFresh", "DepthCategory", "UniqueSpatialCriteria")
+
+    optional_cols <- c(
+      "ATTAINS.WaterType",
+      "SaltFresh",
+      "DepthCategory",
+      "UniqueSpatialCriteria"
+    )
     for (col in optional_cols) {
       if (!col %in% names(MLSummaryRef)) {
         MLSummaryRef[[col]] <- NA_character_
       }
     }
-    
+
     MLSummaryRef <- TADA_CorrectColType(MLSummaryRef)
-    
-    join_cols <- c("ATTAINS.OrganizationIdentifier", "TADA.ComparableDataIdentifier")
+
+    join_cols <- c(
+      "ATTAINS.OrganizationIdentifier",
+      "TADA.ComparableDataIdentifier"
+    )
     if (
-      "TADA.CharacteristicName" %in% names(MLSummaryRef) &&
-      "TADA.CharacteristicName" %in% names(unique_chars)
+      "TADA.CharacteristicName" %in%
+        names(MLSummaryRef) &&
+        "TADA.CharacteristicName" %in% names(unique_chars)
     ) {
       join_cols <- c(join_cols, "TADA.CharacteristicName")
     }
-    
+
     MLSummaryRef <- MLSummaryRef |>
       dplyr::distinct(dplyr::across(dplyr::all_of(join_cols)), .keep_all = TRUE)
-    
+
     DefineCriteriaMethodology <- MLSummaryRef |>
       dplyr::right_join(
         unique_chars,
@@ -494,7 +529,7 @@ TADA_DefineCriteriaMethodology <- function(
     DefineCriteriaMethodology <- unique_chars |>
       dplyr::bind_rows(blank_criteria)
   }
-  
+
   # ------------------------------------------------------------
   # 5) If criteriaMethods is supplied, merge it in and prioritize
   # ------------------------------------------------------------
@@ -502,19 +537,24 @@ TADA_DefineCriteriaMethodology <- function(
     if (!"TADA.ComparableDataIdentifier" %in% names(criteriaMethods)) {
       criteriaMethods$TADA.ComparableDataIdentifier <- NA_character_
     }
-    
+
     missing_cols <- setdiff(desired_cols, names(criteriaMethods))
     if (length(missing_cols) > 0) {
       for (col in missing_cols) {
         criteriaMethods[[col]] <- NA
       }
     }
-    
+
     criteriaMethods2 <- criteriaMethods |>
       TADA_CorrectColType() |>
-      dplyr::select(dplyr::any_of(c(desired_cols, "CST.PollutantName", "CST.UseName", "CST.SourceLink"))) |>
+      dplyr::select(dplyr::any_of(c(
+        desired_cols,
+        "CST.PollutantName",
+        "CST.UseName",
+        "CST.SourceLink"
+      ))) |>
       dplyr::distinct()
-    
+
     criteriaMethods2 <- criteriaMethods |>
       dplyr::right_join(
         .data,
@@ -524,21 +564,24 @@ TADA_DefineCriteriaMethodology <- function(
       ) |>
       dplyr::mutate(
         Flag.UserSuppliedCriteriaMatch = dplyr::case_when(
-          !TADA.CharacteristicName %in% unique(criteriaMethods$TADA.CharacteristicName) ~
-            "Suspect: Characteristic not found in criteria table.",
+          !TADA.CharacteristicName %in%
+            unique(
+              criteriaMethods$TADA.CharacteristicName
+            ) ~ "Suspect: Characteristic not found in criteria table.",
           !is.na(TADA.ResultSampleFractionText.crit) &
             !is.na(TADA.MethodSpeciationName.crit) &
-            (TADA.ResultSampleFractionText.data != TADA.ResultSampleFractionText.crit |
-               TADA.MethodSpeciationName.data != TADA.MethodSpeciationName.crit) ~
-            "Suspect: Your Criteria Table's fraction and speciation does not match your WQP data for this characteristic name",
+            (TADA.ResultSampleFractionText.data !=
+              TADA.ResultSampleFractionText.crit |
+              TADA.MethodSpeciationName.data !=
+                TADA.MethodSpeciationName.crit) ~ "Suspect: Your Criteria Table's fraction and speciation does not match your WQP data for this characteristic name",
           !is.na(TADA.ResultSampleFractionText.crit) &
             is.na(TADA.MethodSpeciationName.crit) &
-            TADA.ResultSampleFractionText.data != TADA.ResultSampleFractionText.crit ~
-            "Suspect: Your Criteria Table's fraction does not match your WQP data for this characteristic name",
+            TADA.ResultSampleFractionText.data !=
+              TADA.ResultSampleFractionText.crit ~ "Suspect: Your Criteria Table's fraction does not match your WQP data for this characteristic name",
           is.na(TADA.ResultSampleFractionText.crit) &
             !is.na(TADA.MethodSpeciationName.crit) &
-            TADA.MethodSpeciationName.data != TADA.MethodSpeciationName.crit ~
-            "Suspect: Your Criteria Table's speciation does not match your WQP data for this characteristic name",
+            TADA.MethodSpeciationName.data !=
+              TADA.MethodSpeciationName.crit ~ "Suspect: Your Criteria Table's speciation does not match your WQP data for this characteristic name",
           TRUE ~ "Pass: Matched criteria combination"
         ),
         TADA.ResultSampleFractionText = TADA.ResultSampleFractionText.crit,
@@ -553,7 +596,7 @@ TADA_DefineCriteriaMethodology <- function(
         "Flag.UserSuppliedCriteriaMatch"
       ))) |>
       dplyr::distinct()
-    
+
     DefineCriteriaMethodology <- criteriaMethods2 |>
       TADA_CorrectColType() |>
       dplyr::bind_rows(blank_criteria) |>
@@ -572,30 +615,31 @@ TADA_DefineCriteriaMethodology <- function(
       ))) |>
       dplyr::distinct()
   }
-  
+
   # ------------------------------------------------------------
   # 6) Final cleanup
   # ------------------------------------------------------------
   if (
-    "CST.PollutantName" %in% names(DefineCriteriaMethodology) &&
-    any(
-      DefineCriteriaMethodology$CST.PollutantName %in%
-      c("PH VARIATION", "TEMPERATURE RISE ABOVE AMBIENT"),
-      na.rm = TRUE
-    )
+    "CST.PollutantName" %in%
+      names(DefineCriteriaMethodology) &&
+      any(
+        DefineCriteriaMethodology$CST.PollutantName %in%
+          c("PH VARIATION", "TEMPERATURE RISE ABOVE AMBIENT"),
+        na.rm = TRUE
+      )
   ) {
     message(paste(
       "TADA_DefineCriteriaMethodology: removing any instances where CST Pollutant names are 'PH VARIATION', 'TEMPERATURE RISE ABOVE AMBIENT'.",
       "TADA functions cannot currently handle analysis for these instances."
     ))
-    
+
     DefineCriteriaMethodology <- DefineCriteriaMethodology |>
       dplyr::filter(
         !CST.PollutantName %in%
           c("PH VARIATION", "TEMPERATURE RISE ABOVE AMBIENT")
       )
   }
-  
+
   DefineCriteriaMethodology <- .TADA_Criteria_Convert_Unit(
     .data,
     DefineCriteriaMethodology = DefineCriteriaMethodology
@@ -609,13 +653,13 @@ TADA_DefineCriteriaMethodology <- function(
     ))) |>
     dplyr::distinct() |>
     TADA_CorrectColType()
-  
+
   if (isFALSE(displayUniqueId)) {
     DefineCriteriaMethodology <- DefineCriteriaMethodology |>
       dplyr::mutate(TADA.ComparableDataIdentifier = NA_character_) |>
       dplyr::distinct()
   }
-  
+
   # ------------------------------------------------------------
   # 7) Excel export
   # ------------------------------------------------------------
@@ -633,15 +677,15 @@ TADA_DefineCriteriaMethodology <- function(
       MLSummaryRef = MLSummaryRef
     )
   }
-  
+
   DefineCriteriaMethodology <- suppressWarnings(TADA_CorrectColType(
     DefineCriteriaMethodology
   ))
-  
+
   tmp_xlsx <- tempfile(fileext = ".xlsx")
   on.exit(unlink(tmp_xlsx), add = TRUE)
   .TADA_CriteriaDataDictionary(tmp_xlsx)
-  
+
   return(list(
     DefineCriteriaMethodology = DefineCriteriaMethodology,
     DataDictionary = openxlsx::read.xlsx(
@@ -660,58 +704,64 @@ TADA_DefineCriteriaMethodology <- function(
 
 #' internal function to generate the TADA criteria and methodology table
 .TADA_ExcelCriteriaMethodology <- function(
-    DefineCriteriaMethodology,
-    org_id = NULL,
-    overwrite = FALSE,
-    filename = "CriteriaMethodology.xlsx",
-    path = NULL,
-    excel_blank = FALSE,
-    excel_show_cols = "recommended",
-    .data = NULL,
-    displayUniqueId = TRUE,
-    MLSummaryRef = NULL
+  DefineCriteriaMethodology,
+  org_id = NULL,
+  overwrite = FALSE,
+  filename = "CriteriaMethodology.xlsx",
+  path = NULL,
+  excel_blank = FALSE,
+  excel_show_cols = "recommended",
+  .data = NULL,
+  displayUniqueId = TRUE,
+  MLSummaryRef = NULL
 ) {
   downloads_path <- .TADA_get_downloads_path(filename, path = path)
   wb <- openxlsx::createWorkbook()
-  
+
   openxlsx::addWorksheet(wb, "DefineCriteriaMethodology")
   openxlsx::addWorksheet(wb, "Index-Criteria", visible = FALSE)
-  
+
   header_st <- openxlsx::createStyle(textDecoration = "bold")
   pal <- TADA_ColorPalette()
-  
+
   # ------------------------------------------------------------
   # Reference data
   # ------------------------------------------------------------
   load(system.file("extdata", "ATTAINSParamUseOrgRef.rda", package = "EPATADA"))
-  
+
   ATTAINSOrgToCSTEntityRef <- utils::read.csv(
     system.file("extdata", "ATTAINSOrgToCSTEntityRef.csv", package = "EPATADA"),
     stringsAsFactors = FALSE
   )
-  
+
   # Blank template references
   if (excel_blank) {
-    load(system.file("extdata", "WQXCharacteristicRef.rda", package = "EPATADA"))
+    load(system.file(
+      "extdata",
+      "WQXCharacteristicRef.rda",
+      package = "EPATADA"
+    ))
     load(system.file("extdata", "WQXunitRef.rda", package = "EPATADA"))
-    
+
     wqx_char_obj_name <- ls()[grepl("WQXCharacteristicRef", ls())][1]
     wqx_unit_obj_name <- ls()[grepl("WQXunitRef", ls())][1]
-    
+
     if (is.na(wqx_char_obj_name) || length(wqx_char_obj_name) == 0) {
-      stop("Could not find WQXCharacteristicRef object after loading WQXCharacteristicRef.rda.")
+      stop(
+        "Could not find WQXCharacteristicRef object after loading WQXCharacteristicRef.rda."
+      )
     }
     if (is.na(wqx_unit_obj_name) || length(wqx_unit_obj_name) == 0) {
       stop("Could not find WQXunitRef object after loading WQXunitRef.rda.")
     }
-    
+
     WQXCharacteristicRef <- get(wqx_char_obj_name)
     WQXunitRef <- get(wqx_unit_obj_name)
-    
+
     ATTAINSParamRef <- ATTAINSParamUseOrgRef |>
       dplyr::distinct(ATTAINS.ParameterName) |>
       dplyr::arrange(ATTAINS.ParameterName)
-    
+
     ATTAINSUseRef <- ATTAINSParamUseOrgRef |>
       dplyr::distinct(ATTAINS.UseName) |>
       dplyr::arrange(ATTAINS.UseName)
@@ -720,16 +770,16 @@ TADA_DefineCriteriaMethodology <- function(
       dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
       dplyr::distinct(ATTAINS.ParameterName) |>
       dplyr::arrange(ATTAINS.ParameterName)
-    
+
     ATTAINSUseRef <- ATTAINSParamUseOrgRef |>
       dplyr::filter(ATTAINS.OrganizationIdentifier %in% org_id) |>
       dplyr::distinct(ATTAINS.UseName) |>
       dplyr::arrange(ATTAINS.UseName)
-    
+
     WQXCharacteristicRef <- NULL
     WQXunitRef <- NULL
   }
-  
+
   # Safe helpers for optional .data / MLSummaryRef content
   get_unique_or_empty <- function(x, nm) {
     if (!is.null(x) && nm %in% names(x)) {
@@ -738,10 +788,13 @@ TADA_DefineCriteriaMethodology <- function(
       character(0)
     }
   }
-  
+
   wqx_units <- get_unique_or_empty(.data, "TADA.ResultMeasure.MeasureUnitCode")
-  unique_spatial_criteria <- get_unique_or_empty(MLSummaryRef, "UniqueSpatialCriteria")
-  
+  unique_spatial_criteria <- get_unique_or_empty(
+    MLSummaryRef,
+    "UniqueSpatialCriteria"
+  )
+
   # ------------------------------------------------------------
   # Write workbook main sheet
   # ------------------------------------------------------------
@@ -751,21 +804,21 @@ TADA_DefineCriteriaMethodology <- function(
     DefineCriteriaMethodology,
     headerStyle = header_st
   )
-  
+
   openxlsx::setColWidths(
     wb,
     "DefineCriteriaMethodology",
     cols = 1:ncol(DefineCriteriaMethodology),
     widths = "auto"
   )
-  
+
   openxlsx::freezePane(
     wb,
     "DefineCriteriaMethodology",
     firstActiveRow = 2,
     firstActiveCol = 4
   )
-  
+
   # Wrap long text columns
   for (nm in c("Notes", "Links", "EquationFormula")) {
     if (nm %in% names(DefineCriteriaMethodology)) {
@@ -780,13 +833,15 @@ TADA_DefineCriteriaMethodology <- function(
       )
     }
   }
-  
+
   # ------------------------------------------------------------
   # Index-Criteria sheet helpers
   # ------------------------------------------------------------
   write_index_col <- function(x, col) {
     x <- unique(stats::na.omit(x))
-    if (length(x) == 0) return(invisible(NULL))
+    if (length(x) == 0) {
+      return(invisible(NULL))
+    }
     openxlsx::writeData(
       wb,
       "Index-Criteria",
@@ -796,21 +851,30 @@ TADA_DefineCriteriaMethodology <- function(
       colNames = FALSE
     )
   }
-  
+
   # ------------------------------------------------------------
   # Populate index columns
   # ------------------------------------------------------------
-  write_index_col(c("USEPA", unique(ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier)), 1)
+  write_index_col(
+    c("USEPA", unique(ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier)),
+    1
+  )
   write_index_col(ATTAINSParamRef$ATTAINS.ParameterName, 2)
   write_index_col(ATTAINSUseRef$ATTAINS.UseName, 3)
-  
+
   # characteristic/fraction/speciation remain free text in blank mode,
   # but are still used in non-blank mode if already present
-  write_index_col(get_unique_or_empty(.data, "TADA.ComparableDataIdentifier"), 4)
+  write_index_col(
+    get_unique_or_empty(.data, "TADA.ComparableDataIdentifier"),
+    4
+  )
   write_index_col(get_unique_or_empty(.data, "TADA.CharacteristicName"), 5)
-  write_index_col(get_unique_or_empty(.data, "TADA.ResultSampleFractionText"), 6)
+  write_index_col(
+    get_unique_or_empty(.data, "TADA.ResultSampleFractionText"),
+    6
+  )
   write_index_col(get_unique_or_empty(.data, "TADA.MethodSpeciationName"), 7)
-  
+
   if (excel_blank) {
     if ("CharacteristicName" %in% names(WQXCharacteristicRef)) {
       write_index_col(WQXCharacteristicRef$CharacteristicName, 8)
@@ -818,18 +882,21 @@ TADA_DefineCriteriaMethodology <- function(
   } else {
     write_index_col(unique(ATTAINSOrgToCSTEntityRef$ENTITY_ABBR), 8)
   }
-  
+
   write_index_col(unique(ATTAINSOrgToCSTEntityRef$ENTITY_ABBR), 9)
   write_index_col(unique(ATTAINSParamUseOrgRef$ATTAINS.WaterType), 10)
   write_index_col(c("S", "F", "NA"), 11)
-  write_index_col(c("No depth info", "Epilimnion-surface", "Surface", "Bottom", "Middle"), 12)
+  write_index_col(
+    c("No depth info", "Epilimnion-surface", "Surface", "Bottom", "Middle"),
+    12
+  )
   write_index_col(c("NA", unique(unique_spatial_criteria)), 13)
   write_index_col(c("A", "C", "NA"), 14)
   write_index_col(c("Yes", "No", "NA"), 15)
-  
+
   write_index_col(ATTAINSParamRef$ATTAINS.ParameterName, 16)
   write_index_col(ATTAINSUseRef$ATTAINS.UseName, 17)
-  
+
   if (excel_blank) {
     if ("Code" %in% names(WQXunitRef)) {
       write_index_col(WQXunitRef$Code, 18)
@@ -839,58 +906,70 @@ TADA_DefineCriteriaMethodology <- function(
   } else {
     write_index_col(wqx_units, 18)
   }
-  
+
   write_index_col(c("n-hour", "n-day", "n-week", "n-month", "n-quarter"), 19)
-  write_index_col(c(
-    "arithmetic mean",
-    "arithmetic median",
-    "arithmetic max",
-    "arithmetic min",
-    "arithmetic extremes",
-    "geometric mean",
-    "rolling geometric mean",
-    "rolling arithmetic mean",
-    "mean of daily minima",
-    "mean of daily maxima"
-  ), 20)
+  write_index_col(
+    c(
+      "arithmetic mean",
+      "arithmetic median",
+      "arithmetic max",
+      "arithmetic min",
+      "arithmetic extremes",
+      "geometric mean",
+      "rolling geometric mean",
+      "rolling arithmetic mean",
+      "mean of daily minima",
+      "mean of daily maxima"
+    ),
+    20
+  )
   write_index_col(c("NA"), 21)
-  write_index_col(c(
-    "Percent of samples not meeting",
-    "percentile",
-    "n-samples in 3 years",
-    "n-samples in 4 years",
-    "n-samples in 5 years",
-    "binomial test",
-    "NumberNotMeeting"
-  ), 22)
+  write_index_col(
+    c(
+      "Percent of samples not meeting",
+      "percentile",
+      "n-samples in 3 years",
+      "n-samples in 4 years",
+      "n-samples in 5 years",
+      "binomial test",
+      "NumberNotMeeting"
+    ),
+    22
+  )
   write_index_col(c("NA"), 23)
   write_index_col(c("NA"), 24)
   write_index_col(c("NA"), 25)
   write_index_col(c("NA"), 26)
   write_index_col(c("NA"), 27)
-  write_index_col(c(
-    "Seasonal",
-    "Annual",
-    "Semi-Annual",
-    "Quarterly",
-    "Monthly",
-    "Bi-weekly",
-    "Weekly",
-    "10 days",
-    "NA"
-  ), 28)
+  write_index_col(
+    c(
+      "Seasonal",
+      "Annual",
+      "Semi-Annual",
+      "Quarterly",
+      "Monthly",
+      "Bi-weekly",
+      "Weekly",
+      "10 days",
+      "NA"
+    ),
+    28
+  )
   write_index_col(c("NA"), 29)
   write_index_col(c("NA"), 30)
-  write_index_col(c("Hardness", "pH", "pH and Temperature", "pH and Hardness"), 31)
+  write_index_col(
+    c("Hardness", "pH", "pH and Temperature", "pH and Hardness"),
+    31
+  )
   write_index_col(c("NA"), 32)
   write_index_col(c("Above", "Below", "NA"), 33)
   write_index_col(c("Min Multiplier", "Max Exponent", "Overall"), 34)
-  
+
   # ------------------------------------------------------------
   # Validations
   # ------------------------------------------------------------
   max_rows <- 1000
-  
+
   add_list_validation <- function(sheet_col, idx_col_letter) {
     if (sheet_col %in% names(DefineCriteriaMethodology)) {
       openxlsx::dataValidation(
@@ -909,7 +988,7 @@ TADA_DefineCriteriaMethodology <- function(
       )
     }
   }
-  
+
   # Always valid dropdowns
   add_list_validation("ATTAINS.OrganizationIdentifier", "A")
   add_list_validation("ATTAINS.ParameterName", "P")
@@ -927,7 +1006,7 @@ TADA_DefineCriteriaMethodology <- function(
   add_list_validation("EquationType", "AE")
   add_list_validation("pHDirection", "AG")
   add_list_validation("AmmoniaEqType", "AH")
-  
+
   # Blank template: keep char/fraction/speciation/comparable id free text
   if (!excel_blank) {
     add_list_validation("TADA.ComparableDataIdentifier", "D")
@@ -935,7 +1014,7 @@ TADA_DefineCriteriaMethodology <- function(
     add_list_validation("TADA.ResultSampleFractionText", "F")
     add_list_validation("TADA.MethodSpeciationName", "G")
   }
-  
+
   # ------------------------------------------------------------
   # Styling
   # ------------------------------------------------------------
@@ -947,7 +1026,7 @@ TADA_DefineCriteriaMethodology <- function(
     type = "notBlanks",
     style = openxlsx::createStyle(bgFill = pal[8])
   )
-  
+
   openxlsx::conditionalFormatting(
     wb,
     "DefineCriteriaMethodology",
@@ -956,7 +1035,7 @@ TADA_DefineCriteriaMethodology <- function(
     type = "blanks",
     style = openxlsx::createStyle(bgFill = pal[13])
   )
-  
+
   if (ncol(DefineCriteriaMethodology) >= 22) {
     openxlsx::groupColumns(
       wb,
@@ -966,19 +1045,19 @@ TADA_DefineCriteriaMethodology <- function(
       level = -1
     )
   }
-  
+
   # ------------------------------------------------------------
   # Hide columns based on excel_show_cols
   # ------------------------------------------------------------
   excel_show_cols <- tolower(excel_show_cols)
-  
+
   if (!excel_show_cols %in% c("required", "recommended", "all")) {
     stop(
       "TADA_ExcelCriteriaMethodology: 'excel_show_cols' must be one of ",
       "'required', 'recommended', or 'all'."
     )
   }
-  
+
   visible_cols <- if (excel_show_cols == "required") {
     if (is.null(MLSummaryRef)) {
       c(
@@ -1045,9 +1124,9 @@ TADA_DefineCriteriaMethodology <- function(
   } else {
     names(DefineCriteriaMethodology)
   }
-  
+
   cols_to_hide <- setdiff(names(DefineCriteriaMethodology), visible_cols)
-  
+
   if (length(cols_to_hide) > 0) {
     openxlsx::groupColumns(
       wb,
@@ -1056,7 +1135,7 @@ TADA_DefineCriteriaMethodology <- function(
       hidden = TRUE
     )
   }
-  
+
   # Save workbook
   save_path <- downloads_path
   if (!isTRUE(overwrite) && file.exists(downloads_path)) {
@@ -1067,12 +1146,12 @@ TADA_DefineCriteriaMethodology <- function(
       tools::file_ext(downloads_path)
     )
   }
-  
+
   openxlsx::saveWorkbook(wb, save_path, overwrite = TRUE)
-  
+
   # Add the data dictionary and allowable values sheets to the same workbook
   .TADA_CriteriaDataDictionary(save_path)
-  
+
   message("File saved to: ", normalizePath(save_path))
   invisible(save_path)
 }
