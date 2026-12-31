@@ -4298,16 +4298,28 @@ TADA_MLSummary <- function(
   # ------------------------------------------------------------
   if (
     missing(.data) &&
-      missing(org_id) &&
-      missing(paramUseRef) &&
-      missing(AUMLRef) &&
-      missing(AU_UsesRef) &&
-      missing(MLSummaryRef)
+    missing(org_id) &&
+    missing(paramUseRef) &&
+    missing(AUMLRef) &&
+    missing(AU_UsesRef) &&
+    missing(MLSummaryRef)
   ) {
-    message(
-      "All arguments are blank, returning an empty dataframe with column names only."
-    )
-    return(empty_ref())
+    message("All arguments are blank, returning an empty dataframe with column names only.")
+    out <- empty_ref()
+    
+    if (isTRUE(excel)) {
+      .TADA_ExcelMLSummaryRef(
+        MLSummaryRef = out,
+        org_id = org_id,
+        overwrite = overwrite,
+        filename = "MLSummaryRef.xlsx",
+        path = path,
+        excel_blank = TRUE,
+        .data = out
+      )
+    }
+    
+    return(out)
   }
 
   .data <- as.data.frame(.data)

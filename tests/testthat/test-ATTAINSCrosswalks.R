@@ -112,9 +112,9 @@ testthat::test_that("TADA_CrosswalkCSTWQPATTAINSParam returns all values from a 
   # )
 })
 
-testthat::test_that("Excel file generation works correctly with overwrite = F in TADA_CreateParamUseRef  when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
+testthat::test_that("Excel file generation works correctly with overwrite = F in TADA_CreateParamUseRef when the ParamUsesCrosswalk.xlsx does not exist yet.", {
   # specify downloads path
-  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("ParamUsesCrosswalk.xlsx")
 
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -139,23 +139,12 @@ testthat::test_that("Excel file generation works correctly with overwrite = F in
   # 3. Assertions
   expect_true(file.exists(downloads_path))
 
-  # find the timestamped copy index name
-  idx_pat <- which(grepl("ParamUseMLCrosswalks_", msg, fixed = TRUE))
-
-  # find timestamped path
-  timestamp_path <- gsub("Saved as: ", "", msg[idx_pat])
-
-  # remove time stamped path
-  if (file.exists(timestamp_path)) {
-    file.remove(timestamp_path)
-  }
-
   # Optional: Clean up after test completes
   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
 })
 
 test_that("TADA_MLSummary writes the workbook when paramUseRef is provided", {
-  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("MLSummaryRef.xlsx")
   if (file.exists(downloads_path)) {
     file.remove(downloads_path)
   }
@@ -184,7 +173,7 @@ test_that("TADA_MLSummary writes the workbook when paramUseRef is provided", {
 
 testthat::test_that("Excel file generation works correctly with overwrite = F in TADA_MLSummaryRef when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
-  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("MLSummaryRef.xlsx")
 
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -214,24 +203,13 @@ testthat::test_that("Excel file generation works correctly with overwrite = F in
   # 3. Assertions
   expect_true(file.exists(downloads_path))
 
-  # find the timestamped copy index name
-  idx_pat <- which(grepl("ParamUseMLCrosswalks_", msg, fixed = TRUE))
-
-  # find timestamped path
-  timestamp_path <- gsub("Saved as: ", "", msg[idx_pat])
-
-  # remove time stamped path
-  if (file.exists(timestamp_path)) {
-    file.remove(timestamp_path)
-  }
-
   # Optional: Clean up after test completes
   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
 })
 
 testthat::test_that("Excel file generation works correctly with overwrite = T in TADA_MLSummaryRef when the ParamUseMLCrosswalks.xlsx does not exist yet.", {
   # specify downloads path
-  downloads_path <- .TADA_get_downloads_path("ParamUseMLCrosswalks.xlsx")
+  downloads_path <- .TADA_get_downloads_path("MLSummaryRef.xlsx")
 
   # 1. Remove the file if it already exists
   if (file.exists(downloads_path)) {
@@ -262,168 +240,132 @@ testthat::test_that("Excel file generation works correctly with overwrite = T in
   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
 })
 
-#### commenting out the two tests for blank inputs and excel file case for now. Will address in future PR KW 11/27/26
-# testthat::test_that("Excel file generation works with blank inputs in TADA_CrosswalkWQPATTAINSParam even when excel file does not exist yet.", {
-#   # specify downloads path
-#   downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
-#
-#   # Remove the file if it already exists
-#   if (file.exists(downloads_path)) {
-#     file.remove(downloads_path)
-#   }
-#
-#   # 2. Run the function being tested
-#   paramTest <- TADA_CrosswalkWQPATTAINSParam(excel = T, overwrite = T)
-#   # Reload the updated workbook so wb now includes those tabs
-#   wb <- openxlsx::loadWorkbook(downloads_path)
-#   nsheets <- length(names(wb))
-#   # now continue any remaining edits if needed, then final save
-#   openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
-#
-#   expect_true(file.exists(downloads_path))
-#   expect_true(nsheets == 3)
-#
-#   # Remove the file and test with overwrite = F
-#   if (file.exists(downloads_path)) {
-#     file.remove(downloads_path)
-#   }
-#   # Run the function with overwrite = F now
-#   msg <- utils::capture.output(
-#     paramTest2 <- TADA_CrosswalkWQPATTAINSParam(excel = T, overwrite = F),
-#     type = "message"
-#   )
-#   # Reload the updated workbook so wb now includes those tabs
-#   wb <- openxlsx::loadWorkbook(downloads_path)
-#   nsheets2 <- length(names(wb))
-#   expect_true(nsheets2 == 3)
-#   # now continue any remaining edits if needed, then final save
-#   openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
-#   # find the timestamped copy index
-#   idx_pat <- which(grepl("ParamUseMLCrosswalks_", msg, fixed = TRUE))
-#
-#   # find timestamped path
-#   timestamp_path <- msg[idx_pat]
-#
-#   # remove time stamped path
-#   if (file.exists(timestamp_path)) {
-#     file.remove(timestamp_path)
-#   }
-#
-#   # Clean up after test completes
-#   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
-# })
+testthat::test_that("Excel file generation works with blank inputs in TADA_CrosswalkWQPATTAINSParam even when excel file does not exist yet.", {
+  # specify downloads path
+  downloads_path <- .TADA_get_downloads_path("ParamCrosswalks.xlsx")
 
-#### commenting out the two tests for blank inputs and excel file case for now. Will address in future PR KW 11/27/26
-# testthat::test_that("Excel file generation works with blank inputs in TADA_CreateParamUseRef even when excel file does not exist yet.", {
-#   # specify downloads path
-#   downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
-#
-#   # Remove the file if it already exists
-#   if (file.exists(downloads_path)) {
-#     file.remove(downloads_path)
-#   }
-#
-#   # Run the function being tested
-#   usesTest <- TADA_CreateParamUseRef(excel = T, overwrite = T)
-#   # Reload the updated workbook so wb now includes those tabs
-#   wb <- openxlsx::loadWorkbook(downloads_path)
-#   nsheets <- length(names(wb))
-#   expect_true(nsheets == 4)
-#   # now continue any remaining edits if needed, then final save
-#   openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
-#
-#   expect_true(file.exists(downloads_path))
-#
-#   # Remove the file and test with overwrite = F
-#   if (file.exists(downloads_path)) {
-#     file.remove(downloads_path)
-#   }
-#   # Run the function with overwrite = F now
-#   msg <- utils::capture.output(
-#     usesTest2 <- TADA_CreateParamUseRef(excel = T, overwrite = F),
-#     type = "message"
-#   )
-#   # Reload the updated workbook so wb now includes those tabs
-#   wb <- openxlsx::loadWorkbook(downloads_path)
-#   nsheets2 <- length(names(wb))
-#   # When excel file doesn't exist yet, it will only contain Parameter crosswalk in this file. So it is 1 less than nsheets
-#   expect_true(nsheets2 == 3)
-#   # now save again
-#   openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
-#
-#   # find the timestamped copy index
-#   idx_pat <- which(grepl("ParamUseMLCrosswalks_", msg, fixed = TRUE))
-#
-#   # find timestamped path
-#   timestamp_path <- gsub("Saved as: ", "", msg[idx_pat])
-#
-#   # remove time stamped path
-#   if (file.exists(timestamp_path)) {
-#     file.remove(timestamp_path)
-#   }
-#
-#   expect_true(file.exists(downloads_path))
-#
-#   # Clean up after test completes
-#   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
-# })
-#
-# testthat::test_that("Excel file generation works with blank inputs in TADA_MLSummary even when excel file does not exist yet.", {
-#   # specify downloads path
-#   downloads_path <- .get_downloads_path("ParamUseMLCrosswalks.xlsx")
-#
-#   # Remove the file if it already exists
-#   if (file.exists(downloads_path)) {
-#     file.remove(downloads_path)
-#   }
-#
-#   # Run test
-#   ML_Test <- TADA_MLSummary(excel = T, overwrite = T)
-#   # Reload the updated workbook so wb now includes those tabs
-#   wb <- openxlsx::loadWorkbook(downloads_path)
-#
-#   nsheets <- length(names(wb))
-#   expect_true(nsheets == 5)
-#   # now save again
-#   openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
-#   # file should exist
-#   expect_true(file.exists(downloads_path))
-#
-#   # Remove the file
-#   if (file.exists(downloads_path)) {
-#     file.remove(downloads_path)
-#   }
-#
-#   # Run the function with overwrite = F now
-#   msg <- utils::capture.output(
-#     ML_Test2 <- TADA_MLSummary(excel = T, overwrite = F),
-#     type = "message"
-#   )
-#   # Reload the updated workbook so wb now includes those tabs
-#   wb <- openxlsx::loadWorkbook(downloads_path)
-#   nsheets2 <- length(names(wb))
-#   # When excel file doesn't exist yet, it will only contain Parameter & uses crosswalk in this file. So it is 1 less than nsheets
-#   expect_true(nsheets2 == 4)
-#   # now save again
-#   openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
-#
-#   # find the timestamped copy index name
-#   idx_pat <- which(grepl("ParamUseMLCrosswalks_", msg, fixed = TRUE))
-#
-#   # find timestamped path
-#   timestamp_path <- gsub("Saved as: ", "", msg[idx_pat])
-#
-#   # remove time stamped path
-#   if (file.exists(timestamp_path)) {
-#     file.remove(timestamp_path)
-#   }
-#
-#   # orginal copy still exists check
-#   expect_true(file.exists(downloads_path))
-#
-#   # Clean up after test completes
-#   on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
-# })
+  # Remove the file if it already exists
+  if (file.exists(downloads_path)) {
+    file.remove(downloads_path)
+  }
+
+  # 2. Run the function being tested
+  paramTest <- TADA_CrosswalkWQPATTAINSParam(excel = T, overwrite = T)
+  # Reload the updated workbook so wb now includes those tabs
+  wb <- openxlsx::loadWorkbook(downloads_path)
+  nsheets <- length(names(wb))
+  # now continue any remaining edits if needed, then final save
+  openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
+
+  expect_true(file.exists(downloads_path))
+  expect_true(nsheets == 3)
+
+  # Remove the file and test with overwrite = F
+  if (file.exists(downloads_path)) {
+    file.remove(downloads_path)
+  }
+  # Run the function with overwrite = F now
+  msg <- utils::capture.output(
+    paramTest2 <- TADA_CrosswalkWQPATTAINSParam(excel = T, overwrite = F),
+    type = "message"
+  )
+  # Reload the updated workbook so wb now includes those tabs
+  wb <- openxlsx::loadWorkbook(downloads_path)
+  nsheets2 <- length(names(wb))
+  expect_true(nsheets2 == 3)
+  # now continue any remaining edits if needed, then final save
+  openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
+
+  # Clean up after test completes
+  on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
+})
+
+testthat::test_that("Excel file generation works with blank inputs in TADA_CreateParamUseRef even when excel file does not exist yet.", {
+  # specify downloads path
+  downloads_path <- .TADA_get_downloads_path("ParamUsesCrosswalk.xlsx")
+
+  # Remove the file if it already exists
+  if (file.exists(downloads_path)) {
+    file.remove(downloads_path)
+  }
+
+  # Run the function being tested
+  usesTest <- TADA_CreateParamUseRef(excel = T, overwrite = T)
+  # Reload the updated workbook so wb now includes those tabs
+  wb <- openxlsx::loadWorkbook(downloads_path)
+  nsheets <- length(names(wb))
+  expect_true(nsheets == 2)
+  # now continue any remaining edits if needed, then final save
+  openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
+
+  expect_true(file.exists(downloads_path))
+
+  # Remove the file and test with overwrite = F
+  if (file.exists(downloads_path)) {
+    file.remove(downloads_path)
+  }
+  # Run the function with overwrite = F now
+  msg <- utils::capture.output(
+    usesTest2 <- TADA_CreateParamUseRef(excel = T, overwrite = F),
+    type = "message"
+  )
+  # Reload the updated workbook so wb now includes those tabs
+  wb <- openxlsx::loadWorkbook(downloads_path)
+  nsheets2 <- length(names(wb))
+  # When excel file doesn't exist yet, it will only contain Parameter crosswalk in this file. So it is 1 less than nsheets
+  expect_true(nsheets2 == 2)
+  # now save again
+  openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
+
+  # Clean up after test completes
+  on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
+})
+
+testthat::test_that("Excel file generation works with blank inputs in TADA_MLSummary even when excel file does not exist yet.", {
+  # specify downloads path
+  downloads_path <- .TADA_get_downloads_path("MLSummaryRef.xlsx")
+
+  # Remove the file if it already exists
+  if (file.exists(downloads_path)) {
+    file.remove(downloads_path)
+  }
+
+  # Run test
+  ML_Test <- TADA_MLSummary(excel = T, overwrite = T)
+  # Reload the updated workbook so wb now includes those tabs
+  wb <- openxlsx::loadWorkbook(downloads_path)
+
+  nsheets <- length(names(wb))
+  expect_true(nsheets == 1)
+  # now save again
+  openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
+  # file should exist
+  expect_true(file.exists(downloads_path))
+
+  # Remove the file
+  if (file.exists(downloads_path)) {
+    file.remove(downloads_path)
+  }
+
+  # Run the function with overwrite = F now
+  msg <- utils::capture.output(
+    ML_Test2 <- TADA_MLSummary(excel = T, overwrite = F),
+    type = "message"
+  )
+  # Reload the updated workbook so wb now includes those tabs
+  wb <- openxlsx::loadWorkbook(downloads_path)
+  nsheets2 <- length(names(wb))
+  # When excel file doesn't exist yet, it will only contain Parameter & uses crosswalk in this file. So it is 1 less than nsheets
+  expect_true(nsheets2 == 1)
+  # now save again
+  openxlsx::saveWorkbook(wb, downloads_path, overwrite = TRUE)
+
+  # orginal copy still exists check
+  expect_true(file.exists(downloads_path))
+
+  # Clean up after test completes
+  on.exit(if (file.exists(downloads_path)) file.remove(downloads_path))
+})
 
 # test TADA_UpdateATTAINSWaterType
 testthat::test_that("TADA_UpdateATTAINSWaterTypes errors when required columns are missing", {

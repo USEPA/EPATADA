@@ -177,7 +177,7 @@ paramUsesRef_UT2 <- TADA_CreateParamUseRef(
 # uses that may be synonymous between ATTAINS and CST
 paramUsesRef_UT3 <- TADA_CreateParamUseRef(
   org_id = "UTAHDWQ",
-  Data_Nutrients_UT,
+  Data_UT_harmonized,
   usesRef = NULL,
   auto_assign = FALSE,
   paramRef = paramRef_UT2,
