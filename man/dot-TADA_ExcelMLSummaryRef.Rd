@@ -2,7 +2,7 @@
 % Please edit documentation in R/ATTAINSCrosswalks.R
 \name{.TADA_ExcelMLSummaryRef}
 \alias{.TADA_ExcelMLSummaryRef}
-\title{internal function to generate output of TADAMLSummaryRef}
+\title{Internal function to generate an Excel workbook for \code{TADAMLSummaryRef}}
 \usage{
 .TADA_ExcelMLSummaryRef(
   MLSummaryRef,
@@ -14,6 +14,44 @@
   .data = NULL
 )
 }
+\arguments{
+\item{MLSummaryRef}{A data.frame containing the monitoring location summary
+reference table to export.}
+
+\item{org_id}{Character vector of organization identifier(s). Included for
+consistency with related export functions.}
+
+\item{overwrite}{Logical. If \code{FALSE} and the output file already exists, a
+timestamp will be appended to the filename. If \code{TRUE}, the file will be
+overwritten.}
+
+\item{filename}{Character. Output workbook filename. Defaults to
+\code{"MLSummaryRef.xlsx"}.}
+
+\item{path}{Character or \code{NULL}. Optional output directory. If \code{NULL}, the
+default downloads path is used.}
+
+\item{excel_blank}{Logical. Reserved for blank-template workflows. Included
+for interface consistency.}
+
+\item{.data}{Optional input data used by upstream workflows. Included for
+interface consistency.}
+}
+\value{
+Invisibly returns the saved file path.
+}
 \description{
-internal function to generate output of TADAMLSummaryRef
+Writes the supplied \code{MLSummaryRef} data frame to an Excel workbook with a
+single worksheet named \code{MLSummaryRef}, applies basic formatting, and saves
+the workbook to disk.
+}
+\details{
+The workbook:
+\itemize{
+\item writes \code{MLSummaryRef} to a worksheet named \code{MLSummaryRef};
+\item auto-adjusts column widths;
+\item freezes the pane at row 2 and column 4;
+\item wraps text for key identifier/criteria fields;
+\item applies conditional formatting to \code{UniqueSpatialCriteria} when present.
+}
 }
