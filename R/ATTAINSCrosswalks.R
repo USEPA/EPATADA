@@ -2458,7 +2458,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #' If NULL, the default Downloads folder will be used.
 #' 
 #' @param excel_param_dropdown Character. Only use when excel = TRUE.
-#' Controls the `ATTAINS.ParameterName` dropdown behavior for non-blank exports.
+#' Controls the `ATTAINS.ParameterName` drop down behavior for non-blank exports.
 #' Values are `"org"` and `"national"`.
 #'
 #' @return A dataframe which contains the columns: TADA.ComparableDataIdentifier,
@@ -3100,7 +3100,7 @@ TADA_CreateParamUseRef <- function(
 #' @param path Character or `NULL`. Optional output directory. If `NULL`, the
 #'   file is written to the default downloads path.
 #' @param excel_param_dropdown Character. Controls the `ATTAINS.ParameterName`
-#'   dropdown behavior for non-blank exports. Typical values are `"org"` and
+#'   drop down behavior for non-blank exports. Typical values are `"org"` and
 #'   `"national"`.
 #' @param excel_blank Logical. If `TRUE`, creates a blank template with national
 #'   domain lists rather than organization-specific values.
@@ -3111,13 +3111,13 @@ TADA_CreateParamUseRef <- function(
 #' The workbook contains:
 #' \itemize{
 #'   \item a `ParamUsesCrosswalk` worksheet with the supplied crosswalk table;
-#'   \item an `Index` worksheet containing allowable values for dropdown lists;
+#'   \item an `Index` worksheet containing allowable values for drop down lists;
 #'   \item data validation on supported columns;
 #'   \item conditional formatting to highlight blank and non-blank cells.
 #' }
 #'
 #' When `excel_blank = TRUE`, the function uses full national domain lists for
-#' dropdowns. When `excel_blank = FALSE`, allowable values are restricted to the
+#' drop downs. When `excel_blank = FALSE`, allowable values are restricted to the
 #' supplied `org_id`(s).
 #'
 #' @import openxlsx

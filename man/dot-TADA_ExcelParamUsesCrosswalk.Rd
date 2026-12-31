@@ -33,7 +33,7 @@ filename is created instead. If \code{TRUE}, the file is overwritten.}
 file is written to the default downloads path.}
 
 \item{excel_param_dropdown}{Character. Controls the \code{ATTAINS.ParameterName}
-dropdown behavior for non-blank exports. Typical values are \code{"org"} and
+drop down behavior for non-blank exports. Typical values are \code{"org"} and
 \code{"national"}.}
 
 \item{excel_blank}{Logical. If \code{TRUE}, creates a blank template with national
@@ -51,12 +51,12 @@ CST fields.
 The workbook contains:
 \itemize{
 \item a \code{ParamUsesCrosswalk} worksheet with the supplied crosswalk table;
-\item an \code{Index} worksheet containing allowable values for dropdown lists;
+\item an \code{Index} worksheet containing allowable values for drop down lists;
 \item data validation on supported columns;
 \item conditional formatting to highlight blank and non-blank cells.
 }
 
 When \code{excel_blank = TRUE}, the function uses full national domain lists for
-dropdowns. When \code{excel_blank = FALSE}, allowable values are restricted to the
+drop downs. When \code{excel_blank = FALSE}, allowable values are restricted to the
 supplied \code{org_id}(s).
 }

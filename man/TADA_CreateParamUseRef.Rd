@@ -76,7 +76,7 @@ function if they have already ran it once.}
 If NULL, the default Downloads folder will be used.}
 
 \item{excel_param_dropdown}{Character. Only use when excel = TRUE.
-Controls the \code{ATTAINS.ParameterName} dropdown behavior for non-blank exports.
+Controls the \code{ATTAINS.ParameterName} drop down behavior for non-blank exports.
 Values are \code{"org"} and \code{"national"}.}
 }
 \value{
