@@ -543,7 +543,8 @@ utils::globalVariables(c(
   "CST.UseName",
   "TADA.ComparableDataIdentifier.data",
   "TADA.MethodSpeciationName.crit",
-  "TADA.ResultSampleFractionText.crit"
+  "TADA.ResultSampleFractionText.crit",
+  "Flag.ATTAINSParameterName"
 ))
 
 # global variables for tribal feature layers used in TADA_OverviewMap in Utilities.R

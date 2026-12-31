@@ -702,7 +702,53 @@ TADA_DefineCriteriaMethodology <- function(
 }
 
 
-#' internal function to generate the TADA criteria and methodology table
+#' Internal function to generate the TADA criteria and methodology Excel workbook
+#'
+#' Writes a criteria/methodology table to an Excel workbook, adds a hidden
+#' index sheet containing allowable values, applies data validations and basic
+#' formatting, and saves the workbook to disk. This function supports both
+#' organization-specific and blank-template workflows.
+#'
+#' @param DefineCriteriaMethodology A data.frame containing the criteria and
+#'   methodology table to export.
+#' @param org_id Character vector of organization identifier(s). Used to filter
+#'   organization-specific allowable values when `excel_blank = FALSE`.
+#' @param overwrite Logical. If `FALSE` and the output file exists, a timestamp
+#'   will be appended to the filename. If `TRUE`, the file will be overwritten.
+#' @param filename Character. Output workbook filename. Defaults to
+#'   `"CriteriaMethodology.xlsx"`.
+#' @param path Character or `NULL`. Optional output directory. If `NULL`, the
+#'   default downloads path is used.
+#' @param excel_blank Logical. If `TRUE`, creates a blank template using full
+#'   national domain lists where available.
+#' @param excel_show_cols Character. Controls which columns are left visible in
+#'   the exported workbook. Must be one of `"required"`, `"recommended"`, or
+#'   `"all"`.
+#' @param .data Optional input data used to populate some allowable value lists
+#'   and validations, especially in non-blank workflows.
+#' @param displayUniqueId Logical. Included for interface consistency.
+#' @param MLSummaryRef Optional data.frame used to populate allowable values for
+#'   `UniqueSpatialCriteria` and related validations.
+#'
+#' @return Invisibly returns the saved file path.
+#'
+#' @details
+#' The workbook includes:
+#' \itemize{
+#'   \item a visible `DefineCriteriaMethodology` worksheet;
+#'   \item a hidden `Index-Criteria` worksheet with allowable value lists;
+#'   \item drop-down validations for supported columns;
+#'   \item conditional formatting for blank and non-blank cells;
+#'   \item hidden columns based on `excel_show_cols`.
+#' }
+#'
+#' In blank template mode, several fields remain free text and the workbook uses
+#' broader reference lists. In non-blank mode, validations may be restricted to
+#' organization-specific values.
+#'
+#' @import openxlsx
+#' @importFrom utils read.csv
+#' @export
 .TADA_ExcelCriteriaMethodology <- function(
   DefineCriteriaMethodology,
   org_id = NULL,
