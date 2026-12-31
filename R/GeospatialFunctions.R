@@ -1384,12 +1384,26 @@ TADA_GetATTAINSByAUID <- function(
       TADA.MonitoringLocationIdentifier = paste0(ml.col),
       ATTAINS.AssessmentUnitIdentifier = paste0(auid.col),
       Ref.WaterType = paste0(type.col)
-    ) |>
-    dplyr::select(
-      TADA.MonitoringLocationIdentifier,
-      ATTAINS.AssessmentUnitIdentifier,
-      Ref.WaterType
     )
+
+  # Keep ATTAINS.OrganizationIdentifier if it already exists;
+  # otherwise omit it.
+  if ("ATTAINS.OrganizationIdentifier" %in% names(au_ref)) {
+    au_ref <- au_ref |>
+      dplyr::select(
+        TADA.MonitoringLocationIdentifier,
+        ATTAINS.AssessmentUnitIdentifier,
+        ATTAINS.OrganizationIdentifier,
+        Ref.WaterType
+      )
+  } else {
+    au_ref <- au_ref |>
+      dplyr::select(
+        TADA.MonitoringLocationIdentifier,
+        ATTAINS.AssessmentUnitIdentifier,
+        Ref.WaterType
+      )
+  }
 
   rm(col.ids, req.cols, auid.col, ml.col, type.col)
 
@@ -1402,10 +1416,12 @@ TADA_GetATTAINSByAUID <- function(
     dplyr::left_join(
       au_ref,
       by = dplyr::join_by(TADA.MonitoringLocationIdentifier)
-    ) |>
-    dplyr::mutate(
-      TADA.AURefSource = "User-supplied Ref"
     )
+
+  # If the user-supplied ref already contains the org ID, preserve it
+  if (!"ATTAINS.OrganizationIdentifier" %in% names(filt.data)) {
+    filt.data$ATTAINS.OrganizationIdentifier <- NA_character_
+  }
 
   if (nrow(filt.data) == 0) {
     stop(
@@ -1463,9 +1479,16 @@ TADA_GetATTAINSByAUID <- function(
 
   # Start final output from the user-assigned data
   # This preserves the AU/ML relationship no matter what geometry exists
+  if (!"ATTAINS.OrganizationIdentifier" %in% names(filt.data)) {
+    filt.data$ATTAINS.OrganizationIdentifier <- NA_character_
+  }
+
   TADA_with_ATTAINS <- filt.data |>
     dplyr::mutate(
-      ATTAINS.OrganizationIdentifier = NA_character_,
+      ATTAINS.OrganizationIdentifier = dplyr::coalesce(
+        ATTAINS.OrganizationIdentifier,
+        NA_character_
+      ),
       ATTAINS.WaterType = Ref.WaterType
     ) |>
     TADA_CorrectColType()
@@ -2699,7 +2722,21 @@ TADA_CreateAUMLCrosswalk <- function(
     }
   }
 
+  # If org_id is a single value, add it to user-ref rows as the
+  # ATTAINS.OrganizationIdentifier before fetching ATTAINS data.
+  if (!is.null(org_id) && length(org_id) == 1 && !is.na(org_id)) {
+    au_ref <- au_ref |>
+      dplyr::mutate(
+        ATTAINS.OrganizationIdentifier = org_id
+      )
+  }
+
   # User branch
+  if (!is.null(org_id) && length(org_id) == 1 && !is.na(org_id)) {
+    au_ref <- au_ref |>
+      dplyr::mutate(ATTAINS.OrganizationIdentifier = org_id)
+  }
+
   if (!is.null(au_ref) && !is.null(au.ref.mls) && nrow(au.ref.mls) > 0) {
     user.matches <- spsUtil::quiet(TADA_GetATTAINSByAUID(
       au.ref.mls,
