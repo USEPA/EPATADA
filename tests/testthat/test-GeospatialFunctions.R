@@ -115,7 +115,7 @@ testthat::test_that("TADA_MakeSpatial fails with appropriate errors", {
 # Uncommenting fetchATTAINS tests to check function after ATTAINS server updates (HRM 11/19/26)
 # Do we still need to explore better options for these tests (mocks? skip under certain conditions?)?
 testthat::test_that("fetchATTAINS fails with appropriate errors", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -127,7 +127,7 @@ testthat::test_that("fetchATTAINS fails with appropriate errors", {
 })
 
 testthat::test_that("fetchATTAINS handles small areas", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -145,7 +145,7 @@ testthat::test_that("fetchATTAINS handles small areas", {
 })
 
 testthat::test_that("fetchATTAINS handles large areas", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -160,7 +160,7 @@ testthat::test_that("fetchATTAINS handles large areas", {
 })
 
 testthat::test_that("fetchATTAINS catchments_only parameter", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -181,7 +181,7 @@ testthat::test_that("fetchATTAINS catchments_only parameter", {
 })
 
 testthat::test_that("fetchATTAINS org_id parameter", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -580,7 +580,7 @@ testthat::test_that("TADA_CreateAUMLCrosswalk handles empty datasets appropriate
   )
 
   result <- TADA_CreateAUMLCrosswalk(.data = empty_df)
-  testthat::expect_true(length(result) == 5)
+  testthat::expect_true(length(result) == 6)
   testthat::expect_true("ResultIdentifier" %in% names(result$TADA_with_ATTAINS))
   testthat::expect_true(any(grepl(
     "^ATTAINS\\.",
@@ -588,21 +588,21 @@ testthat::test_that("TADA_CreateAUMLCrosswalk handles empty datasets appropriate
   )))
 })
 
-# failing on 10/13/26
-# testthat::test_that("TADA_CreateAUMLCrosswalk contains expected AU Ref Source values", {
-#   # Uses example data set that has already had TADA_CreateAUMLCrosswalk applied
-#   au.sources <- sort(unique(Data_MT_AUMLRef$ATTAINS_crosswalk$TADA.AURefSource))
-#
-#   expected <- c(
-#     "User-supplied Ref",
-#     "ATTAINS Crosswalk",
-#     "TADA_CreateATTAINSAUMLCrosswalk"
-#   )
-#
-#   # Tests to ensure that all expected values of TADA.AURefSource are returned
-#   missing <- setdiff(expected, au.sources)
-#   testthat::expect_equal(missing, character(0))
-# })
+# Test to ensure TADA_CreateAUMLCrosswalk returnes expected ref sources
+testthat::test_that("TADA_CreateAUMLCrosswalk contains expected AU Ref Source values", {
+  # Uses example data set that has already had TADA_CreateAUMLCrosswalk applied
+  au.sources <- sort(unique(Data_MT_AUMLRef$ATTAINS_crosswalk$TADA.AURefSource))
+
+  expected <- c(
+    "User-supplied Ref",
+    "ATTAINS Crosswalk",
+    "TADA_CreateATTAINSAUMLCrosswalk"
+  )
+
+  # Tests to ensure that all expected values of TADA.AURefSource are returned
+  missing <- setdiff(expected, au.sources)
+  testthat::expect_equal(missing, character(0))
+})
 
 testthat::test_that("TADA_ViewATTAINS validates input structure", {
   # Test with data that's missing required ATTAINS components

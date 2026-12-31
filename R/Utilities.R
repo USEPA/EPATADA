@@ -2727,18 +2727,20 @@ checkColName <- function(.data, partial.string = NULL) {
 #' @export
 #' @importFrom utils read.csv
 TADA_CorrectColType <- function(.data) {
+  # Return NULL if input is NULL
   if (is.null(.data)) {
     return(NULL)
   }
-  if (inherits(.data, "sf")) {
-    return(.data)
-  } # simplest safe behavior
+
+  # If not a data frame / sf, return unchanged with warning
   if (!is.data.frame(.data)) {
     warning(
       "TADA_CorrectColType: input is neither data.frame nor sf; returning unchanged"
     )
     return(.data)
   }
+
+  # Load reference table of desired column types
   ref_path <- system.file("extdata", "TADAColTypeRef.csv", package = "EPATADA")
   if (!nzchar(ref_path) || !file.exists(ref_path)) {
     stop("TADAColTypeRef.csv not found in EPATADA/extdata.")
@@ -2755,11 +2757,11 @@ TADA_CorrectColType <- function(.data) {
     stop("TADAColTypeRef.csv must contain columns: column_name, column_type.")
   }
 
-  # Normalize entries
+  # Normalize reference table entries
   coltype.ref$column_name <- trimws(coltype.ref$column_name)
   coltype.ref$column_type <- tolower(trimws(coltype.ref$column_type))
 
-  # Converter per type
+  # Type conversion helper
   convert <- function(x, type) {
     switch(
       type,
@@ -2767,7 +2769,6 @@ TADA_CorrectColType <- function(.data) {
       numeric = suppressWarnings(as.numeric(x)),
       integer = suppressWarnings(as.integer(x)),
       logical = {
-        # Leave as-is if already logical; convert reasonable string/numeric representations
         if (is.logical(x)) {
           return(x)
         }
@@ -2824,11 +2825,9 @@ TADA_CorrectColType <- function(.data) {
 
         out <- x
 
-        # "Jun 15" -> "Jun-15"
         idx1 <- grepl("^[A-Za-z]{3}\\s+\\d{1,2}$", out)
         out[idx1] <- gsub("^([A-Za-z]{3})\\s+(\\d{1,2})$", "\\1-\\2", out[idx1])
 
-        # "06-30" -> "Jun-30"
         idx2 <- grepl("^\\d{2}-\\d{2}$", out)
         if (any(idx2)) {
           dt <- suppressWarnings(as.Date(
@@ -2840,40 +2839,45 @@ TADA_CorrectColType <- function(.data) {
 
         out
       },
-      # Default: unknown type -> leave unchanged
       x
     )
   }
 
-  # Columns present in both the CSV and the data
+  # Process columns listed in the reference table
   present <- intersect(coltype.ref$column_name, names(.data))
 
-  # Also ensure we process any ATTAINS.*Use columns even if not listed in CSV
+  # Also process any ATTAINS.*Use columns not listed in the ref file
   use_cols <- grep("^ATTAINS\\..*Use$", names(.data), value = TRUE)
   extra_use_cols <- setdiff(use_cols, present)
 
-  # Union of CSV-present columns and ATTAINS.*Use columns
   process_cols <- union(present, extra_use_cols)
-
   if (length(process_cols) == 0L) {
     return(.data)
   }
 
+  # If sf, preserve geometry column and only coerce non-geometry cols
+  is_sf <- inherits(.data, "sf")
+  geom_col <- NULL
+  if (is_sf) {
+    geom_col <- attr(.data, "sf_column")
+  }
+
   for (nm in process_cols) {
-    # Skip geometry columns (sf objects)
     if (inherits(.data[[nm]], "sfc")) {
       next
     }
 
-    # Determine target type: from CSV if present, otherwise default for ATTAINS.*Use
+    # Skip geometry column name if sf
+    if (!is.null(geom_col) && nm == geom_col) {
+      next
+    }
+
     if (nm %in% present) {
       target_type <- coltype.ref$column_type[coltype.ref$column_name == nm][1]
     } else {
-      # Any ATTAINS.*Use not in CSV gets coerced to character
       target_type <- "character"
     }
 
-    # Generic override: ensure any ATTAINS.*Use column ends up as character
     if (grepl("^ATTAINS\\..*Use$", nm)) {
       target_type <- "character"
     }
@@ -2904,7 +2908,7 @@ TADA_CorrectColType <- function(.data) {
     .data[[nm]] <- new
   }
 
-  .data
+  return(.data)
 }
 
 #' .setEQKey

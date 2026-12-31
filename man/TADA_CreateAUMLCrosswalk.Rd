@@ -7,6 +7,7 @@
 TADA_CreateAUMLCrosswalk(
   .data,
   au_ref = NULL,
+  prioritize_au_ref = TRUE,
   org_id = "all",
   fill_ATTAINS_catch = FALSE,
   return_nearest = TRUE,

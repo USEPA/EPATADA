@@ -1314,41 +1314,36 @@ TADA_GetATTAINSByAUID <- function(
   fill_ATTAINS_catch = FALSE,
   api_key = NULL
 ) {
-  # get default api_key if user does not supply one
+  # Default API key
   if (is.null(api_key)) {
     api_key <- .setEQKey()
   }
 
-  # function settings that we ensure go back to their original settings
-  # after the function stops running:
-  original_s2 <- sf::sf_use_s2() # Store the original s2 setting first
+  # Preserve original sf settings and timeout
+  original_s2 <- sf::sf_use_s2()
   suppressMessages(sf::sf_use_s2(FALSE))
+
   original_timeout <- getOption("timeout")
   options(timeout = 30000)
+
   on.exit(options(timeout = original_timeout), add = TRUE)
   on.exit(
     suppressMessages(suppressWarnings(sf::sf_use_s2(original_s2))),
     add = TRUE
   )
 
+  # Guard against double-joining ATTAINS columns
   attains_names <- .renameATTAINSCols(return_list = TRUE)
-
-  # should ATTAINS prefixed cols already present stop this function?
   if (any(attains_names %in% colnames(.data))) {
-    # remove intermediate object
-    rm(attains_names)
-
-    # message and stop function
     stop("Your data has already been joined with ATTAINS data.")
   }
 
+  # Handle empty input
   if (nrow(.data) == 0) {
-    # if no WQP observations, return a modified `data` with empty ATTAINS-related columns:
     message(
       "Your dataframe has no observations. Returning an empty dataframe with empty ATTAINS features."
     )
 
-    # Add ATTAINS columns with NA values
     col_val_list <- stats::setNames(
       object = rep(x = list(NA), times = length(attains_names)),
       nm = attains_names
@@ -1360,14 +1355,20 @@ TADA_GetATTAINSByAUID <- function(
       TADA_CorrectColType() |>
       dplyr::select(ResultIdentifier, dplyr::everything())
 
-    # Return empty ATTAINS objects
     return(list(
-      "TADA_with_ATTAINS" = no_WQP_data,
-      "ATTAINS_catchments" = NULL,
-      "ATTAINS_points" = NULL,
-      "ATTAINS_lines" = NULL,
-      "ATTAINS_polygons" = NULL
+      TADA_with_ATTAINS = no_WQP_data,
+      ATTAINS_catchments = NULL,
+      ATTAINS_points = NULL,
+      ATTAINS_lines = NULL,
+      ATTAINS_polygons = NULL
     ))
+  }
+
+  # Validate and standardize au_ref columns
+  if (!is.data.frame(au_ref)) {
+    stop(
+      "TADA_GetATTAINSByAUID: au_ref must be a data frame containing MonitoringLocationIdentifier, AssessmentUnitIdentifier, and WaterType."
+    )
   }
 
   req.cols <- c(
@@ -1375,31 +1376,41 @@ TADA_GetATTAINSByAUID <- function(
     "MonitoringLocationIdentifier",
     "WaterType"
   )
-
-  # get column names by using internal function checkColName (in Utilities.R)
   col.ids <- purrr::map_dfr(req.cols, ~ checkColName(au_ref, .x))
 
-  # assign values to col.id variables - might be possible to rewrite with purrr function
   assign(col.ids$col.id[1], col.ids$select.col[1])
-
   assign(col.ids$col.id[2], col.ids$select.col[2])
-
   assign(col.ids$col.id[3], col.ids$select.col[3])
 
-  # rename au_ref cols for next function
   au_ref <- au_ref |>
     dplyr::rename(
       TADA.MonitoringLocationIdentifier = paste0(ml.col),
       ATTAINS.AssessmentUnitIdentifier = paste0(auid.col),
       Ref.WaterType = paste0(type.col)
-    ) |>
-    dplyr::select(
-      TADA.MonitoringLocationIdentifier,
-      ATTAINS.AssessmentUnitIdentifier,
-      Ref.WaterType
     )
 
-  # filter detain to retain only results with known AUIDs
+  # Keep ATTAINS.OrganizationIdentifier if it already exists;
+  # otherwise omit it.
+  if ("ATTAINS.OrganizationIdentifier" %in% names(au_ref)) {
+    au_ref <- au_ref |>
+      dplyr::select(
+        TADA.MonitoringLocationIdentifier,
+        ATTAINS.AssessmentUnitIdentifier,
+        ATTAINS.OrganizationIdentifier,
+        Ref.WaterType
+      )
+  } else {
+    au_ref <- au_ref |>
+      dplyr::select(
+        TADA.MonitoringLocationIdentifier,
+        ATTAINS.AssessmentUnitIdentifier,
+        Ref.WaterType
+      )
+  }
+
+  rm(col.ids, req.cols, auid.col, ml.col, type.col)
+
+  # Keep only matching rows from .data and attach user reference AU
   filt.data <- .data |>
     dplyr::filter(
       TADA.MonitoringLocationIdentifier %in%
@@ -1410,43 +1421,37 @@ TADA_GetATTAINSByAUID <- function(
       by = dplyr::join_by(TADA.MonitoringLocationIdentifier)
     )
 
-  # check to see if any of the rows in the TADA df match MonitorignLocationIdentifiers in the user ref
-  if (dim(.data)[1] < 1) {
-    stop(paste0(
-      "TADA_GetATTAINSByAUID: No records in the TADA data frame are associated with ",
-      "MonitoringLocationIdentifiers in the user-supplied ref."
-    ))
+  # If the user-supplied ref already contains the org ID, preserve it
+  if (!"ATTAINS.OrganizationIdentifier" %in% names(filt.data)) {
+    filt.data$ATTAINS.OrganizationIdentifier <- NA_character_
   }
 
-  # REST for ATTAINS geospatial data:
+  if (nrow(filt.data) == 0) {
+    stop(
+      "TADA_GetATTAINSByAUID: No records in the TADA data frame are associated with MonitoringLocationIdentifiers in the user-supplied ref."
+    )
+  }
+
+  # Helper URLs
   baseurls <- c(
-    # ATTAINS catchments:
     "https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer/3/",
-    # ATTAINS points:
     "https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer/0/",
-    # ATTAINS lines:
     "https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer/1/",
-    # ATTAINS polygons:
     "https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer/2/"
   )
 
-  # get water types
+  # Fetch water type metadata and feature geometry for the AUs
   water_types <- try(
-    fetchWaterType(unique(au_ref$ATTAINS.AssessmentUnitIdentifier)),
+    fetchWaterType(unique(filt.data$ATTAINS.AssessmentUnitIdentifier)),
     silent = TRUE
   )
 
-  # Define org_filter for fetch_au calls (set to "all" to get all organizations)
   org_filter <- "all"
 
-  # start grabbing the raw ATTAINS features
   points <- NULL
   lines <- NULL
   polygons <- NULL
   catchments <- NULL
-  TADA_with_ATTAINS <- .data
-
-  # Download associated point, line, polygon, and catchment features using list of auids
 
   try(
     points <- fetch_au(
@@ -1481,88 +1486,24 @@ TADA_GetATTAINSByAUID <- function(
     silent = TRUE
   )
 
-  if (NROW(lines) == 0 & NROW(points) == 0 & NROW(polygons) == 0) {
-    final_features <- list(
-      "TADA_with_ATTAINS" = TADA_with_ATTAINS,
-      "ATTAINS_catchments" = catchments,
-      "ATTAINS_points" = points,
-      "ATTAINS_lines" = lines,
-      "ATTAINS_polygons" = polygons
-    )
-
-    return(final_features)
+  # Start final output from the user-assigned data
+  # This preserves the AU/ML relationship no matter what geometry exists
+  if (!"ATTAINS.OrganizationIdentifier" %in% names(filt.data)) {
+    filt.data$ATTAINS.OrganizationIdentifier <- NA_character_
   }
 
-  if (!is.null(points)) {
-    try(
-      points <- points |>
-        dplyr::left_join(
-          water_types,
-          by = c(
-            "assessmentunitidentifier" = "ATTAINS.AssessmentUnitIdentifier"
-          )
-        ),
-      silent = TRUE
-    )
-  }
-
-  if (!is.null(lines)) {
-    try(
-      lines <- lines |>
-        dplyr::left_join(
-          water_types,
-          by = c(
-            "assessmentunitidentifier" = "ATTAINS.AssessmentUnitIdentifier"
-          )
-        ),
-      silent = TRUE
-    )
-  }
-
-  if (!is.null(polygons)) {
-    try(
-      polygons <- polygons |>
-        dplyr::left_join(
-          water_types,
-          by = c(
-            "assessmentunitidentifier" = "ATTAINS.AssessmentUnitIdentifier"
-          )
-        ),
-      silent = TRUE
-    )
-  }
-
-  if (fill_ATTAINS_catch == FALSE) {
-    catchments <- NULL
-  }
-
-  # create TADA_with_ATTAINS df for list output
-  TADA_with_ATTAINS <- filt.data
-
-  # NEED to figure out what should happen here when no geometry is found (HRM note: 1/21/26)
-
-  # create list of tada prefix columns
-  tada.cols <- colnames(TADA_with_ATTAINS)
-
-  # create list of attains prefix cols
-  attains.cols <- .renameATTAINSCols(return_list = TRUE, format = "attains")
-
-  # create a combined list of tada and attains prefix cols
-  comb.cols <- append(tada.cols, attains.cols) |> unique()
-
-  attains.geo <- data.frame(matrix(nrow = 1, ncol = length(comb.cols)))
-
-  # change col names of attains.geo to match tada and attains prefix cols
-  colnames(attains.geo) <- comb.cols
-
-  # remove unnecessary column from attains.geo
-  attains.geo <- attains.geo |>
-    dplyr::select(-assessmentunitidentifier) |>
+  TADA_with_ATTAINS <- filt.data |>
+    dplyr::mutate(
+      ATTAINS.OrganizationIdentifier = dplyr::coalesce(
+        ATTAINS.OrganizationIdentifier,
+        NA_character_
+      ),
+      ATTAINS.WaterType = Ref.WaterType
+    ) |>
     TADA_CorrectColType()
 
-  # remove intermediate objects
-  rm(tada.cols, attains.cols, comb.cols)
-
+  # If requested, fetch catchments and reduce to those that spatially
+  # correspond to the user-assigned AUs
   if (fill_ATTAINS_catch == TRUE) {
     try(
       catchments <- fetch_au(
@@ -1575,13 +1516,11 @@ TADA_GetATTAINSByAUID <- function(
       silent = TRUE
     )
 
-    if (nrow(catchments) > 0) {
-      # check CRS for catchments and transform if needed
+    if (!is.null(catchments) && nrow(catchments) > 0) {
       if (sf::st_crs(catchments) != 4326) {
         catchments <- sf::st_transform(catchments, 4326)
       }
 
-      # get one catchment per WQP location
       catchments.cw <- filt.data |>
         dplyr::select(
           TADA.MonitoringLocationIdentifier,
@@ -1601,10 +1540,6 @@ TADA_GetATTAINSByAUID <- function(
       catchments.filt <- catchments |>
         dplyr::filter(nhdplusid %in% catchments.cw$nhdplusid)
 
-      catchments.no.geo <- catchments |>
-        sf::st_drop_geometry() |>
-        dplyr::distinct()
-
       if (!inherits(water_types, "try-error")) {
         catchments <- catchments.filt |>
           dplyr::left_join(
@@ -1622,154 +1557,92 @@ TADA_GetATTAINSByAUID <- function(
     }
   }
 
-  # internal function to combine attains.geo data
-  combineATTAINSGeo <- function(.data, geo.data, attains.geo) {
-    # rename AU column in geo.data
+  # Helper to enrich user-assigned rows with ATTAINS feature data
+  # by AU ID only. This does NOT change the user-supplied AU/ML link.
+  combineATTAINSGeo <- function(base_df, geo.data) {
+    if (is.null(geo.data) || NROW(geo.data) == 0) {
+      return(NULL)
+    }
+
     geo.data <- geo.data |>
       dplyr::rename(
         ATTAINS.AssessmentUnitIdentifier = assessmentunitidentifier
       ) |>
       TADA_CorrectColType()
 
-    # join data from ATTAINS with TADA df
-    df <- .data |>
-      dplyr::left_join(geo.data, by = c("ATTAINS.AssessmentUnitIdentifier")) |>
+    base_df |>
+      dplyr::left_join(geo.data, by = "ATTAINS.AssessmentUnitIdentifier") |>
       TADA_CorrectColType()
-
-    # Bind with existing attains.geo data
-    attains.geo <- plyr::rbind.fill(attains.geo, df)
-    # Check if GLOBALID exists in the combined data frame
-    if ("GLOBALID" %in% names(attains.geo)) {
-      # Filter out rows with NA in GLOBALID
-      attains.geo <- attains.geo |> dplyr::filter(!is.na(GLOBALID))
-    }
-
-    # remove intermediate object
-    rm(df)
-
-    # return tada df with added attains data
-    return(attains.geo)
   }
 
-  # add attains data returned from lines query if any exists
-  if (NROW(lines) > 0) {
-    attains.geo <- combineATTAINSGeo(
-      .data = TADA_with_ATTAINS,
-      geo.data = lines,
-      attains.geo = attains.geo
+  # Build a combined geometry-enriched table if any features exist
+  # If no features exist, keep the base user-assigned rows intact.
+  geom_tables <- list()
+
+  if (!is.null(lines) && NROW(lines) > 0) {
+    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(
+      TADA_with_ATTAINS,
+      lines
     )
   }
 
-  # add attains data returned from points query if any exists
-  if (NROW(points) > 0) {
-    attains.geo <- combineATTAINSGeo(
-      .data = TADA_with_ATTAINS,
-      geo.data = points,
-      attains.geo = attains.geo
+  if (!is.null(points) && NROW(points) > 0) {
+    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(
+      TADA_with_ATTAINS,
+      points
     )
   }
 
-  # add attains data returned from polygons query if any exists
-  if (NROW(polygons) > 0) {
-    attains.geo <- combineATTAINSGeo(
-      .data = TADA_with_ATTAINS,
-      geo.data = polygons,
-      attains.geo = attains.geo
+  if (!is.null(polygons) && NROW(polygons) > 0) {
+    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(
+      TADA_with_ATTAINS,
+      polygons
     )
   }
 
-  # remame cols and set up TADA_with_ATTAINS df
-  TADA_with_ATTAINS <- attains.geo |>
-    dplyr::select(-waterType) |>
-    TADA_CorrectColType() |>
-    dplyr::filter(!is.na(ResultIdentifier)) |>
-    dplyr::full_join(.data, by = names(.data)) |>
-    .renameATTAINSCols() |>
-    dplyr::mutate(
-      ATTAINS.WaterType = ifelse(
-        is.na(ATTAINS.WaterType),
-        Ref.WaterType,
-        ATTAINS.WaterType
-      )
-    ) |>
-    dplyr::group_by(ResultIdentifier)
+  if (length(geom_tables) > 0) {
+    attains.geo <- dplyr::bind_rows(geom_tables) |> dplyr::distinct()
 
-  # Check to see if any mismatches
-  mismatch_check <- TADA_with_ATTAINS |>
-    dplyr::select(
-      ATTAINS.AssessmentUnitIdentifier,
-      ATTAINS.WaterType,
-      Ref.WaterType
-    ) |>
-    dplyr::mutate(
-      ATTAINS.WaterType = ifelse(
-        is.na(ATTAINS.WaterType),
-        "NA",
-        ATTAINS.WaterType
-      ),
-      Ref.WaterType = ifelse(is.na(Ref.WaterType), "NA", Ref.WaterType),
-      Mismatch = ATTAINS.WaterType != Ref.WaterType
-    ) |>
-    dplyr::filter(Mismatch == TRUE)
-
-  # Remove mismatch test if none exist
-  if (nrow(mismatch_check) == 0) {
-    rm(mismatch_check)
-  }
-
-  # message if mismatches exist
-  if (exists("mismatch_check") && nrow(mismatch_check) > 0) {
-    mismatch.text <- mismatch_check |>
+    # Attach geometry-derived ATTAINS values without changing the user assignment
+    TADA_with_ATTAINS <- TADA_with_ATTAINS |>
+      dplyr::left_join(
+        attains.geo |>
+          dplyr::select(
+            ResultIdentifier,
+            ATTAINS.AssessmentUnitIdentifier,
+            ATTAINS.OrganizationIdentifier,
+            ATTAINS.WaterType
+          ),
+        by = c("ResultIdentifier", "ATTAINS.AssessmentUnitIdentifier"),
+        suffix = c("", ".geo")
+      ) |>
       dplyr::mutate(
-        MatchMessage = paste0(
-          ATTAINS.AssessmentUnitIdentifier,
-          " (ATTAINS: ",
-          ATTAINS.WaterType,
-          ", User-ref: ",
-          Ref.WaterType,
-          ")"
+        ATTAINS.OrganizationIdentifier = dplyr::coalesce(
+          ATTAINS.OrganizationIdentifier.geo,
+          ATTAINS.OrganizationIdentifier
+        ),
+        ATTAINS.WaterType = dplyr::coalesce(
+          ATTAINS.WaterType.geo,
+          ATTAINS.WaterType
         )
       ) |>
-      dplyr::select(MatchMessage) |>
-      dplyr::pull()
-
-    mismatch.text <- stringi::stri_replace_last(
-      paste(mismatch.text, collapse = "; "),
-      fixed = "; ",
-      " and "
-    )
-
-    message(paste0(
-      "TADA_GetATTAINSByAUID: There are mismatches between the ATTAINS and user-supplied ",
-      "ref water type for one or more assessment units. ",
-      "The ATTAINS water type has been retained for all mismatched records. ",
-      "If you would like to update the water type, that must be done through the ATTAINS ",
-      "user interface or batch upload. ",
-      "Mismatch details: ",
-      mismatch.text,
-      "."
-    ))
-
-    rm(mismatch.text, mismatch_check)
+      dplyr::select(-dplyr::ends_with(".geo")) |>
+      dplyr::distinct()
   }
 
-  # remove Ref.WaterType col as it is no longer needed
+  # Clean up reference water type
   TADA_with_ATTAINS <- TADA_with_ATTAINS |>
     dplyr::select(-Ref.WaterType) |>
     dplyr::distinct()
 
-  # remove intermediate object
-  rm(attains.geo, filt.data)
-
-  final_features <- list(
-    "TADA_with_ATTAINS" = TADA_with_ATTAINS,
-    "ATTAINS_catchments" = catchments,
-    "ATTAINS_points" = points,
-    "ATTAINS_lines" = lines,
-    "ATTAINS_polygons" = polygons
-  )
-
-  return(final_features)
+  # Return list
+  return(list(
+    TADA_with_ATTAINS = TADA_with_ATTAINS,
+    ATTAINS_catchments = catchments,
+    ATTAINS_points = points,
+    ATTAINS_lines = lines,
+    ATTAINS_polygons = polygons
+  ))
 }
 
 #' Identify and group nearby monitoring locations
@@ -2665,548 +2538,370 @@ TADA_GetUniqueNearbySites <- function(.data) {
 TADA_CreateAUMLCrosswalk <- function(
   .data,
   au_ref = NULL,
+  prioritize_au_ref = TRUE,
   org_id = "all",
   fill_ATTAINS_catch = FALSE,
   return_nearest = TRUE,
   batch_upload = FALSE,
   api_key = NULL
 ) {
-  # Handle empty input data scenario
+  # Helper: normalize source label by monitoring location
+  .normalize_source_by_ml <- function(df) {
+    if (is.null(df) || !"TADA.AURefSource" %in% names(df)) {
+      return(df)
+    }
+
+    df |>
+      dplyr::group_by(TADA.MonitoringLocationIdentifier) |>
+      dplyr::mutate(
+        TADA.AURefSource = dplyr::first(na.omit(TADA.AURefSource))
+      ) |>
+      dplyr::ungroup()
+  }
+
+  # Helper: identify standard ATTAINS columns for merge safety
+  .safe_join_original <- function(matched_df, original_df) {
+    if (is.null(matched_df)) {
+      return(NULL)
+    }
+
+    protected_cols <- c(
+      "TADA.MonitoringLocationIdentifier",
+      "ATTAINS.OrganizationIdentifier",
+      "ATTAINS.AssessmentUnitIdentifier",
+      "ATTAINS.WaterType",
+      "TADA.AURefSource"
+    )
+
+    original_extra <- original_df |>
+      dplyr::select(-dplyr::any_of(protected_cols))
+
+    matched_df |>
+      dplyr::left_join(
+        original_extra,
+        by = "ResultIdentifier",
+        suffix = c("", ".orig")
+      ) |>
+      dplyr::select(-dplyr::ends_with(".orig")) |>
+      dplyr::distinct()
+  }
+
+  # Empty input handling
   if (nrow(.data) == 0) {
     message(
       "Your Water Quality Portal dataframe has no observations. Returning an empty dataframe with empty ATTAINS features."
     )
 
-    # Retrieve ATTAINS column names for validation
     attains_names <- .renameATTAINSCols(return_list = TRUE)
 
-    # Check if ATTAINS data is already present in `.data`
     if (any(attains_names %in% colnames(.data))) {
       stop("Your data has already been joined with ATTAINS data.")
     }
+
     col_val_list <- stats::setNames(
       object = rep(x = list(NA), times = length(attains_names)),
       nm = attains_names
     )
+
     no_WQP_data <- .data |>
       dplyr::mutate(ResultIdentifier = NA) |>
       dplyr::bind_cols(col_val_list) |>
       dplyr::select(ResultIdentifier, dplyr::everything())
 
     return(list(
-      "TADA_with_ATTAINS" = no_WQP_data,
-      "ATTAINS_catchments" = NULL,
-      "ATTAINS_points" = NULL,
-      "ATTAINS_lines" = NULL,
-      "ATTAINS_polygons" = NULL
+      TADA_with_ATTAINS = no_WQP_data,
+      ATTAINS_catchments = NULL,
+      ATTAINS_points = NULL,
+      ATTAINS_lines = NULL,
+      ATTAINS_polygons = NULL,
+      ATTAINS_crosswalk = NULL
     ))
   }
 
-  # get default api_key if user does not supply one
+  # Default API key
   if (is.null(api_key)) {
     api_key <- .setEQKey()
   }
 
-  # create list where all user matches dfs are set to NULL
+  # Collect all MLs from the input data
+  all_mls <- .data |>
+    dplyr::distinct(TADA.MonitoringLocationIdentifier) |>
+    dplyr::pull()
+
+  # Initialize output containers
   user.matches <- list(
-    "TADA_with_ATTAINS" = NULL,
-    "ATTAINS_catchments" = NULL,
-    "ATTAINS_points" = NULL,
-    "ATTAINS_lines" = NULL,
-    "ATTAINS_polygons" = NULL
+    TADA_with_ATTAINS = NULL,
+    ATTAINS_catchments = NULL,
+    ATTAINS_points = NULL,
+    ATTAINS_lines = NULL,
+    ATTAINS_polygons = NULL
   )
-
-  # check to see if user supplied ref is NULL
-  if (is.null(au_ref)) {
-    message(paste0(
-      "TADA_CreateAUMLCrosswalk: no au_ref (user-supplied crosswalk) ",
-      "was provided."
-    ))
-  }
-
-  # check to see if user supplied ref is not NULL
-  if (!is.null(au_ref)) {
-    # check to see if user supplied ref is not a data frame
-    if (!is.data.frame(au_ref)) {
-      # stop function with message if the user supplied ref is not a data frame
-      stop(paste0(
-        "TADA_CreateAUMLCrosswalk: The user supplied au_ref must be a data frame ",
-        "containing the columns AssessmentUnitIdentifier, MonitoringLocationIdentifier, and ATTAINS.WaterType.",
-        "MonitoringLocationIdentifiers must be WQP compatible."
-      ))
-    }
-
-    # check to see if user supplied ref is a data frame
-    if (is.data.frame(au_ref)) {
-      message(paste0(
-        "TADA_CreateAUMLCrosswalk: fetching ATTAINS geospatial data ",
-        "for assessment units in the user-supplied crosswalk."
-      ))
-
-      # list of partial string matches for columns in au_ref
-      req.cols <- c(
-        "AssessmentUnitIdentifier",
-        "MonitoringLocationIdentifier",
-        "WaterType"
-      )
-
-      # get column names by using internal function checkColName (in Utilities.R)
-      col.ids <- purrr::map_dfr(req.cols, ~ checkColName(au_ref, .x))
-
-      # assign values to col.id variables - might be possible to rewrite with purrr function (HRM 9/8/25)
-      # assign assessment unit id
-      assign(col.ids$col.id[1], col.ids$select.col[1])
-
-      # assign monitoring location identifier
-      assign(col.ids$col.id[2], col.ids$select.col[2])
-
-      # assign water type
-      assign(col.ids$col.id[3], col.ids$select.col[3])
-
-      # rename au_ref cols for next function
-      au_ref <- au_ref |>
-        dplyr::rename(
-          ATTAINS.MonitoringLocationIdentifier = paste0(ml.col),
-          ATTAINS.AssessmentUnitIdentifier = paste0(auid.col),
-          User.WaterType = paste0(type.col)
-        )
-
-      rm(col.ids, req.cols, auid.col, ml.col, type.col)
-
-      # subset data for au_ref
-      au.ref.mls <- .data |>
-        dplyr::filter(
-          TADA.MonitoringLocationIdentifier %in%
-            au_ref$ATTAINS.MonitoringLocationIdentifier
-        ) |>
-        dplyr::mutate(TADA.AURefSource = "User-supplied Ref")
-
-      if (dim(au.ref.mls)[1] > 0) {
-        # get geospatial data for au_ref monitoring locations
-        user.matches <- spsUtil::quiet(TADA_GetATTAINSByAUID(
-          au.ref.mls,
-          au_ref = au_ref,
-          fill_ATTAINS_catch = fill_ATTAINS_catch,
-          api_key = api_key
-        ))
-
-        # add AUIDs and water type if user ref contained AUs and water type not found in ATTAINS
-        # set up user ref for join
-        user.aus <- au_ref |>
-          dplyr::select(
-            ATTAINS.MonitoringLocationIdentifier,
-            ATTAINS.AssessmentUnitIdentifier,
-            User.WaterType
-          ) |>
-          dplyr::rename(
-            TADA.MonitoringLocationIdentifier = ATTAINS.MonitoringLocationIdentifier,
-            UserRef.AssessmentUnitIdentifier = ATTAINS.AssessmentUnitIdentifier
-          ) |>
-          dplyr::mutate(UserRef.OrganizationIdentifier = org_id)
-
-        # replace NA AUIDs with AUID and NA WaterType with WaterType from user ref where possible
-        user.matches$TADA_with_ATTAINS <- user.matches$TADA_with_ATTAINS |>
-          dplyr::left_join(
-            user.aus,
-            by = dplyr::join_by(TADA.MonitoringLocationIdentifier)
-          ) |>
-          dplyr::mutate(
-            ATTAINS.AssessmentUnitIdentifier = ifelse(
-              is.na(ATTAINS.AssessmentUnitIdentifier) &
-                !is.na(UserRef.AssessmentUnitIdentifier),
-              UserRef.AssessmentUnitIdentifier,
-              ATTAINS.AssessmentUnitIdentifier
-            ),
-            ATTAINS.WaterType = ifelse(
-              is.na(ATTAINS.WaterType) & !is.na(User.WaterType),
-              User.WaterType,
-              ATTAINS.WaterType
-            ),
-            ATTAINS.OrganizationIdentifier = ifelse(
-              is.na(ATTAINS.OrganizationIdentifier) &
-                !is.na(UserRef.OrganizationIdentifier),
-              UserRef.OrganizationIdentifier,
-              ATTAINS.OrganizationIdentifier
-            )
-          ) |>
-          dplyr::select(
-            -UserRef.AssessmentUnitIdentifier,
-            -User.WaterType,
-            -UserRef.OrganizationIdentifier
-          ) |>
-          dplyr::distinct()
-
-        # remove intermediate object
-        rm(user.aus)
-      }
-    }
-  }
-
-  # ATTAINS supplied ref section
-  # get attains crosswalk
 
   attains.matches <- list(
-    "TADA_with_ATTAINS" = NULL,
-    "ATTAINS_catchments" = NULL,
-    "ATTAINS_points" = NULL,
-    "ATTAINS_lines" = NULL,
-    "ATTAINS_polygons" = NULL
+    TADA_with_ATTAINS = NULL,
+    ATTAINS_catchments = NULL,
+    ATTAINS_points = NULL,
+    ATTAINS_lines = NULL,
+    ATTAINS_polygons = NULL
   )
 
-  # if no org id is provided, no crosswalk is imported from ATTAINS
-  if (!is.null(org_id)) {
-    if (org_id == "none" | is.null(org_id)) {
-      message(paste0(
-        "TADA_CreateAUMLCrosswalk: User has specified that ATTAINS ",
-        "should not be checked for monitoring location and assessment unit matches."
-      ))
+  get.attains.matches <- list(
+    TADA_with_ATTAINS = NULL,
+    ATTAINS_catchments = NULL,
+    ATTAINS_points = NULL,
+    ATTAINS_lines = NULL,
+    ATTAINS_polygons = NULL
+  )
+
+  # Validate and standardize au_ref
+  user.mls <- character(0)
+  au.ref.mls <- NULL
+
+  if (!is.null(au_ref)) {
+    if (!is.data.frame(au_ref)) {
+      stop(
+        "TADA_CreateAUMLCrosswalk: au_ref must be a data frame containing AssessmentUnitIdentifier, MonitoringLocationIdentifier, and WaterType."
+      )
     }
+
+    req.cols <- c(
+      "AssessmentUnitIdentifier",
+      "MonitoringLocationIdentifier",
+      "WaterType"
+    )
+    col.ids <- purrr::map_dfr(req.cols, ~ checkColName(au_ref, .x))
+
+    assign(col.ids$col.id[1], col.ids$select.col[1])
+    assign(col.ids$col.id[2], col.ids$select.col[2])
+    assign(col.ids$col.id[3], col.ids$select.col[3])
+
+    au_ref <- au_ref |>
+      dplyr::rename(
+        ATTAINS.MonitoringLocationIdentifier = paste0(ml.col),
+        ATTAINS.AssessmentUnitIdentifier = paste0(auid.col),
+        User.WaterType = paste0(type.col)
+      )
+
+    rm(col.ids, req.cols, auid.col, ml.col, type.col)
+
+    user.mls <- unique(au_ref$ATTAINS.MonitoringLocationIdentifier)
+
+    au.ref.mls <- .data |>
+      dplyr::filter(TADA.MonitoringLocationIdentifier %in% user.mls) |>
+      dplyr::mutate(TADA.AURefSource = "User-supplied Ref")
   }
 
-  # if an org id is provided, ATTAINS is checked for a crosswalk
-  if (format(org_id) != "none" & !is.null(org_id)) {
-    message("TADA_CreateAUMLCrosswalk: checking for crosswalk in ATTAINS.")
+  # Fetch ATTAINS crosswalk if enabled
+  attains.cw <- NULL
+  attains.mls <- character(0)
 
-    # get crosswalk from ATTAINS
+  if (!is.null(org_id) && org_id == "none") {
+    message(
+      "TADA_CreateAUMLCrosswalk: User has specified that ATTAINS should not be checked for monitoring location and assessment unit matches."
+    )
+  } else {
+    message("TADA_CreateAUMLCrosswalk: checking ATTAINS for AU/ML crosswalk.")
+
     attains.cw <- spsUtil::quiet(TADA_GetATTAINSAUMLCrosswalk(org_id = org_id))
 
-    # create string to describe ATTAINS orgs for message
-    org.text <- ifelse(
-      is.null(org_id),
-      "all organizations",
-      stringi::stri_replace_last(
-        paste(org_id, collapse = ", "),
-        fixed = ", ",
-        replacement = " and "
-      )
-    )
-
-    # count number of records from ATTAINS crosswalk
-    record.count <- dim(attains.cw)[1]
-
-    # create text to describe number of records
-    count.text <- ifelse(record.count == 0, "no", record.count)
-
-    # message summarizing the results of fetching crosswalk data from ATTAINS
-    message(paste0(
-      "TADA_CreateAUMLCrosswalk: There are ",
-      count.text,
-      " MonitoringLocation records ",
-      "in ATTAINS for ",
-      org.text,
-      "."
-    ))
-
-    rm(org.text, record.count, count.text)
-
-    if (dim(attains.cw)[1] > 0) {
-      message(
-        "TADA_CreateAUMLCrosswalk: crosswalk from ATTAINS has been imported."
-      )
-
-      # we could remove or make this step optional, but it is helpful for making sure
-      # monitoring location identifiers are WQP compatible
+    if (!is.null(attains.cw) && nrow(attains.cw) > 0) {
       attains.cw <- TADA_UpdateATTAINSAUMLCrosswalk(
         org_id = org_id,
         crosswalk = attains.cw,
         attains_replace = TRUE
-      )
+      ) |>
+        dplyr::filter(ATTAINS.MonitoringLocationIdentifier %in% all_mls)
 
-      # create list of monitoring location identifiers from TADA df
-      tada.mls <- .data |>
-        dplyr::select(TADA.MonitoringLocationIdentifier) |>
-        dplyr::distinct() |>
-        dplyr::pull()
+      attains.mls <- unique(attains.cw$ATTAINS.MonitoringLocationIdentifier)
 
-      # filter attains.cw to remove any assessment units that don't have a monitoring location
-      # match in the TADA df
-      attains.cw <- attains.cw |>
-        dplyr::filter(ATTAINS.MonitoringLocationIdentifier %in% tada.mls)
+      # Resolve overlap according to prioritize_au_ref
+      if (!is.null(au_ref) && length(user.mls) > 0) {
+        overlap_mls <- intersect(user.mls, attains.mls)
 
-      # remove intermediate object
-      rm(tada.mls)
-
-      # if au_ref was provided by user, remove any records with monitoring locations matching user ref
-      if (!is.null(au_ref)) {
-        attains.cw.mls <- .data |>
-          dplyr::filter(
-            !TADA.MonitoringLocationIdentifier %in%
-              au.ref.mls$TADA.MonitoringLocationIdentifier,
-            TADA.MonitoringLocationIdentifier %in%
-              attains.cw$ATTAINS.MonitoringLocationIdentifier
-          )
-      }
-
-      # if au_ref was not provided by user, retain all records that match ATTAINS ref
-      if (is.null(au_ref)) {
-        attains.cw.mls <- .data |>
-          dplyr::filter(
-            TADA.MonitoringLocationIdentifier %in%
-              attains.cw$ATTAINS.MonitoringLocationIdentifier
-          )
-      }
-
-      # set TADA_with_ATTAINS to null if no matches between monitoring location identifiers and ATTAINS crosswalk
-      if (dim(attains.cw.mls)[1] == 0) {
-        attains.matches <- list(
-          "TADA_with_ATTAINS" = NULL,
-          "ATTAINS_catchments" = NULL,
-          "ATTAINS_points" = NULL,
-          "ATTAINS_lines" = NULL,
-          "ATTAINS_polygons" = NULL
-        )
-      } else {
-        # add source column for ATTAINS Crosswalk matched records
-        attains.cw.mls <- attains.cw.mls |>
-          dplyr::mutate(TADA.AURefSource = "ATTAINS Crosswalk")
-
-        message(paste0(
-          "TADA_CreateAUMLCrosswalk: fetching ATTAINS geospatial data ",
-          "for assessment units from the ATTAINS crosswalk."
-        ))
-        # get geospatial data for attains cw monitoring locations
-        attains.matches <- spsUtil::quiet(TADA_GetATTAINSByAUID(
-          attains.cw.mls,
-          au_ref = attains.cw,
-          fill_ATTAINS_catch = fill_ATTAINS_catch
-        ))
-
-        if (nrow(attains.cw) > 0) {
-          # add AUIDs if ATTAINS crosswalk contained AUs not found in ATTAINS geospatial services
-          # set up user ref for join
-          attains.cw.aus <- attains.cw |>
-            dplyr::select(
-              ATTAINS.MonitoringLocationIdentifier,
-              ATTAINS.AssessmentUnitIdentifier
-            ) |>
-            dplyr::filter(
-              ATTAINS.MonitoringLocationIdentifier %in%
-                attains.matches$TADA_with_ATTAINS$TADA.MonitoringLocationIdentifier
-            ) |>
-            dplyr::rename(
-              TADA.MonitoringLocationIdentifier = ATTAINS.MonitoringLocationIdentifier,
-              Ref.AssessmentUnitIdentifier = ATTAINS.AssessmentUnitIdentifier
-            ) |>
-            dplyr::distinct()
-
-          # replace NA AUIDs with AUID from ATTAINS ref where possible
-
-          attains.matches$TADA_with_ATTAINS <- attains.matches$TADA_with_ATTAINS |>
-            dplyr::left_join(
-              attains.cw.aus,
-              by = dplyr::join_by(TADA.MonitoringLocationIdentifier)
-            ) |>
-            dplyr::mutate(
-              ATTAINS.AssessmentUnitIdentifier = ifelse(
-                !is.na(Ref.AssessmentUnitIdentifier),
-                Ref.AssessmentUnitIdentifier,
-                NA
-              ),
-              TADA.AURefSource = ifelse(
-                !is.na(Ref.AssessmentUnitIdentifier),
-                "ATTAINS Crosswalk",
-                NA
+        if (length(overlap_mls) > 0) {
+          if (prioritize_au_ref) {
+            attains.cw <- attains.cw |>
+              dplyr::filter(
+                !ATTAINS.MonitoringLocationIdentifier %in% overlap_mls
               )
-            ) |>
-            dplyr::select(-Ref.AssessmentUnitIdentifier) |>
-            dplyr::distinct() |>
-            TADA_CorrectColType()
-        }
-
-        # remove intermediate objects
-        if (exists("attains.cw", inherits = FALSE)) {
-          rm("attains.cw")
+            attains.mls <- setdiff(attains.mls, overlap_mls)
+          } else {
+            if (!is.null(au.ref.mls)) {
+              au.ref.mls <- au.ref.mls |>
+                dplyr::filter(
+                  !TADA.MonitoringLocationIdentifier %in% overlap_mls
+                )
+            }
+            user.mls <- setdiff(user.mls, overlap_mls)
+          }
         }
       }
     }
   }
 
-  # TADA_CreateATTAINSAUMLCrosswalk section
+  # If org_id is a single value, add it to user-ref rows as the
+  # ATTAINS.OrganizationIdentifier before fetching ATTAINS data.
+  if (!is.null(org_id) && length(org_id) == 1 && !is.na(org_id)) {
+    au_ref <- au_ref |> dplyr::mutate(ATTAINS.OrganizationIdentifier = org_id)
+  }
 
-  message(paste0(
-    "TADA_CreateAUMLCrosswalk: checking to see if any unmatched ",
-    "monitoring locations remain in the original TADA data frame."
-  ))
+  # User branch
+  if (!is.null(org_id) && length(org_id) == 1 && !is.na(org_id)) {
+    au_ref <- au_ref |> dplyr::mutate(ATTAINS.OrganizationIdentifier = org_id)
+  }
+
+  if (!is.null(au_ref) && !is.null(au.ref.mls) && nrow(au.ref.mls) > 0) {
+    user.matches <- spsUtil::quiet(TADA_GetATTAINSByAUID(
+      au.ref.mls,
+      au_ref = au_ref,
+      fill_ATTAINS_catch = fill_ATTAINS_catch,
+      api_key = api_key
+    ))
+  }
+
+  # ATTAINS crosswalk branch
+  if (!is.null(attains.cw) && nrow(attains.cw) > 0) {
+    attains.cw.mls <- .data |>
+      dplyr::filter(TADA.MonitoringLocationIdentifier %in% attains.mls) |>
+      dplyr::mutate(TADA.AURefSource = "ATTAINS Crosswalk")
+
+    attains.matches <- spsUtil::quiet(TADA_GetATTAINSByAUID(
+      attains.cw.mls,
+      au_ref = attains.cw,
+      fill_ATTAINS_catch = fill_ATTAINS_catch
+    ))
+  }
+
+  # Spatial fallback branch for remaining MLs
 
   get.attains.mls <- .data
 
-  if (!is.null(attains.matches$TADA_with_ATTAINS)) {
-    get.attains.mls <- get.attains.mls |>
-      dplyr::filter(
-        !TADA.MonitoringLocationIdentifier %in%
-          attains.cw.mls$TADA.MonitoringLocationIdentifier
-      )
-  }
-
-  if (!is.null(user.matches$TADA_with_ATTAINS)) {
+  if (!is.null(au.ref.mls) && nrow(au.ref.mls) > 0) {
     get.attains.mls <- get.attains.mls |>
       dplyr::filter(
         !TADA.MonitoringLocationIdentifier %in%
           au.ref.mls$TADA.MonitoringLocationIdentifier
       )
-
-    # remove intermediate object
-    rm(au.ref.mls)
   }
 
-  # add code here for if there are no remaining mls to match
-  if (dim(get.attains.mls)[1] == 0) {
-    message(paste0(
-      "TADA_CreateAUMLCrosswalk: all monitorintg locations have ",
-      "already been matched to an assessment unit by the user or ATTAINS."
-    ))
-
-    get.attains.matches <- list(
-      "TADA_with_ATTAINS" = NULL,
-      "ATTAINS_catchments" = NULL,
-      "ATTAINS_points" = NULL,
-      "ATTAINS_lines" = NULL,
-      "ATTAINS_polygons" = NULL
-    )
+  if (!is.null(attains.cw) && nrow(attains.cw) > 0) {
+    get.attains.mls <- get.attains.mls |>
+      dplyr::filter(!TADA.MonitoringLocationIdentifier %in% attains.mls)
   }
 
-  if (dim(get.attains.mls)[1] > 0) {
-    message(
-      "TADA_CreateAUMLCrosswalk: using TADA_CreateATTAINSAUMLCrosswalk to match remaining monitoring locations to ATTAINS assessment units using a spatial join (EPA snapshot of NHDPlus HR catchments associated with entity submitted assessment unit features). Also returning USGS snapshot of NHDPlus V2 HR for monitoring locations not near any ATTAINS assessment unit."
-    )
-
-    # add source ref column for TADA_CreateATTAINSAUMLCrosswalk matches
+  if (nrow(get.attains.mls) > 0) {
     get.attains.mls <- get.attains.mls |>
       dplyr::mutate(TADA.AURefSource = "TADA_CreateATTAINSAUMLCrosswalk")
 
-    # set org id for pulling cw from ATTAINS
-    org_id <- if (org_id == "none") {
-      # set org id to all so that geospatial data from all orgs are considered
+    if (org_id == "none") {
       org_id <- "all"
-    } else {
-      org_id <- org_id
     }
 
-    # use get attains for matching remaining monitoring locations
     get.attains.matches <- TADA_CreateATTAINSAUMLCrosswalk(
-      # spsUtil::quiet(
       get.attains.mls,
       return_nearest = return_nearest,
       return_sf = TRUE,
       org_id = org_id
-    ) # )
+    )
   }
 
-  # remove intermediate objects
-  if (exists("attains.cw.mls")) {
-    rm(attains.cw.mls)
-  }
-
-  if (exists("get.attains.mls")) {
-    rm(get.attains.mls)
-  }
-
-  # join all the resulting tables within each list to return as one large list
-  # TADA_with_ATTAINS
-
-  message(
-    "TADA_CreateAUMLCrosswalk: joining results to return list of dataframes compatible with TADA_ViewATTAINS."
-  )
-
-  # internal function to prep output by binding rows from different crosswalk sources
+  # Helper to assemble a single output table from source lists
   outputPrep <- function(df.name, user, attains, get.attains) {
-    # correct column types and filter out invalid geometries for each dataframe
     user <- user[[df.name]]
+    attains <- attains[[df.name]]
+    get.attains <- get.attains[[df.name]]
 
-    if (!is.null(user) & df.name != "TADA_with_ATTAINS") {
+    if (!is.null(user) && df.name != "TADA_with_ATTAINS") {
       user <- sf::st_make_valid(user)
     }
+    if (!is.null(attains) && df.name != "TADA_with_ATTAINS") {
+      attains <- sf::st_make_valid(attains)
+    }
+    if (!is.null(get.attains) && df.name != "TADA_with_ATTAINS") {
+      get.attains <- sf::st_make_valid(get.attains)
+    }
 
-    if (!is.null(user) & df.name == "TADA_with_ATTAINS") {
+    if (!is.null(user) && df.name == "TADA_with_ATTAINS") {
       user_geometry <- sf::st_as_sf(
         user,
         coords = c("TADA.LongitudeMeasure", "TADA.LatitudeMeasure"),
         crs = 4326
       )
-
-      geometry <- sf::st_geometry(user_geometry)
-
-      user$geometry <- geometry
-
+      user$geometry <- sf::st_geometry(user_geometry)
       user <- sf::st_as_sf(user)
-
-      rm(geometry)
     }
 
-    user <- TADA_CorrectColType(user)
-
-    attains <- attains[[df.name]]
-
-    if (
-      !is.null(attains) &
-        df.name != "TADA_with_ATTAINS" &
-        inherits(attains, c("sf", "sfc", "sfg"))
-    ) {
-      attains <- sf::st_make_valid(attains)
-    }
-
-    if (!is.null(attains) & df.name == "TADA_with_ATTAINS") {
+    if (!is.null(attains) && df.name == "TADA_with_ATTAINS") {
       attains_geometry <- sf::st_as_sf(
         attains,
         coords = c("TADA.LongitudeMeasure", "TADA.LatitudeMeasure"),
         crs = 4326
       )
-      geometry <- sf::st_geometry(attains_geometry)
-
-      attains$geometry <- geometry
-
+      attains$geometry <- sf::st_geometry(attains_geometry)
       attains <- sf::st_as_sf(attains)
-
-      rm(geometry)
     }
 
-    attains <- TADA_CorrectColType(attains)
-
-    get.attains <- get.attains[[df.name]]
-
-    if (!is.null(get.attains) & df.name != "TADA_with_ATTAINS") {
-      get.attains <- sf::st_make_valid(get.attains)
-    }
-
-    if (!is.null(get.attains) & df.name == "TADA_with_ATTAINS") {
+    if (!is.null(get.attains) && df.name == "TADA_with_ATTAINS") {
       get.attains_geometry <- sf::st_as_sf(
         get.attains,
         coords = c("TADA.LongitudeMeasure", "TADA.LatitudeMeasure"),
         crs = 4326
       )
-      geometry <- sf::st_geometry(get.attains_geometry)
-
-      get.attains$geometry <- geometry
-
+      get.attains$geometry <- sf::st_geometry(get.attains_geometry)
       get.attains <- sf::st_as_sf(get.attains)
-
-      rm(geometry)
     }
 
+    user <- TADA_CorrectColType(user)
+    attains <- TADA_CorrectColType(attains)
     get.attains <- TADA_CorrectColType(get.attains)
 
-    # Check if any of the inputs are not NULL
     if (!is.null(user) || !is.null(attains) || !is.null(get.attains)) {
-      # Bind rows and remove duplicates
-      df <- dplyr::bind_rows(user, attains, get.attains) |> dplyr::distinct()
+      dplyr::bind_rows(user, attains, get.attains) |> dplyr::distinct()
     } else {
-      df <- NULL
+      NULL
     }
-
-    return(df)
   }
 
-  # create TADA_with_ATTAINS for output list
+  # Build TADA_with_ATTAINS from source outputs
   TADA_with_ATTAINS <- outputPrep(
     df.name = "TADA_with_ATTAINS",
     user = user.matches,
     attains = attains.matches,
     get.attains = get.attains.matches
   ) |>
-    TADA_CorrectColType() |>
-    suppressMessages(dplyr::full_join(.data))
+    TADA_CorrectColType()
 
-  # create ATTAINS_catchments for output list
+  # Safely attach original data columns by ResultIdentifier
+  # Do not allow original data to overwrite matched AU columns
+  if (!is.null(TADA_with_ATTAINS)) {
+    if (anyDuplicated(TADA_with_ATTAINS$ResultIdentifier) > 0) {
+      stop(
+        "TADA_CreateAUMLCrosswalk: matched output contains duplicated ResultIdentifier values. Cannot safely merge."
+      )
+    }
+
+    protected_cols <- c(
+      "TADA.MonitoringLocationIdentifier",
+      "ATTAINS.OrganizationIdentifier",
+      "ATTAINS.AssessmentUnitIdentifier",
+      "ATTAINS.WaterType",
+      "TADA.AURefSource"
+    )
+
+    orig_extra <- .data |> dplyr::select(-dplyr::any_of(protected_cols))
+
+    TADA_with_ATTAINS <- TADA_with_ATTAINS |>
+      dplyr::left_join(
+        orig_extra,
+        by = "ResultIdentifier",
+        suffix = c("", ".orig")
+      ) |>
+      dplyr::select(-dplyr::ends_with(".orig")) |>
+      dplyr::distinct() |>
+      .normalize_source_by_ml()
+  }
+
+  # Side outputs
   ATTAINS_catchments <- outputPrep(
     df.name = "ATTAINS_catchments",
     user = user.matches,
@@ -3214,15 +2909,6 @@ TADA_CreateAUMLCrosswalk <- function(
     get.attains = get.attains.matches
   )
 
-  # create ATTAINS_lines for output list
-  ATTAINS_lines <- outputPrep(
-    df.name = "ATTAINS_lines",
-    user = user.matches,
-    attains = attains.matches,
-    get.attains = get.attains.matches
-  )
-
-  # create ATTAINS_points for output list
   ATTAINS_points <- outputPrep(
     df.name = "ATTAINS_points",
     user = user.matches,
@@ -3230,7 +2916,13 @@ TADA_CreateAUMLCrosswalk <- function(
     get.attains = get.attains.matches
   )
 
-  # create ATTAINS_polygons for output list
+  ATTAINS_lines <- outputPrep(
+    df.name = "ATTAINS_lines",
+    user = user.matches,
+    attains = attains.matches,
+    get.attains = get.attains.matches
+  )
+
   ATTAINS_polygons <- outputPrep(
     df.name = "ATTAINS_polygons",
     user = user.matches,
@@ -3238,7 +2930,7 @@ TADA_CreateAUMLCrosswalk <- function(
     get.attains = get.attains.matches
   )
 
-  # create ATTAINS_crosswalk for output list
+  # Create crosswalk and batch upload outputs
   ATTAINS_crosswalk <- TADA_with_ATTAINS |>
     sf::st_drop_geometry() |>
     dplyr::select(
@@ -3252,19 +2944,16 @@ TADA_CreateAUMLCrosswalk <- function(
     dplyr::distinct() |>
     dplyr::filter(!is.na(ATTAINS.AssessmentUnitIdentifier))
 
-  # create final output list of all dfs
   final_list <- list(
-    "TADA_with_ATTAINS" = TADA_with_ATTAINS,
-    "ATTAINS_catchments" = ATTAINS_catchments,
-    "ATTAINS_points" = ATTAINS_points,
-    "ATTAINS_lines" = ATTAINS_lines,
-    "ATTAINS_polygons" = ATTAINS_polygons,
-    "ATTAINS_crosswalk" = ATTAINS_crosswalk
+    TADA_with_ATTAINS = TADA_with_ATTAINS,
+    ATTAINS_catchments = ATTAINS_catchments,
+    ATTAINS_points = ATTAINS_points,
+    ATTAINS_lines = ATTAINS_lines,
+    ATTAINS_polygons = ATTAINS_polygons,
+    ATTAINS_crosswalk = ATTAINS_crosswalk
   )
 
-  # add batch upload df to list for output if user has selected this option
   if (batch_upload == TRUE) {
-    # create batch upload for ATTAINS df
     ATTAINS_batchupload <- TADA_with_ATTAINS |>
       sf::st_drop_geometry() |>
       dplyr::select(
@@ -3287,30 +2976,9 @@ TADA_CreateAUMLCrosswalk <- function(
       ) |>
       dplyr::filter(!is.na(ASSESSMENT_UNIT_ID))
 
-    # add batch upload df to list for output
-    final_list <- c(
-      final_list,
-      list("ATTAINS_batchupload" = ATTAINS_batchupload)
-    )
-
-    # remove intermediate objects
-    rm(ATTAINS_batchupload)
+    final_list <- c(final_list, list(ATTAINS_batchupload = ATTAINS_batchupload))
   }
 
-  # remove intermediate objects
-  rm(
-    TADA_with_ATTAINS,
-    ATTAINS_catchments,
-    ATTAINS_points,
-    ATTAINS_lines,
-    ATTAINS_polygons,
-    ATTAINS_crosswalk
-  )
-
-  # remove intermediate objects
-  rm(attains.matches, user.matches, get.attains.matches)
-
-  # return final list of dfs based on user inputs
   return(final_list)
 }
 
