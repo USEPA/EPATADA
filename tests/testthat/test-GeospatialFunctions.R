@@ -115,7 +115,7 @@ testthat::test_that("TADA_MakeSpatial fails with appropriate errors", {
 # Uncommenting fetchATTAINS tests to check function after ATTAINS server updates (HRM 11/19/26)
 # Do we still need to explore better options for these tests (mocks? skip under certain conditions?)?
 testthat::test_that("fetchATTAINS fails with appropriate errors", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -127,7 +127,7 @@ testthat::test_that("fetchATTAINS fails with appropriate errors", {
 })
 
 testthat::test_that("fetchATTAINS handles small areas", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -145,7 +145,7 @@ testthat::test_that("fetchATTAINS handles small areas", {
 })
 
 testthat::test_that("fetchATTAINS handles large areas", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -160,7 +160,7 @@ testthat::test_that("fetchATTAINS handles large areas", {
 })
 
 testthat::test_that("fetchATTAINS catchments_only parameter", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -181,7 +181,7 @@ testthat::test_that("fetchATTAINS catchments_only parameter", {
 })
 
 testthat::test_that("fetchATTAINS org_id parameter", {
-  if (!.checkATTAINS()) {
+  if (!EPATADA:::.checkATTAINS()) {
     testthat::skip("ATTAINS web service not available, skipping test.")
   }
 
@@ -580,7 +580,7 @@ testthat::test_that("TADA_CreateAUMLCrosswalk handles empty datasets appropriate
   )
 
   result <- TADA_CreateAUMLCrosswalk(.data = empty_df)
-  testthat::expect_true(length(result) == 5)
+  testthat::expect_true(length(result) == 6)
   testthat::expect_true("ResultIdentifier" %in% names(result$TADA_with_ATTAINS))
   testthat::expect_true(any(grepl(
     "^ATTAINS\\.",
