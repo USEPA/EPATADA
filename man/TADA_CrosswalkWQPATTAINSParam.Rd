@@ -99,15 +99,21 @@ before by that organization, it will be flagged in \code{Flag.ATTAINSParameterNa
 }
 \examples{
 \dontrun{
+# basic harmonization of data frame
+Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+  TADA_ConvertResultUnits()
+
 # This creates a blank paramRef template of UT Nutrients data.
 paramRef_UT_none <- TADA_CrosswalkWQPATTAINSParam(
-  Data_Nutrients_UT,
-  org_id = "UTAHDWQ", auto_assign = "None", excel = FALSE
+  Data_UT_harmonized,
+  org_id = "UTAHDWQ",
+  auto_assign = "None",
+  excel = FALSE
 )
 
 # This auto assigns a crosswalk, which is NOT specific to the org_id
 paramRef_UT <- TADA_CrosswalkWQPATTAINSParam(
- Data_Nutrients_UT,
+ Data_UT_harmonized,
  auto_assign = "All",
  org_id = "UTAHDWQ",
  excel = FALSE)
@@ -126,8 +132,11 @@ modified.paramRef_UT <- dplyr::mutate(
 
 # user supplies the modified crosswalk
 paramRef_UT2 <- TADA_CrosswalkWQPATTAINSParam(
-  Data_Nutrients_UT, auto_assign = "None",
-  paramRef = modified.paramRef_UT, org_id = "UTAHDWQ", excel = FALSE
+  Data_UT_harmonized,
+  auto_assign = "None",
+  paramRef = modified.paramRef_UT,
+  org_id = "UTAHDWQ",
+  excel = FALSE
 )
 }
 

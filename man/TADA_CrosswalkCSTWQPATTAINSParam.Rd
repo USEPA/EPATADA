@@ -82,37 +82,51 @@ This function will automatically run \code{TADA_CrosswalkWQPATTAINSParam}
 }
 \examples{
 \dontrun{
+# basic harmonization of data frame
+Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+  TADA_ConvertResultUnits()
+
 # This creates a blank paramRef template of UT Nutrients data.
 paramRef_UT_none <- TADA_CrosswalkCSTWQPATTAINSParam(
-  Data_Nutrients_UT,
-  org_id = "UTAHDWQ", auto_assign = "None", excel = FALSE
+  Data_UT_harmonized,
+  org_id = "UTAHDWQ",
+  auto_assign = "None",
+  excel = FALSE
 )
 
+# creates the crosswalk with ATTAINS parameters that are org-specific
 paramRef_UT_org <- TADA_CrosswalkCSTWQPATTAINSParam(
- Data_Nutrients_UT,
+ Data_UT_harmonized,
  auto_assign = "Org",
  org_id = "UTAHDWQ",
  excel = FALSE)
 
+# creates the crosswalk with ATTAINS parameter from the entire ATTAINS domain
 paramRef_UT_all <- TADA_CrosswalkCSTWQPATTAINSParam(
- Data_Nutrients_UT,
+ Data_UT_harmonized,
  auto_assign = "All",
  org_id = "UTAHDWQ",
  excel = FALSE)
 
+# user modifies the crosswalk
 modified.paramRef_UT <- dplyr::mutate(
-  paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
+  paramRef_UT_all, ATTAINS.ParameterName = dplyr::case_when(
     grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
-    grepl("NITROGEN_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITROGEN",
+    grepl("NITROGEN", TADA.ComparableDataIdentifier) ~ "NITROGEN",
     grepl(
-      "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
+      "NITRATE", TADA.ComparableDataIdentifier) ~
       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
     )
-   )
+   ) |>
+   dplyr::distinct()
 
+# user uploads a user supplied paramRef to update flags
 paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
-  Data_Nutrients_UT, auto_assign = "None",
-  paramRef = modified.paramRef_UT, org_id = "UTAHDWQ", excel = FALSE
+  Data_UT_harmonized,
+  auto_assign = "None",
+  paramRef = modified.paramRef_UT,
+  org_id = "UTAHDWQ",
+  excel = FALSE
 )
 }
 

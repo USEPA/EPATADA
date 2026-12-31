@@ -959,15 +959,21 @@ TADA_UpdateATTAINSAUMLCrosswalk <- function(
 #'
 #' @examples
 #' \dontrun{
+#' # basic harmonization of data frame
+#' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+#'   TADA_ConvertResultUnits()
+#' 
 #' # This creates a blank paramRef template of UT Nutrients data.
 #' paramRef_UT_none <- TADA_CrosswalkWQPATTAINSParam(
-#'   Data_Nutrients_UT,
-#'   org_id = "UTAHDWQ", auto_assign = "None", excel = FALSE
+#'   Data_UT_harmonized,
+#'   org_id = "UTAHDWQ",
+#'   auto_assign = "None",
+#'   excel = FALSE
 #' )
 #'
 #' # This auto assigns a crosswalk, which is NOT specific to the org_id
 #' paramRef_UT <- TADA_CrosswalkWQPATTAINSParam(
-#'  Data_Nutrients_UT,
+#'  Data_UT_harmonized,
 #'  auto_assign = "All",
 #'  org_id = "UTAHDWQ",
 #'  excel = FALSE)
@@ -986,8 +992,11 @@ TADA_UpdateATTAINSAUMLCrosswalk <- function(
 #'
 #' # user supplies the modified crosswalk
 #' paramRef_UT2 <- TADA_CrosswalkWQPATTAINSParam(
-#'   Data_Nutrients_UT, auto_assign = "None",
-#'   paramRef = modified.paramRef_UT, org_id = "UTAHDWQ", excel = FALSE
+#'   Data_UT_harmonized,
+#'   auto_assign = "None",
+#'   paramRef = modified.paramRef_UT,
+#'   org_id = "UTAHDWQ",
+#'   excel = FALSE
 #' )
 #' }
 #'
@@ -1012,11 +1021,11 @@ TADA_CrosswalkWQPATTAINSParam <- function(
     ))
   }
 
-  if (!is.null(paramRef) && !identical(auto_assign, "All")) {
+  if (!is.null(paramRef) && !identical(auto_assign, "None")) {
     stop(paste0(
       "TADA_CrosswalkWQPATTAINSParam: ",
-      "when 'paramRef' is supplied, 'auto_assign' must be set to 'All'. ",
-      "Please rerun the function with auto_assign = 'All' or remove 'paramRef'."
+      "when 'paramRef' is supplied, 'auto_assign' must be set to 'None'. ",
+      "Please rerun the function with auto_assign = 'None' or remove 'paramRef'."
     ))
   }
 
@@ -1347,58 +1356,64 @@ TADA_CrosswalkWQPATTAINSParam <- function(
       dplyr::select(
         ATTAINS.OrganizationIdentifier,
         TADA.ComparableDataIdentifier,
-        ATTAINS.ParameterName
+        ATTAINS.ParameterName,
+        CST.PollutantName
       ) |>
       dplyr::mutate(
         Flag.ParameterInput = "This crosswalk was provided through a user supplied table"
       ) |>
       dplyr::filter(!is.na(ATTAINS.ParameterName))
-
+    
     ParametersCrosswalk <- ParametersCrosswalk |>
       dplyr::select(
-        ATTAINS.OrganizationIdentifier,
-        TADA.ComparableDataIdentifier,
-        ATTAINS.ParameterName,
-        Flag.ParameterInput
+        dplyr::any_of(c(
+          "ATTAINS.OrganizationIdentifier",
+          "TADA.ComparableDataIdentifier",
+          "ATTAINS.ParameterName",
+          "CST.PollutantName",
+          "Flag.ParameterInput"
+        ))
       ) |>
       dplyr::filter(
         !TADA.ComparableDataIdentifier %in%
           paramRef$TADA.ComparableDataIdentifier
       ) |>
-      dplyr::bind_rows(paramRef[, c(
-        "ATTAINS.OrganizationIdentifier",
-        "TADA.ComparableDataIdentifier",
-        "ATTAINS.ParameterName",
-        "Flag.ParameterInput"
-      )]) |>
+      dplyr::bind_rows(
+        paramRef
+      ) |>
       dplyr::mutate(
         Flag.ATTAINSParameterName = dplyr::case_when(
           ATTAINS.ParameterName == "Not Applicable for Analysis." |
-            is.na(
-              ATTAINS.ParameterName
-            ) ~ "No ATTAINS.ParameterName crosswalk provided for TADA.ComparableDataIdentifier. Parameter will not be used for assessment.",
+            is.na(ATTAINS.ParameterName) ~
+            "No ATTAINS.ParameterName crosswalk provided for TADA.ComparableDataIdentifier. Parameter will not be used for assessment.",
           !ATTAINS.ParameterName %in%
-            ATTAINSParamUseOrgRef$ATTAINS.ParameterName ~ "Parameter name is not included in ATTAINS, contact ATTAINS to add ATTAINS.ParameterName name to Domain List.",
+            ATTAINSParamUseOrgRef$ATTAINS.ParameterName ~
+            "Parameter name is not included in ATTAINS, contact ATTAINS to add ATTAINS.ParameterName name to Domain List.",
           ATTAINS.ParameterName %in%
             ATTAINSParamUseOrgRef$ATTAINS.ParameterName &
             !paste(ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName) %in%
-              paste(
-                ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier,
-                ATTAINSParamUseOrgRef$ATTAINS.ParameterName
-              ) ~ "This ATTAINS parameter name was included in past ATTAINS assessment cycles, but not for this organization.",
+            paste(
+              ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier,
+              ATTAINSParamUseOrgRef$ATTAINS.ParameterName
+            ) ~
+            "This ATTAINS parameter name was included in past ATTAINS assessment cycles, but not for this organization.",
           paste(ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName) %in%
             paste(
               ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier,
               ATTAINSParamUseOrgRef$ATTAINS.ParameterName
-            ) ~ "This ATTAINS parameter name was included in past ATTAINS assessment cycles for this organization"
+            ) ~
+            "This ATTAINS parameter name was included in past ATTAINS assessment cycles for this organization"
         )
       ) |>
       dplyr::select(
-        TADA.ComparableDataIdentifier,
-        ATTAINS.OrganizationIdentifier,
-        ATTAINS.ParameterName,
-        Flag.ATTAINSParameterName,
-        Flag.ParameterInput
+        dplyr::any_of(c(
+          "TADA.ComparableDataIdentifier",
+          "ATTAINS.OrganizationIdentifier",
+          "ATTAINS.ParameterName",
+          "CST.PollutantName",
+          "Flag.ATTAINSParameterName",
+          "Flag.ParameterInput"
+        ))
       )
   }
 
@@ -1490,37 +1505,51 @@ TADA_CrosswalkWQPATTAINSParam <- function(
 #'
 #' @examples
 #' \dontrun{
+#' # basic harmonization of data frame
+#' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+#'   TADA_ConvertResultUnits()
+#'
 #' # This creates a blank paramRef template of UT Nutrients data.
 #' paramRef_UT_none <- TADA_CrosswalkCSTWQPATTAINSParam(
-#'   Data_Nutrients_UT,
-#'   org_id = "UTAHDWQ", auto_assign = "None", excel = FALSE
+#'   Data_UT_harmonized,
+#'   org_id = "UTAHDWQ",
+#'   auto_assign = "None",
+#'   excel = FALSE
 #' )
 #'
+#' # creates the crosswalk with ATTAINS parameters that are org-specific
 #' paramRef_UT_org <- TADA_CrosswalkCSTWQPATTAINSParam(
-#'  Data_Nutrients_UT,
+#'  Data_UT_harmonized,
 #'  auto_assign = "Org",
 #'  org_id = "UTAHDWQ",
 #'  excel = FALSE)
 #'
+#' # creates the crosswalk with ATTAINS parameter from the entire ATTAINS domain
 #' paramRef_UT_all <- TADA_CrosswalkCSTWQPATTAINSParam(
-#'  Data_Nutrients_UT,
+#'  Data_UT_harmonized,
 #'  auto_assign = "All",
 #'  org_id = "UTAHDWQ",
 #'  excel = FALSE)
-#'
+#' 
+#' # user modifies the crosswalk
 #' modified.paramRef_UT <- dplyr::mutate(
-#'   paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
+#'   paramRef_UT_all, ATTAINS.ParameterName = dplyr::case_when(
 #'     grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
-#'     grepl("NITROGEN_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITROGEN",
+#'     grepl("NITROGEN", TADA.ComparableDataIdentifier) ~ "NITROGEN",
 #'     grepl(
-#'       "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
+#'       "NITRATE", TADA.ComparableDataIdentifier) ~
 #'       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
 #'     )
-#'    )
+#'    ) |>
+#'    dplyr::distinct()
 #'
+#' # user uploads a user supplied paramRef to update flags
 #' paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
-#'   Data_Nutrients_UT, auto_assign = "None",
-#'   paramRef = modified.paramRef_UT, org_id = "UTAHDWQ", excel = FALSE
+#'   Data_UT_harmonized,
+#'   auto_assign = "None",
+#'   paramRef = modified.paramRef_UT,
+#'   org_id = "UTAHDWQ",
+#'   excel = FALSE
 #' )
 #' }
 #'
@@ -1540,7 +1569,12 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
   )
 
   if (toupper(auto_assign) == "NONE") {
-    out <- attains_crosswalk |> dplyr::mutate(CST.PollutantName = NA_character_)
+    if ("CST.PollutantName" %in% names(attains_crosswalk)) {
+      out <- attains_crosswalk
+    } else {
+      out <- attains_crosswalk |>
+        dplyr::mutate(CST.PollutantName = NA_character_)
+    }
   } else {
     # rejoin .data to retrieve TADA.CharacteristicName
     data_char <- dplyr::distinct(.data[,
@@ -2046,11 +2080,23 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #' @examples
 #' # returns full list of ATTAINS.UseName and uses from the CST
 #' usesRef_All <- TADA_CrosswalkCSTATTAINSUses()
+#' 
+#' # returns UTAH specific list of ATTAINS.UseName and uses from the CST
+#' usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ")
 #'
 #' # First, generate and fill out a parameter crosswalk (see TADA_CrosswalkWQPATTAINSParam()):
-#' paramRef_UT <- TADA_CrosswalkWQPATTAINSParam(Data_Nutrients_UT, org_id = "UTAHDWQ", excel = FALSE)
+#' paramRef_UT <- TADA_CrosswalkWQPATTAINSParam(
+#'    Data_Nutrients_UT,
+#'    org_id = "UTAHDWQ",
+#'    excel = FALSE
+#' )
 #'
-#' usesRef_UT <- TADA_CrosswalkCSTATTAINSUses( org_id = "UTAHDWQ", paramRef = paramRef_UT)
+#' # provide it as a paramRef input to filter down final uses crosswalk list
+#' # to only relevant param-uses combo from prior ATTAINS submissions
+#' usesRef_UT_filtered <- TADA_CrosswalkCSTATTAINSUses(
+#'    org_id = "UTAHDWQ",
+#'    paramRef = paramRef_UT
+#' )
 #'
 TADA_CrosswalkCSTATTAINSUses <- function(
   org_id = NULL,
@@ -2151,6 +2197,32 @@ TADA_CrosswalkCSTATTAINSUses <- function(
   return(uses)
 }
 
+
+
+#' Create an Excel workbook for use crosswalks
+#'
+#' Creates and saves an Excel workbook for a uses crosswalk table, typically
+#' used to support TADA/ATTAINS/CST use crosswalk workflows.
+#'
+#' @param uses A data.frame containing the uses crosswalk to export.
+#' @param org_id Character vector of organization identifier(s) associated with
+#'   the crosswalk.
+#' @param overwrite Logical. If `FALSE` and the output file already exists, a
+#'   timestamp will be appended to create a unique filename. If `TRUE`, the
+#'   existing file will be overwritten.
+#' @param filename Character. Output workbook filename. Defaults to
+#'   `"UsesCrosswalk.xlsx"`.
+#' @param path Character or `NULL`. Optional output directory. If `NULL`, a
+#'   default downloads path is used.
+#'
+#' @return Invisibly returns the saved file path.
+#'
+#' @details
+#' This function is intended to write a workbook containing the supplied uses
+#' crosswalk. The exact workbook structure and formatting are determined by the
+#' function implementation.
+#'
+#' @export
 .TADA_ExcelUsesCrosswalk <- function(
   uses,
   org_id,
@@ -2402,7 +2474,8 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #'
 #' @examples
 #' # First, harmonize synonyms then generate and fill out a parameter crosswalk
-#' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT)
+#' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+#'  TADA_ConvertResultUnits()
 #'
 #' paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(
 #'  Data_UT_harmonized,
@@ -2423,7 +2496,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #'
 #' paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
 #'   Data_UT_harmonized,
-#'   auto_assign = "All",
+#'   auto_assign = "None",
 #'   paramRef = modified.paramRef_UT,
 #'   org_id = "UTAHDWQ",
 #'   excel = FALSE
@@ -3010,6 +3083,49 @@ TADA_CreateParamUseRef <- function(
 }
 
 
+#' Create an Excel template or export workbook for parameter-use crosswalks
+#'
+#' Creates an Excel workbook containing a `ParamUsesCrosswalk` sheet and an
+#' `Index` sheet with allowable values and data-validation lists for ATTAINS and
+#' CST fields.
+#'
+#' @param UsesCrosswalk A data.frame containing the parameter-use crosswalk to write
+#'   to the workbook. Expected columns may include
+#'   `ATTAINS.OrganizationIdentifier`, `TADA.ComparableDataIdentifier`,
+#'   `ATTAINS.ParameterName`, `ATTAINS.UseName`, `CST.PollutantName`,
+#'   `CST.UseName`, `Flag.ATTAINSParameterName`, and `Flag.ParameterInput`.
+#' @param org_id Character vector of organization identifier(s) used to filter
+#'   organization-specific allowable values. Ignored when `excel_blank = TRUE`.
+#' @param overwrite Logical. If `FALSE` and the output file exists, a timestamped
+#'   filename is created instead. If `TRUE`, the file is overwritten.
+#' @param filename Character. Output workbook filename.
+#' @param path Character or `NULL`. Optional output directory. If `NULL`, the
+#'   file is written to the default downloads path.
+#' @param excel_param_dropdown Character. Controls the `ATTAINS.ParameterName`
+#'   dropdown behavior for non-blank exports. Typical values are `"org"` and
+#'   `"national"`.
+#' @param excel_blank Logical. If `TRUE`, creates a blank template with national
+#'   domain lists rather than organization-specific values.
+#'
+#' @return Invisibly returns the saved file path.
+#'
+#' @details
+#' The workbook contains:
+#' \itemize{
+#'   \item a `ParamUsesCrosswalk` worksheet with the supplied crosswalk table;
+#'   \item an `Index` worksheet containing allowable values for dropdown lists;
+#'   \item data validation on supported columns;
+#'   \item conditional formatting to highlight blank and non-blank cells.
+#' }
+#'
+#' When `excel_blank = TRUE`, the function uses full national domain lists for
+#' dropdowns. When `excel_blank = FALSE`, allowable values are restricted to the
+#' supplied `org_id`(s).
+#'
+#' @import openxlsx
+#' @importFrom dplyr distinct filter mutate left_join select
+#' @importFrom utils read.csv
+#' @export
 .TADA_ExcelParamUsesCrosswalk <- function(
   UsesCrosswalk,
   org_id,
@@ -4228,31 +4344,68 @@ TADA_AssignUsesToWaterType <- function(
 #'
 #' @examples
 #' \dontrun{
-#' # First, generate and fill out a parameter crosswalk (see TADA_CrosswalkCSTWQPATTAINSParam()):
-#' paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(Data_Nutrients_UT, org_id = "UTAHDWQ", excel = FALSE)
-#' paramRef_UT2 <- dplyr::mutate(paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
-#'   grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
-#'   grepl("NITRATE", TADA.ComparableDataIdentifier) ~ "NITRATE",
-#'   grepl("NITROGEN", TADA.ComparableDataIdentifier) ~ "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
-#' ))
-#' paramRef_UT3 <- TADA_CrosswalkCSTWQPATTAINSParam(
-#'   Data_Nutrients_UT,
-#'   paramRef = paramRef_UT2, org_id = "UTAHDWQ", excel = FALSE
+#' # First, harmonize synonyms then generate and fill out a parameter crosswalk
+#' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+#'  TADA_ConvertResultUnits()
+#'
+#' paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(
+#'  Data_UT_harmonized,
+#'  auto_assign = "All",
+#'  org_id = "UTAHDWQ",
+#'  excel = FALSE)
+#'
+#' modified.paramRef_UT <- dplyr::mutate(
+#'   paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
+#'     grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
+#'     grepl("NITROGEN", TADA.ComparableDataIdentifier) ~ "NITROGEN",
+#'     grepl(
+#'       "NITRATE", TADA.ComparableDataIdentifier) ~
+#'       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
+#'     )
+#'    ) |>
+#'    dplyr::distinct()
+#'
+#' paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
+#'   Data_UT_harmonized,
+#'   auto_assign = "None",
+#'   paramRef = modified.paramRef_UT,
+#'   org_id = "UTAHDWQ",
+#'   excel = FALSE
 #' )
+#'
+#' # Recommended step: Modify the ATTAINS.UseName to CST.UseName crosswalk.
+#'
+#' # Generate the default TADA uses crosswalk table
+#' usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ", paramRef = paramRef_UT2)
+#'
+#' # Users can modify this crosswalk to define which uses are truly an alias
+#' # to match the CST uses to those ATTAINS uses they've defined
+#' modified.useRef_UT <- dplyr::filter(
+#'   usesRef_UT,
+#'     USE_CLASS_NAME_LOCATION_ETC == "AQUATIC WILDLIFE; CLASSES 3A, 3B, 3C, 3D" &
+#'       (ATTAINS.UseName == "AQUATIC WILDLIFE (COLD WATER)" |
+#'       ATTAINS.UseName == "AQUATIC WILDLIFE (WARM WATER)") |
+#'     (USE_CLASS_NAME_LOCATION_ETC == "DOMESTIC SOURCE, CLASS 1C" &
+#'       ATTAINS.UseName == "DOMESTIC SOURCE")) |>
+#'       dplyr::distinct()
 #'
 #' # Next, enter the crosswalk generated above as the paramRef function input
-#' # for TADA_CreateParamUseRef():
-#' paramUseRef_UT <- TADA_CreateParamUseRef(
-#'   Data_Nutrients_UT,
-#'   paramRef = paramRef_UT3, org_id = c("UTAHDWQ"), excel = FALSE
+#' # for TADA_CrosswalkCSTATTAINSUses():
+#' paramUsesRef_UT <- TADA_CreateParamUseRef(
+#'   org_id = "UTAHDWQ",
+#'   Data_UT_harmonized,
+#'   usesRef = modified.useRef_UT,
+#'   paramRef = paramRef_UT2,
+#'   excel = FALSE
 #' )
 #'
-#' # Now, run TADA_MLSummary()
+#' # Now, run TADA_MLSummary(): Note AUMLRef and AU_UsesRef are recommended inputs
+#' # but are not provided in this example.
 #' MLSummaryRef_UT <- TADA_MLSummary(
-#'   Data_Nutrients_UT,
+#'   Data_UT_harmonized,
 #'   org_id = c("UTAHDWQ"),
 #'   AU_UsesRef = NULL, AUMLRef = NULL,
-#'   paramUseRef = paramUseRef_UT,
+#'   paramUseRef = paramUsesRef_UT,
 #'   excel = FALSE
 #' )
 #' }
@@ -4601,7 +4754,43 @@ TADA_MLSummary <- function(
   return(out)
 }
 
-#' internal function to generate output of TADAMLSummaryRef
+#' Internal function to generate an Excel workbook for `TADAMLSummaryRef`
+#'
+#' Writes the supplied `MLSummaryRef` data frame to an Excel workbook with a
+#' single worksheet named `MLSummaryRef`, applies basic formatting, and saves
+#' the workbook to disk.
+#'
+#' @param MLSummaryRef A data.frame containing the monitoring location summary
+#'   reference table to export.
+#' @param org_id Character vector of organization identifier(s). Included for
+#'   consistency with related export functions.
+#' @param overwrite Logical. If `FALSE` and the output file already exists, a
+#'   timestamp will be appended to the filename. If `TRUE`, the file will be
+#'   overwritten.
+#' @param filename Character. Output workbook filename. Defaults to
+#'   `"MLSummaryRef.xlsx"`.
+#' @param path Character or `NULL`. Optional output directory. If `NULL`, the
+#'   default downloads path is used.
+#' @param excel_blank Logical. Reserved for blank-template workflows. Included
+#'   for interface consistency.
+#' @param .data Optional input data used by upstream workflows. Included for
+#'   interface consistency.
+#'
+#' @return Invisibly returns the saved file path.
+#'
+#' @details
+#' The workbook:
+#' \itemize{
+#'   \item writes `MLSummaryRef` to a worksheet named `MLSummaryRef`;
+#'   \item auto-adjusts column widths;
+#'   \item freezes the pane at row 2 and column 4;
+#'   \item wraps text for key identifier/criteria fields;
+#'   \item applies conditional formatting to `UniqueSpatialCriteria` when present.
+#' }
+#'
+#' @import openxlsx
+#' @importFrom utils read.csv
+#' @export
 .TADA_ExcelMLSummaryRef <- function(
   MLSummaryRef,
   org_id = NULL,

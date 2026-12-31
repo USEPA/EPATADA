@@ -89,15 +89,15 @@
 #'
 #' @examples
 #' # basic harmonization of data frame
-#' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT)
-#' Data_UT_harmonized2 <- TADA_ConvertResultUnits(Data_UT_harmonized)
+#' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+#'   TADA_ConvertResultUnits()
 #'
 #' # empty dataframe with colnames
 #' blank_criteria <- TADA_DefineCriteriaMethodology()
 #'
 #' # criteria table with all unique TADA.ComparableDataIdentifier from WQP data
 #' UT_criteria_comparables <- TADA_DefineCriteriaMethodology(
-#'   Data_UT_harmonized2,
+#'   Data_UT_harmonized,
 #'   org_id = "UTAHDWQ", excel = TRUE
 #'  )[[1]]
 #'

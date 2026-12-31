@@ -70,9 +70,21 @@ proceed with analysis in Module 3.
 # returns full list of ATTAINS.UseName and uses from the CST
 usesRef_All <- TADA_CrosswalkCSTATTAINSUses()
 
-# First, generate and fill out a parameter crosswalk (see TADA_CrosswalkWQPATTAINSParam()):
-paramRef_UT <- TADA_CrosswalkWQPATTAINSParam(Data_Nutrients_UT, org_id = "UTAHDWQ", excel = FALSE)
+# returns UTAH specific list of ATTAINS.UseName and uses from the CST
+usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ")
 
-usesRef_UT <- TADA_CrosswalkCSTATTAINSUses( org_id = "UTAHDWQ", paramRef = paramRef_UT)
+# First, generate and fill out a parameter crosswalk (see TADA_CrosswalkWQPATTAINSParam()):
+paramRef_UT <- TADA_CrosswalkWQPATTAINSParam(
+   Data_Nutrients_UT,
+   org_id = "UTAHDWQ",
+   excel = FALSE
+)
+
+# provide it as a paramRef input to filter down final uses crosswalk list
+# to only relevant param-uses combo from prior ATTAINS submissions
+usesRef_UT_filtered <- TADA_CrosswalkCSTATTAINSUses(
+   org_id = "UTAHDWQ",
+   paramRef = paramRef_UT
+)
 
 }

@@ -109,7 +109,8 @@ prior ATTAINS assessment cycles for the given organization and parameter.
 }
 \examples{
 # First, harmonize synonyms then generate and fill out a parameter crosswalk
-Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT)
+Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+ TADA_ConvertResultUnits()
 
 paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(
  Data_UT_harmonized,
@@ -130,7 +131,7 @@ modified.paramRef_UT <- dplyr::mutate(
 
 paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
   Data_UT_harmonized,
-  auto_assign = "All",
+  auto_assign = "None",
   paramRef = modified.paramRef_UT,
   org_id = "UTAHDWQ",
   excel = FALSE
