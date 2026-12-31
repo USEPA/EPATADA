@@ -962,7 +962,7 @@ TADA_UpdateATTAINSAUMLCrosswalk <- function(
 #' # basic harmonization of data frame
 #' Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
 #'   TADA_ConvertResultUnits()
-#' 
+#'
 #' # This creates a blank paramRef template of UT Nutrients data.
 #' paramRef_UT_none <- TADA_CrosswalkWQPATTAINSParam(
 #'   Data_UT_harmonized,
@@ -1363,58 +1363,50 @@ TADA_CrosswalkWQPATTAINSParam <- function(
         Flag.ParameterInput = "This crosswalk was provided through a user supplied table"
       ) |>
       dplyr::filter(!is.na(ATTAINS.ParameterName))
-    
+
     ParametersCrosswalk <- ParametersCrosswalk |>
-      dplyr::select(
-        dplyr::any_of(c(
-          "ATTAINS.OrganizationIdentifier",
-          "TADA.ComparableDataIdentifier",
-          "ATTAINS.ParameterName",
-          "CST.PollutantName",
-          "Flag.ParameterInput"
-        ))
-      ) |>
+      dplyr::select(dplyr::any_of(c(
+        "ATTAINS.OrganizationIdentifier",
+        "TADA.ComparableDataIdentifier",
+        "ATTAINS.ParameterName",
+        "CST.PollutantName",
+        "Flag.ParameterInput"
+      ))) |>
       dplyr::filter(
         !TADA.ComparableDataIdentifier %in%
           paramRef$TADA.ComparableDataIdentifier
       ) |>
-      dplyr::bind_rows(
-        paramRef
-      ) |>
+      dplyr::bind_rows(paramRef) |>
       dplyr::mutate(
         Flag.ATTAINSParameterName = dplyr::case_when(
           ATTAINS.ParameterName == "Not Applicable for Analysis." |
-            is.na(ATTAINS.ParameterName) ~
-            "No ATTAINS.ParameterName crosswalk provided for TADA.ComparableDataIdentifier. Parameter will not be used for assessment.",
+            is.na(
+              ATTAINS.ParameterName
+            ) ~ "No ATTAINS.ParameterName crosswalk provided for TADA.ComparableDataIdentifier. Parameter will not be used for assessment.",
           !ATTAINS.ParameterName %in%
-            ATTAINSParamUseOrgRef$ATTAINS.ParameterName ~
-            "Parameter name is not included in ATTAINS, contact ATTAINS to add ATTAINS.ParameterName name to Domain List.",
+            ATTAINSParamUseOrgRef$ATTAINS.ParameterName ~ "Parameter name is not included in ATTAINS, contact ATTAINS to add ATTAINS.ParameterName name to Domain List.",
           ATTAINS.ParameterName %in%
             ATTAINSParamUseOrgRef$ATTAINS.ParameterName &
             !paste(ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName) %in%
-            paste(
-              ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier,
-              ATTAINSParamUseOrgRef$ATTAINS.ParameterName
-            ) ~
-            "This ATTAINS parameter name was included in past ATTAINS assessment cycles, but not for this organization.",
+              paste(
+                ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier,
+                ATTAINSParamUseOrgRef$ATTAINS.ParameterName
+              ) ~ "This ATTAINS parameter name was included in past ATTAINS assessment cycles, but not for this organization.",
           paste(ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName) %in%
             paste(
               ATTAINSParamUseOrgRef$ATTAINS.OrganizationIdentifier,
               ATTAINSParamUseOrgRef$ATTAINS.ParameterName
-            ) ~
-            "This ATTAINS parameter name was included in past ATTAINS assessment cycles for this organization"
+            ) ~ "This ATTAINS parameter name was included in past ATTAINS assessment cycles for this organization"
         )
       ) |>
-      dplyr::select(
-        dplyr::any_of(c(
-          "TADA.ComparableDataIdentifier",
-          "ATTAINS.OrganizationIdentifier",
-          "ATTAINS.ParameterName",
-          "CST.PollutantName",
-          "Flag.ATTAINSParameterName",
-          "Flag.ParameterInput"
-        ))
-      )
+      dplyr::select(dplyr::any_of(c(
+        "TADA.ComparableDataIdentifier",
+        "ATTAINS.OrganizationIdentifier",
+        "ATTAINS.ParameterName",
+        "CST.PollutantName",
+        "Flag.ATTAINSParameterName",
+        "Flag.ParameterInput"
+      )))
   }
 
   #------------------------------------------------------------
@@ -1530,7 +1522,7 @@ TADA_CrosswalkWQPATTAINSParam <- function(
 #'  auto_assign = "All",
 #'  org_id = "UTAHDWQ",
 #'  excel = FALSE)
-#' 
+#'
 #' # user modifies the crosswalk
 #' modified.paramRef_UT <- dplyr::mutate(
 #'   paramRef_UT_all, ATTAINS.ParameterName = dplyr::case_when(
@@ -2083,7 +2075,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #' @examples
 #' # returns full list of ATTAINS.UseName and uses from the CST
 #' usesRef_All <- TADA_CrosswalkCSTATTAINSUses()
-#' 
+#'
 #' # returns UTAH specific list of ATTAINS.UseName and uses from the CST
 #' usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ")
 #'
@@ -2199,7 +2191,6 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 
   return(uses)
 }
-
 
 
 #' Create an Excel workbook for use crosswalks
@@ -4458,15 +4449,17 @@ TADA_MLSummary <- function(
   # ------------------------------------------------------------
   if (
     missing(.data) &&
-    missing(org_id) &&
-    missing(paramUseRef) &&
-    missing(AUMLRef) &&
-    missing(AU_UsesRef) &&
-    missing(MLSummaryRef)
+      missing(org_id) &&
+      missing(paramUseRef) &&
+      missing(AUMLRef) &&
+      missing(AU_UsesRef) &&
+      missing(MLSummaryRef)
   ) {
-    message("All arguments are blank, returning an empty dataframe with column names only.")
+    message(
+      "All arguments are blank, returning an empty dataframe with column names only."
+    )
     out <- empty_ref()
-    
+
     if (isTRUE(excel)) {
       .TADA_ExcelMLSummaryRef(
         MLSummaryRef = out,
@@ -4478,7 +4471,7 @@ TADA_MLSummary <- function(
         .data = out
       )
     }
-    
+
     return(out)
   }
 
