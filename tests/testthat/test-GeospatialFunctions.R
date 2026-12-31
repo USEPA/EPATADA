@@ -588,21 +588,21 @@ testthat::test_that("TADA_CreateAUMLCrosswalk handles empty datasets appropriate
   )))
 })
 
-# failing on 10/13/26
-# testthat::test_that("TADA_CreateAUMLCrosswalk contains expected AU Ref Source values", {
-#   # Uses example data set that has already had TADA_CreateAUMLCrosswalk applied
-#   au.sources <- sort(unique(Data_MT_AUMLRef$ATTAINS_crosswalk$TADA.AURefSource))
-#
-#   expected <- c(
-#     "User-supplied Ref",
-#     "ATTAINS Crosswalk",
-#     "TADA_CreateATTAINSAUMLCrosswalk"
-#   )
-#
-#   # Tests to ensure that all expected values of TADA.AURefSource are returned
-#   missing <- setdiff(expected, au.sources)
-#   testthat::expect_equal(missing, character(0))
-# })
+# Test to ensure TADA_CreateAUMLCrosswalk returnes expected ref sources
+testthat::test_that("TADA_CreateAUMLCrosswalk contains expected AU Ref Source values", {
+  # Uses example data set that has already had TADA_CreateAUMLCrosswalk applied
+  au.sources <- sort(unique(Data_MT_AUMLRef$ATTAINS_crosswalk$TADA.AURefSource))
+
+  expected <- c(
+    "User-supplied Ref",
+    "ATTAINS Crosswalk",
+    "TADA_CreateATTAINSAUMLCrosswalk"
+  )
+
+  # Tests to ensure that all expected values of TADA.AURefSource are returned
+  missing <- setdiff(expected, au.sources)
+  testthat::expect_equal(missing, character(0))
+})
 
 testthat::test_that("TADA_ViewATTAINS validates input structure", {
   # Test with data that's missing required ATTAINS components
