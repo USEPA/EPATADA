@@ -1309,12 +1309,11 @@ TADA_CreateATTAINSAUMLCrosswalk <- function(
 #' }
 #'
 TADA_GetATTAINSByAUID <- function(
-    .data,
-    au_ref,
-    fill_ATTAINS_catch = FALSE,
-    api_key = NULL
+  .data,
+  au_ref,
+  fill_ATTAINS_catch = FALSE,
+  api_key = NULL
 ) {
-
   # Default API key
   if (is.null(api_key)) {
     api_key <- .setEQKey()
@@ -1372,7 +1371,11 @@ TADA_GetATTAINSByAUID <- function(
     )
   }
 
-  req.cols <- c("AssessmentUnitIdentifier", "MonitoringLocationIdentifier", "WaterType")
+  req.cols <- c(
+    "AssessmentUnitIdentifier",
+    "MonitoringLocationIdentifier",
+    "WaterType"
+  )
   col.ids <- purrr::map_dfr(req.cols, ~ checkColName(au_ref, .x))
 
   assign(col.ids$col.id[1], col.ids$select.col[1])
@@ -1453,7 +1456,9 @@ TADA_GetATTAINSByAUID <- function(
   try(
     points <- fetch_au(
       baseurl = baseurls[2],
-      assessment_unit_ids = paste0(unique(filt.data$ATTAINS.AssessmentUnitIdentifier)),
+      assessment_unit_ids = paste0(unique(
+        filt.data$ATTAINS.AssessmentUnitIdentifier
+      )),
       org_filter = org_filter
     ),
     silent = TRUE
@@ -1462,7 +1467,9 @@ TADA_GetATTAINSByAUID <- function(
   try(
     lines <- fetch_au(
       baseurl = baseurls[3],
-      assessment_unit_ids = paste0(unique(filt.data$ATTAINS.AssessmentUnitIdentifier)),
+      assessment_unit_ids = paste0(unique(
+        filt.data$ATTAINS.AssessmentUnitIdentifier
+      )),
       org_filter = org_filter
     ),
     silent = TRUE
@@ -1471,7 +1478,9 @@ TADA_GetATTAINSByAUID <- function(
   try(
     polygons <- fetch_au(
       baseurl = baseurls[4],
-      assessment_unit_ids = paste0(unique(filt.data$ATTAINS.AssessmentUnitIdentifier)),
+      assessment_unit_ids = paste0(unique(
+        filt.data$ATTAINS.AssessmentUnitIdentifier
+      )),
       org_filter = org_filter
     ),
     silent = TRUE
@@ -1499,7 +1508,9 @@ TADA_GetATTAINSByAUID <- function(
     try(
       catchments <- fetch_au(
         baseurl = baseurls[1],
-        assessment_unit_ids = paste0(unique(filt.data$ATTAINS.AssessmentUnitIdentifier)),
+        assessment_unit_ids = paste0(unique(
+          filt.data$ATTAINS.AssessmentUnitIdentifier
+        )),
         org_filter = org_filter
       ),
       silent = TRUE
@@ -1533,11 +1544,15 @@ TADA_GetATTAINSByAUID <- function(
         catchments <- catchments.filt |>
           dplyr::left_join(
             water_types,
-            by = c("assessmentunitidentifier" = "ATTAINS.AssessmentUnitIdentifier")
+            by = c(
+              "assessmentunitidentifier" = "ATTAINS.AssessmentUnitIdentifier"
+            )
           )
       } else {
         catchments <- catchments.filt
-        warning("Problem with ExpertQuery, returning catchments without all fields")
+        warning(
+          "Problem with ExpertQuery, returning catchments without all fields"
+        )
       }
     }
   }
@@ -1556,10 +1571,7 @@ TADA_GetATTAINSByAUID <- function(
       TADA_CorrectColType()
 
     base_df |>
-      dplyr::left_join(
-        geo.data,
-        by = "ATTAINS.AssessmentUnitIdentifier"
-      ) |>
+      dplyr::left_join(geo.data, by = "ATTAINS.AssessmentUnitIdentifier") |>
       TADA_CorrectColType()
   }
 
@@ -1568,20 +1580,28 @@ TADA_GetATTAINSByAUID <- function(
   geom_tables <- list()
 
   if (!is.null(lines) && NROW(lines) > 0) {
-    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(TADA_with_ATTAINS, lines)
+    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(
+      TADA_with_ATTAINS,
+      lines
+    )
   }
 
   if (!is.null(points) && NROW(points) > 0) {
-    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(TADA_with_ATTAINS, points)
+    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(
+      TADA_with_ATTAINS,
+      points
+    )
   }
 
   if (!is.null(polygons) && NROW(polygons) > 0) {
-    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(TADA_with_ATTAINS, polygons)
+    geom_tables[[length(geom_tables) + 1]] <- combineATTAINSGeo(
+      TADA_with_ATTAINS,
+      polygons
+    )
   }
 
   if (length(geom_tables) > 0) {
-    attains.geo <- dplyr::bind_rows(geom_tables) |>
-      dplyr::distinct()
+    attains.geo <- dplyr::bind_rows(geom_tables) |> dplyr::distinct()
 
     # Attach geometry-derived ATTAINS values without changing the user assignment
     TADA_with_ATTAINS <- TADA_with_ATTAINS |>
@@ -2516,16 +2536,15 @@ TADA_GetUniqueNearbySites <- function(.data) {
 #' }
 #'
 TADA_CreateAUMLCrosswalk <- function(
-    .data,
-    au_ref = NULL,
-    prioritize_au_ref = TRUE,
-    org_id = "all",
-    fill_ATTAINS_catch = FALSE,
-    return_nearest = TRUE,
-    batch_upload = FALSE,
-    api_key = NULL
+  .data,
+  au_ref = NULL,
+  prioritize_au_ref = TRUE,
+  org_id = "all",
+  fill_ATTAINS_catch = FALSE,
+  return_nearest = TRUE,
+  batch_upload = FALSE,
+  api_key = NULL
 ) {
-
   # Helper: normalize source label by monitoring location
   .normalize_source_by_ml <- function(df) {
     if (is.null(df) || !"TADA.AURefSource" %in% names(df)) {
@@ -2645,7 +2664,11 @@ TADA_CreateAUMLCrosswalk <- function(
       )
     }
 
-    req.cols <- c("AssessmentUnitIdentifier", "MonitoringLocationIdentifier", "WaterType")
+    req.cols <- c(
+      "AssessmentUnitIdentifier",
+      "MonitoringLocationIdentifier",
+      "WaterType"
+    )
     col.ids <- purrr::map_dfr(req.cols, ~ checkColName(au_ref, .x))
 
     assign(col.ids$col.id[1], col.ids$select.col[1])
@@ -2664,10 +2687,7 @@ TADA_CreateAUMLCrosswalk <- function(
     user.mls <- unique(au_ref$ATTAINS.MonitoringLocationIdentifier)
 
     au.ref.mls <- .data |>
-      dplyr::filter(
-        TADA.MonitoringLocationIdentifier %in%
-          user.mls
-      ) |>
+      dplyr::filter(TADA.MonitoringLocationIdentifier %in% user.mls) |>
       dplyr::mutate(TADA.AURefSource = "User-supplied Ref")
   }
 
@@ -2690,10 +2710,7 @@ TADA_CreateAUMLCrosswalk <- function(
         crosswalk = attains.cw,
         attains_replace = TRUE
       ) |>
-        dplyr::filter(
-          ATTAINS.MonitoringLocationIdentifier %in%
-            all_mls
-        )
+        dplyr::filter(ATTAINS.MonitoringLocationIdentifier %in% all_mls)
 
       attains.mls <- unique(attains.cw$ATTAINS.MonitoringLocationIdentifier)
 
@@ -2725,16 +2742,12 @@ TADA_CreateAUMLCrosswalk <- function(
   # If org_id is a single value, add it to user-ref rows as the
   # ATTAINS.OrganizationIdentifier before fetching ATTAINS data.
   if (!is.null(org_id) && length(org_id) == 1 && !is.na(org_id)) {
-    au_ref <- au_ref |>
-      dplyr::mutate(
-        ATTAINS.OrganizationIdentifier = org_id
-      )
+    au_ref <- au_ref |> dplyr::mutate(ATTAINS.OrganizationIdentifier = org_id)
   }
 
   # User branch
   if (!is.null(org_id) && length(org_id) == 1 && !is.na(org_id)) {
-    au_ref <- au_ref |>
-      dplyr::mutate(ATTAINS.OrganizationIdentifier = org_id)
+    au_ref <- au_ref |> dplyr::mutate(ATTAINS.OrganizationIdentifier = org_id)
   }
 
   if (!is.null(au_ref) && !is.null(au.ref.mls) && nrow(au.ref.mls) > 0) {
@@ -2749,10 +2762,7 @@ TADA_CreateAUMLCrosswalk <- function(
   # ATTAINS crosswalk branch
   if (!is.null(attains.cw) && nrow(attains.cw) > 0) {
     attains.cw.mls <- .data |>
-      dplyr::filter(
-        TADA.MonitoringLocationIdentifier %in%
-          attains.mls
-      ) |>
+      dplyr::filter(TADA.MonitoringLocationIdentifier %in% attains.mls) |>
       dplyr::mutate(TADA.AURefSource = "ATTAINS Crosswalk")
 
     attains.matches <- spsUtil::quiet(TADA_GetATTAINSByAUID(
@@ -2776,10 +2786,7 @@ TADA_CreateAUMLCrosswalk <- function(
 
   if (!is.null(attains.cw) && nrow(attains.cw) > 0) {
     get.attains.mls <- get.attains.mls |>
-      dplyr::filter(
-        !TADA.MonitoringLocationIdentifier %in%
-          attains.mls
-      )
+      dplyr::filter(!TADA.MonitoringLocationIdentifier %in% attains.mls)
   }
 
   if (nrow(get.attains.mls) > 0) {
@@ -2849,8 +2856,7 @@ TADA_CreateAUMLCrosswalk <- function(
     get.attains <- TADA_CorrectColType(get.attains)
 
     if (!is.null(user) || !is.null(attains) || !is.null(get.attains)) {
-      dplyr::bind_rows(user, attains, get.attains) |>
-        dplyr::distinct()
+      dplyr::bind_rows(user, attains, get.attains) |> dplyr::distinct()
     } else {
       NULL
     }
@@ -2882,8 +2888,7 @@ TADA_CreateAUMLCrosswalk <- function(
       "TADA.AURefSource"
     )
 
-    orig_extra <- .data |>
-      dplyr::select(-dplyr::any_of(protected_cols))
+    orig_extra <- .data |> dplyr::select(-dplyr::any_of(protected_cols))
 
     TADA_with_ATTAINS <- TADA_with_ATTAINS |>
       dplyr::left_join(
