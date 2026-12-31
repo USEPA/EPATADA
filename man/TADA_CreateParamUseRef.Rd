@@ -13,7 +13,8 @@ TADA_CreateParamUseRef(
   auto_assign = FALSE,
   excel = FALSE,
   overwrite = FALSE,
-  path = NULL
+  path = NULL,
+  excel_param_dropdown = "org"
 )
 }
 \arguments{
@@ -73,11 +74,15 @@ function if they have already ran it once.}
 
 \item{path}{Character. Optional custom directory path to save files.
 If NULL, the default Downloads folder will be used.}
+
+\item{excel_param_dropdown}{Character. Only use when excel = TRUE.
+Controls the \code{ATTAINS.ParameterName} drop down behavior for non-blank exports.
+Values are \code{"org"} and \code{"national"}.}
 }
 \value{
 A dataframe which contains the columns: TADA.ComparableDataIdentifier,
 ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName,
-and ATTAINS.FlagUseName. Users will need to review the crosswalk between
+and Flag.ATTAINSUseName. Users will need to review the crosswalk between
 ATTAINS.ParameterName, ATTAINS.UseName and TADA.ComparableDataIdentifier.
 }
 \description{
@@ -103,13 +108,16 @@ ATTAINS.WaterType values from the AU crosswalk to ATTAINS Expert Query
 results.
 
 Users may also manually edit the output or override Excel data validation.
-The ATTAINS.FlagUseName column indicates whether a use name was found in
+The Flag.ATTAINSUseName column indicates whether a use name was found in
 prior ATTAINS assessment cycles for the given organization and parameter.
 }
 \examples{
-# First, generate and fill out a parameter crosswalk (see TADA_CrosswalkWQPATTAINSParam()):
+# First, harmonize synonyms then generate and fill out a parameter crosswalk
+Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+ TADA_ConvertResultUnits()
+
 paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(
- Data_Nutrients_UT,
+ Data_UT_harmonized,
  auto_assign = "All",
  org_id = "UTAHDWQ",
  excel = FALSE)
@@ -117,17 +125,20 @@ paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(
 modified.paramRef_UT <- dplyr::mutate(
   paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
     grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
-    grepl("NITROGEN_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~ "NITROGEN",
+    grepl("NITROGEN", TADA.ComparableDataIdentifier) ~ "NITROGEN",
     grepl(
-      "NITRATE_TOTAL_AS N_MG/L", TADA.ComparableDataIdentifier) ~
+      "NITRATE", TADA.ComparableDataIdentifier) ~
       "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
     )
    ) |>
    dplyr::distinct()
 
 paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
-  Data_Nutrients_UT, auto_assign = "None",
-  paramRef = modified.paramRef_UT, org_id = "UTAHDWQ", excel = FALSE
+  Data_UT_harmonized,
+  auto_assign = "None",
+  paramRef = modified.paramRef_UT,
+  org_id = "UTAHDWQ",
+  excel = FALSE
 )
 
 # Recommended step: Modify the ATTAINS.UseName to CST.UseName crosswalk.
@@ -150,7 +161,7 @@ modified.useRef_UT <- dplyr::filter(
 # for TADA_CrosswalkCSTATTAINSUses():
 paramUsesRef_UT <- TADA_CreateParamUseRef(
   org_id = "UTAHDWQ",
-  Data_Nutrients_UT,
+  Data_UT_harmonized,
   usesRef = modified.useRef_UT,
   paramRef = paramRef_UT2,
   excel = FALSE
@@ -159,7 +170,7 @@ paramUsesRef_UT <- TADA_CreateParamUseRef(
 # Now, let's use auto_assign = TRUE
 paramUsesRef_UT2 <- TADA_CreateParamUseRef(
   org_id = "UTAHDWQ",
-  Data_Nutrients_UT,
+  .data = Data_UT_harmonized,
   usesRef = modified.useRef_UT,
   auto_assign = TRUE,
   paramRef = paramRef_UT2,
@@ -171,13 +182,12 @@ paramUsesRef_UT2 <- TADA_CreateParamUseRef(
 # uses that may be synonymous between ATTAINS and CST
 paramUsesRef_UT3 <- TADA_CreateParamUseRef(
   org_id = "UTAHDWQ",
-  Data_Nutrients_UT,
+  Data_UT_harmonized,
   usesRef = NULL,
   auto_assign = FALSE,
   paramRef = paramRef_UT2,
   excel = FALSE
 )
-
 
 }
 \seealso{

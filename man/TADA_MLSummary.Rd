@@ -113,31 +113,68 @@ site specific criteria.
 }
 \examples{
 \dontrun{
-# First, generate and fill out a parameter crosswalk (see TADA_CrosswalkCSTWQPATTAINSParam()):
-paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(Data_Nutrients_UT, org_id = "UTAHDWQ", excel = FALSE)
-paramRef_UT2 <- dplyr::mutate(paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
-  grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
-  grepl("NITRATE", TADA.ComparableDataIdentifier) ~ "NITRATE",
-  grepl("NITROGEN", TADA.ComparableDataIdentifier) ~ "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
-))
-paramRef_UT3 <- TADA_CrosswalkCSTWQPATTAINSParam(
-  Data_Nutrients_UT,
-  paramRef = paramRef_UT2, org_id = "UTAHDWQ", excel = FALSE
+# First, harmonize synonyms then generate and fill out a parameter crosswalk
+Data_UT_harmonized <- TADA_HarmonizeSynonyms(Data_Nutrients_UT) |>
+ TADA_ConvertResultUnits()
+
+paramRef_UT <- TADA_CrosswalkCSTWQPATTAINSParam(
+ Data_UT_harmonized,
+ auto_assign = "All",
+ org_id = "UTAHDWQ",
+ excel = FALSE)
+
+modified.paramRef_UT <- dplyr::mutate(
+  paramRef_UT, ATTAINS.ParameterName = dplyr::case_when(
+    grepl("AMMONIA", TADA.ComparableDataIdentifier) ~ "AMMONIA, TOTAL",
+    grepl("NITROGEN", TADA.ComparableDataIdentifier) ~ "NITROGEN",
+    grepl(
+      "NITRATE", TADA.ComparableDataIdentifier) ~
+      "NITRATE/NITRITE (NITRITE + NITRATE AS N)"
+    )
+   ) |>
+   dplyr::distinct()
+
+paramRef_UT2 <- TADA_CrosswalkCSTWQPATTAINSParam(
+  Data_UT_harmonized,
+  auto_assign = "None",
+  paramRef = modified.paramRef_UT,
+  org_id = "UTAHDWQ",
+  excel = FALSE
 )
+
+# Recommended step: Modify the ATTAINS.UseName to CST.UseName crosswalk.
+
+# Generate the default TADA uses crosswalk table
+usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ", paramRef = paramRef_UT2)
+
+# Users can modify this crosswalk to define which uses are truly an alias
+# to match the CST uses to those ATTAINS uses they've defined
+modified.useRef_UT <- dplyr::filter(
+  usesRef_UT,
+    USE_CLASS_NAME_LOCATION_ETC == "AQUATIC WILDLIFE; CLASSES 3A, 3B, 3C, 3D" &
+      (ATTAINS.UseName == "AQUATIC WILDLIFE (COLD WATER)" |
+      ATTAINS.UseName == "AQUATIC WILDLIFE (WARM WATER)") |
+    (USE_CLASS_NAME_LOCATION_ETC == "DOMESTIC SOURCE, CLASS 1C" &
+      ATTAINS.UseName == "DOMESTIC SOURCE")) |>
+      dplyr::distinct()
 
 # Next, enter the crosswalk generated above as the paramRef function input
-# for TADA_CreateParamUseRef():
-paramUseRef_UT <- TADA_CreateParamUseRef(
-  Data_Nutrients_UT,
-  paramRef = paramRef_UT3, org_id = c("UTAHDWQ"), excel = FALSE
+# for TADA_CrosswalkCSTATTAINSUses():
+paramUsesRef_UT <- TADA_CreateParamUseRef(
+  org_id = "UTAHDWQ",
+  Data_UT_harmonized,
+  usesRef = modified.useRef_UT,
+  paramRef = paramRef_UT2,
+  excel = FALSE
 )
 
-# Now, run TADA_MLSummary()
+# Now, run TADA_MLSummary(): Note AUMLRef and AU_UsesRef are recommended inputs
+# but are not provided in this example.
 MLSummaryRef_UT <- TADA_MLSummary(
-  Data_Nutrients_UT,
+  Data_UT_harmonized,
   org_id = c("UTAHDWQ"),
   AU_UsesRef = NULL, AUMLRef = NULL,
-  paramUseRef = paramUseRef_UT,
+  paramUseRef = paramUsesRef_UT,
   excel = FALSE
 )
 }

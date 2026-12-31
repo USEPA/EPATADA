@@ -30,6 +30,8 @@ AssessmentUnitIdentifier
 AssessmentUnitStatus
 AssignUsesToAU
 AssignUsesToWaterType
+ATTAINSParameterName
+ATTAINSUseName
 AutoClean
 BDL
 BLCKFEET

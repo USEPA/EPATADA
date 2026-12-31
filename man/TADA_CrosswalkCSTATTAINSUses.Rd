@@ -9,7 +9,8 @@ TADA_CrosswalkCSTATTAINSUses(
   paramRef = NULL,
   source = NULL,
   excel = FALSE,
-  overwrite = FALSE
+  overwrite = FALSE,
+  path = NULL
 )
 }
 \arguments{
@@ -49,11 +50,14 @@ the cells in which users should input information.}
 replaced (overwritten) by the new file you create if you re-run this function.
 Users should only specify overwrite = TRUE once they are ready to re-run this
 function if they have already ran it once.}
+
+\item{path}{Character. Optional custom directory path to save files.
+If NULL, the default Downloads folder will be used.}
 }
 \value{
 A dataframe which contains the columns: TADA.ComparableDataIdentifier,
 ATTAINS.OrganizationIdentifier, ATTAINS.ParameterName,
-and ATTAINS.FlagUseName. Users will need to review the crosswalk between
+and Flag.ATTAINSUseName. Users will need to review the crosswalk between
 ATTAINS.ParameterName, ATTAINS.UseName and TADA.ComparableDataIdentifier.
 }
 \description{
@@ -69,9 +73,21 @@ proceed with analysis in Module 3.
 # returns full list of ATTAINS.UseName and uses from the CST
 usesRef_All <- TADA_CrosswalkCSTATTAINSUses()
 
-# First, generate and fill out a parameter crosswalk (see TADA_CrosswalkWQPATTAINSParam()):
-paramRef_UT <- TADA_CrosswalkWQPATTAINSParam(Data_Nutrients_UT, org_id = "UTAHDWQ", excel = FALSE)
+# returns UTAH specific list of ATTAINS.UseName and uses from the CST
+usesRef_UT <- TADA_CrosswalkCSTATTAINSUses(org_id = "UTAHDWQ")
 
-usesRef_UT <- TADA_CrosswalkCSTATTAINSUses( org_id = "UTAHDWQ", paramRef = paramRef_UT)
+# First, generate and fill out a parameter crosswalk (see TADA_CrosswalkWQPATTAINSParam()):
+paramRef_UT <- TADA_CrosswalkWQPATTAINSParam(
+   Data_Nutrients_UT,
+   org_id = "UTAHDWQ",
+   excel = FALSE
+)
+
+# provide it as a paramRef input to filter down final uses crosswalk list
+# to only relevant param-uses combo from prior ATTAINS submissions
+usesRef_UT_filtered <- TADA_CrosswalkCSTATTAINSUses(
+   org_id = "UTAHDWQ",
+   paramRef = paramRef_UT
+)
 
 }
