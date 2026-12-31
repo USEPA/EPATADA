@@ -2727,7 +2727,6 @@ checkColName <- function(.data, partial.string = NULL) {
 #' @export
 #' @importFrom utils read.csv
 TADA_CorrectColType <- function(.data) {
-
   # Return NULL if input is NULL
   if (is.null(.data)) {
     return(NULL)
