@@ -2052,7 +2052,7 @@ TADA_CrosswalkCSTWQPATTAINSParam <- function(
 #' your R console to locate it: file.path(Sys.getenv("USERPROFILE"), "Downloads").
 #' The file will be named "ParamUseMLCrosswalks.xlsx". The excel spreadsheet will highlight
 #' the cells in which users should input information.
-#' 
+#'
 #' @param path Character. Optional custom directory path to save files.
 #' If NULL, the default Downloads folder will be used.
 #'
@@ -2456,7 +2456,7 @@ TADA_CrosswalkCSTATTAINSUses <- function(
 #'
 #' @param path Character. Optional custom directory path to save files.
 #' If NULL, the default Downloads folder will be used.
-#' 
+#'
 #' @param excel_param_dropdown Character. Only use when excel = TRUE.
 #' Controls the `ATTAINS.ParameterName` drop down behavior for non-blank exports.
 #' Values are `"org"` and `"national"`.
